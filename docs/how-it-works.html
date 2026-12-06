@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>しくみ | LoL Draft Assistance</title>
+<meta name="description" content="LoL のチャンピオン選択中に、ピック・ルーン・サモナースペルのおすすめをクライアントの横に表示する Windows 用ツール">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="icon.svg" alt="">LoL Draft Assistance</a>
+    <a class="link" href="usage.html">使い方</a><a class="link" href="how-it-works.html" aria-current="page">しくみ</a>
+    <a class="download small" href="#">ダウンロード</a>
+  </div>
+</header>
+
+<section class="page-hero">
+  <h1>しくみ</h1>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="band-title">全体の流れ</h2>
+    <div style="margin-top:36px"><ol class="flow">
+      <li><b>試合データの集計</b>エメラルド以上のランク戦の結果を毎日集めて、組み合わせごとの勝率を計算します。</li>
+      <li><b>推薦データの配布</b>集計結果だけを1日1回配布します。アプリは1時間ごとに更新を確認します。</li>
+      <li><b>あなたの PC で計算</b>チャンピオン選択の状況をクライアントから読み取り、手元でおすすめを計算します。</li>
+    </ol></div>
+  </div>
+</section>
+
+<section class="band light" id="score">
+  <div class="wrap narrow">
+    <h2 class="band-title">おすすめの決め方</h2>
+    <p class="band-lead">候補ごとに「この状況で出したときの予想勝率」を計算し、高い順に並べます。勝率は掛け算・割り算が扱いにくいので、計算はすべてロジット（対数オッズ）の上で足し算として行います。</p>
+
+    <div class="formula">logit(p) = ln( p / (1 − p) )<br>σ(x) = 1 / (1 + e<sup>−x</sup>)　<span class="note-inline">logit の逆</span></div>
+
+    <ol class="calc-steps">
+      <li>
+        <h3>候補を絞る</h3>
+        <p>そのロールでの採用率が 0.5% 未満のチャンピオン（オフロール）、バン・ピック済みのチャンピオン、あなたが使えないチャンピオンを除きます。</p>
+      </li>
+      <li>
+        <h3>基準の勝率</h3>
+        <p>そのロールでの勝率を、試合数が少ないほど 50% に寄せます（ベイズ平均）。200 試合ぶんの「50% の試合」を足したのと同じです。</p>
+        <div class="formula">p̂ = (勝ち数 + 0.5 × 200) / (試合数 + 200)</div>
+      </li>
+      <li>
+        <h3>組み合わせの「ずれ」</h3>
+        <p>強いチャンピオン同士・弱いチャンピオン同士の組み合わせは、相性に関係なく勝率が偏ります。そこで、まず両者の基準の勝率から「相性がなければこのくらい」という期待勝率 e を出し、実際の勝率がそこからどれだけずれているかだけを相性として使います。</p>
+        <div class="formula"><span class="note-inline">対面・敵</span><br>e = σ( logit(p̂<sub>自分</sub>) − logit(p̂<sub>敵</sub>) )<br><span class="note-inline">味方</span><br>e = σ( logit(p̂<sub>自分</sub>) + logit(p̂<sub>味方</sub>) )</div>
+        <p>実際の勝率は、試合数が少ないほど期待勝率 e に寄せます（40 試合ぶん）。こうすると、数試合しかない組み合わせのたまたまの勝ち負けは、ほとんど影響しません。</p>
+        <div class="formula">p̃ = (勝ち数 + e × 40) / (試合数 + 40)<br>ずれ δ = logit(p̃) − logit(e)</div>
+      </li>
+      <li>
+        <h3>重みを付けて足す</h3>
+        <p>相手との関わりの強さに応じて、ずれ δ に重みを掛けます。</p>
+        <table class="compact">
+          <tr><th>対面（同じロールの敵）</th><td>1.0</td></tr>
+          <tr><th>そのほかの敵</th><td>0.35</td></tr>
+          <tr><th>ボットレーンの相方（ADC とサポート）</th><td>0.8</td></tr>
+          <tr><th>そのほかの味方</th><td>0.4</td></tr>
+        </table>
+      </li>
+      <li>
+        <h3>チーム構成</h3>
+        <p>味方の構成の問題点をペナルティとして数値にし、候補を入れる前と後の差を加点・減点にします。まだ決まっていない味方は、そのロールの平均的なチャンピオンとして扱います。</p>
+        <table class="compact">
+          <tr><th>ダメージの偏り</th><td>AP の割合が 25〜65% の外にはみ出した分 × 2.0</td></tr>
+          <tr><th>CC の不足</th><td>CC 時間の合計が、平均的なチーム（ロールごとの平均の合計）の 85% に届かない分 × 1.0</td></tr>
+          <tr><th>前衛がいない</th><td>0.15 × 決まった人数 / 5（Riot のタグで Tank のチャンピオンを前衛とみなす）</td></tr>
+        </table>
+        <p>チャンピオンごとのダメージ量・AP の割合・CC 時間は試合データから集計し、試合数が少ないときはロールの平均に寄せます（10 試合ぶん）。</p>
+      </li>
+      <li>
+        <h3>先出しのリスク</h3>
+        <p>敵の対面がまだ決まっていないときは、相性で勝率が大きく変わるチャンピオンほど減点します。相性への依存度（MAE）は、そのチャンピオンの対面ごとの勝率が平均からどれだけ離れているかを、試合数で重み付けして平均したものです。</p>
+        <div class="formula">減点 = 0.5 × 4 × MAE<br><span class="note-inline">4 は 50% 付近での logit の傾き。勝率の差をロジットの差に直す係数</span></div>
+      </li>
+      <li>
+        <h3>予想勝率</h3>
+        <div class="formula">S = logit(p̂) + Σ 重み × δ<br>　　+ 構成の差 − 先出しリスク<br>予想勝率 = σ(S)</div>
+        <p>予想勝率の高い順に5体を表示します。得意プールは、熟練度の上位3体を同じ方法で計算したものです。</p>
+      </li>
+      <li>
+        <h3>理由の表示</h3>
+        <p>上の各項（対面・敵・味方・構成・先出し）を、それぞれ「予想勝率を何ポイント動かしたか」に直して表示します。50% 付近では勝率 1 ポイント ≒ ロジット 0.04 なので、ロジットを 25 倍したものを目安のポイントとしています。0.5 ポイント以上動かした項目だけを、大きい順に4つまで出します。</p>
+      </li>
+    </ol>
+
+    <h3 class="sub-heading">ルーン・サモナースペル</h3>
+    <p class="sub">そのチャンピオン・ロールで採用率 10% 以上の組み合わせの中から、勝率を 50% に寄せた値（30 試合ぶん）が高い順に3つまで出します。採用率で絞るのは、少数派の構成がたまたま高い勝率を出していても上に来ないようにするためです。対面が決まっていて、その対面とのキーストーン別の成績が 15 試合以上あるときは、対面に一番勝っているキーストーンも表示します。</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap narrow">
+    <h2 class="band-title">PC の中で行うこと</h2>
+    <div style="margin-top:28px"><table>
+      <tr><th>読み取る情報</th><td>LoL クライアントが同じ PC 内に公開している情報（チャンピオン選択の状況、自分のチャンピオン熟練度など）だけを読み取ります。ゲーム中の画面やメモリは読みません。</td></tr>
+      <tr><th>クライアントへの操作</th><td>ルーンとサモナースペルの設定だけです。あなたが「適用」ボタンを押したときにだけ行います。ピックやバンを勝手に行うことはありません。</td></tr>
+      <tr><th>送信するデータ</th><td>ありません。通信は、推薦データとチャンピオン画像のダウンロードと、新しいバージョンが出ていないかの確認だけです。</td></tr>
+      <tr><th>保存する場所</th><td>設定とダウンロードしたデータは <code>%LocalAppData%\LoLDraftAssistance</code>、ログは <code>%AppData%\LoLDraftAssistance</code> に保存します。インストーラー版のアプリ本体は <code>%LocalAppData%\Programs\LoLDraftAssistance</code> に入ります。</td></tr>
+      <tr><th>オフラインのとき</th><td>前回ダウンロードしたデータで動きます。初回起動時だけは通信が必要です。</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="legal">LoL Draft Assistance isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>

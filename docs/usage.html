@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使い方 | LoL Draft Assistance</title>
+<meta name="description" content="LoL のチャンピオン選択中に、ピック・ルーン・サモナースペルのおすすめをクライアントの横に表示する Windows 用ツール">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="icon.svg" alt="">LoL Draft Assistance</a>
+    <a class="link" href="usage.html" aria-current="page">使い方</a><a class="link" href="how-it-works.html">しくみ</a>
+    <a class="download small" href="#">ダウンロード</a>
+  </div>
+</header>
+
+<section class="page-hero">
+  <h1>使い方</h1>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="band-title">はじめに</h2>
+    <ol class="steps" style="margin-top:36px">
+      <li><b>ダウンロード</b>トップページのボタンからインストーラーをダウンロードします。</li>
+      <li><b>インストール</b>インストーラーを実行して、画面に沿って進めます。終わると自動で起動します。</li>
+      <li><b>待機</b>タスクトレイにアイコンが出ます。LoL は普段どおり遊ぶだけです。</li>
+      <li><b>表示</b>チャンピオン選択に入ると、クライアントの横におすすめが出ます。</li>
+    </ol>
+    <div class="note">
+      <strong>「Windows によって PC が保護されました」と出たとき</strong><br>
+      個人開発でコード署名をしていないため表示されます。「詳細情報」→「実行」で起動できます。
+    </div>
+  </div>
+</section>
+
+<section class="band light">
+  <div class="wrap">
+    <h2 class="band-title">画面の見かた・操作</h2>
+    <div class="explain" style="margin-top:36px">
+      <div class="crop champion overlay"><img class="zoomable" src="screenshot_champion.png" alt="おすすめ表示の画面例"></div>
+      <dl>
+          <dt>ロールと「たたむ」</dt>
+          <dd><p>見出しに、今のロールが出ます。クライアントに重なって見づらいときは、右上の「たたむ」で小さなアイコンだけにできます。</p>
+          <p>表示はクライアントの横に自動で付いていきます。ドラッグすると好きな位置に固定でき、トレイの「表示位置をリセット」で元に戻せます。</p></dd>
+          <dt>対面</dt>
+          <dd><p>自分と同じロールの相手です。自動で推定したときは「推定」、自分で選んだときは「手動」と出ます。右の「〇〇試合」は、おすすめの計算に使った試合数です。</p>
+          <p>下に並ぶ敵のアイコンを押すと、そのチャンピオンを対面として計算し直します。</p></dd>
+          <dt>チームの状態</dt>
+          <dd><p>味方のダメージのうち AP が占める割合、CC（行動妨害）の量、前衛の数です。<span class="bad">赤</span>は足りない・偏っている、<span class="good">緑</span>は十分という意味です。まだ決まっていない味方は、そのロールの平均的なチャンピオンとして計算します。</p></dd>
+          <dt>ロール</dt>
+          <dd><p>自動で判定したロールが違うときは、ここで切り替えます。押すとすぐに計算し直します。</p></dd>
+          <dt>おすすめ</dt>
+          <dd><p>予想勝率の高い順に5体まで並びます。下の行は理由で、<span class="good">緑</span>は勝率を上げる要素、<span class="bad">赤</span>は下げる要素です。数字は、その要素で予想勝率が何ポイント動いたかの目安です。</p></dd>
+          <dt>得意プール</dt>
+          <dd><p>あなたのチャンピオン熟練度の上位3体を、同じ計算で評価した結果です。理由は出しません。</p></dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="band-title">自分のチャンピオンを選んだあと</h2>
+    <div class="explain" style="margin-top:36px">
+      <div class="crop build overlay"><img class="zoomable" src="screenshot_build.png" alt="ルーンとサモナースペルの表示"></div>
+      <dl>
+          <dt>チャンピオンと対面</dt>
+          <dd><p>選んだチャンピオンと、今の対面での予想勝率です。下の行は、選ぶ前と同じ理由です。敵のアイコンを押すと、対面を変えて計算し直します。</p></dd>
+          <dt>ルーン候補</dt>
+          <dd><p>そのチャンピオンでよく勝っているルーンの組み合わせを、最大3つ出します。下の行は採用率・勝率・試合数です。</p>
+          <p>「適用」を押すと、クライアントのルーンページに設定されます。押さない限り、クライアントは変更しません。</p></dd>
+          <dt>サモナースペル候補</dt>
+          <dd><p>ルーンと同じように、よく勝っている組み合わせを最大3つ出します。「適用」でクライアントのスペルに設定されます。</p>
+          <p>「フラッシュ」の D / F で、フラッシュを置くキーを選べます。適用するときの並びに使い、次回以降も覚えています。</p></dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band light">
+  <div class="wrap narrow">
+    <h2 class="band-title">アンインストール</h2>
+    <p class="sub">Windows の「設定」→「アプリ」→「インストールされているアプリ」から「LoL Draft Assistance」をアンインストールします。最後に、設定とダウンロードしたデータも削除するかを聞かれます。</p>
+    <p class="sub">zip 版の場合は、トレイアイコンを右クリックして「終了」したあと、展開したフォルダーと、次の2つのフォルダーを削除してください。</p>
+    <ul class="paths">
+      <li><code>%LocalAppData%\LoLDraftAssistance</code>（設定・ダウンロードしたデータ）</li>
+      <li><code>%AppData%\LoLDraftAssistance</code>（ログ）</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="legal">LoL Draft Assistance isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>

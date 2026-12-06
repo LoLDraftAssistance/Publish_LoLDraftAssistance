@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoL Draft Assistance</title>
+<meta name="description" content="LoL のチャンピオン選択中に、ピック・ルーン・サモナースペルのおすすめをクライアントの横に表示する Windows 用ツール">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="icon.svg" alt="">LoL Draft Assistance</a>
+    <a class="link" href="usage.html">使い方</a><a class="link" href="how-it-works.html">しくみ</a>
+    <a class="download small" href="#">ダウンロード</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>LoL Draft Assistance</h1>
+    <p class="catch">チャンピオン選択中に<br>おすすめのキャラクターとビルドをLoLクライアントの横で提示します。</p>
+    <a class="download" href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Windows 版をダウンロード</a>
+      <div class="download-alt"><a class="download-zip" href="#">インストールしない zip 版はこちら</a></div>
+      <div class="download-meta"><span id="release-meta"></span>Windows 10 / 11（64bit）</div>
+    <img class="shot zoomable" src="screenshot_champion.png" alt="チャンピオン選択画面の横に表示されたおすすめ">
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="band-title">できること</h2>
+    <div class="features">
+      <div>
+        <div class="icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="15.5" width="5" height="5" rx="1"/><path d="M11 6h10M11 12h7M11 18h4"/></svg></div>
+        <h3>ピックのおすすめ</h3>
+        <p>ロール・対面・味方の構成から、勝率の高いチャンピオンを理由付きで表示。得意なチャンピオンからのおすすめも出します。</p>
+      </div>
+      <div>
+        <div class="icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="12" r="6"/><path d="M8.5 8.5l2.5 3.5-2.5 3.5-2.5-3.5z" fill="currentColor"/><rect x="16.5" y="5.5" width="5" height="5" rx="1"/><rect x="16.5" y="13.5" width="5" height="5" rx="1"/></svg></div>
+        <h3>ルーン・スペル</h3>
+        <p>選んだチャンピオンでよく勝っているルーンとサモナースペルを表示。ボタン1つでクライアントに設定できます。</p>
+      </div>
+      <div>
+        <div class="icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="2"/><rect x="3" y="10" width="18" height="4" rx="2"/><rect x="3" y="16" width="18" height="4" rx="2"/><path d="M5 6h9M5 12h4M5 18h12" stroke-width="2.4"/></svg></div>
+        <h3>チーム構成のチェック</h3>
+        <p>味方の AP/AD の偏り、CC の量、前衛の有無を色で確認できます。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band light">
+  <div class="wrap">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="tray-icon" viewBox="0 0 64 64">
+    <rect x="2" y="2" width="60" height="60" rx="12" fill="currentColor"/>
+    <path d="M14 12 H31 A20 20 0 0 1 31 52 H14 Z" fill="#fff"/>
+    <rect x="20" y="18" width="14" height="5" rx="2.5" fill="#000" fill-opacity="0.25"/>
+    <path d="M20 29.5 H36 V25 L46 32 L36 39 V34.5 H20 Z" fill="currentColor"/>
+    <rect x="20" y="41" width="14" height="5" rx="2.5" fill="#000" fill-opacity="0.25"/>
+  </symbol>
+</svg>
+    <div class="split">
+      <div>
+        <div class="crop champion top-part"><img src="screenshot_champion.png" alt="おすすめの表示"></div>
+      </div>
+      <div>
+        <h2>チャンピオン選択に入ると、自動で表示</h2>
+        <p>起動しておけば、操作は必要ありません。クライアントの横に付いて動き、チャンピオン選択が終わると自動で隠れます。</p>
+        <p>対面やロールの推定が違うときは、アイコンを押すだけで計算し直します。</p>
+      </div>
+    </div>
+    <div class="split reverse">
+      <div>
+        <div class="crop build build-part"><img src="screenshot_build.png" alt="ルーンとサモナースペルの表示"></div>
+      </div>
+      <div>
+        <h2>選んだあとは、ルーンとスペル</h2>
+        <p>選んだチャンピオンでよく勝っているルーンとサモナースペルを、採用率と勝率つきで表示します。</p>
+        <p>「適用」を押すと、クライアントのルーンページとスペルに設定されます。</p>
+      </div>
+    </div>
+    <h2 class="band-title" style="margin-top:88px">普段はタスクトレイで待機</h2>
+    <p class="band-lead">起動中は、画面右下のタスクトレイにアイコンが出ます。「^」の中に隠れているときは、ドラッグでタスクバーに出しておくと状態が見やすくなります。</p>
+    <div class="split">
+      <div class="tray-figure" aria-hidden="true">
+        <div class="tray-menu">
+          <div class="tray-menu-status">状態: チャンピオン選択中</div>
+          <hr>
+          <div>表示位置をリセット</div>
+          <div>ログを開く</div>
+          <div>終了</div>
+        </div>
+        <div class="taskbar">
+          <span class="taskbar-glyph">^</span>
+          <span class="tray-slot"><svg class="ticon large" style="color:#a8781c"><use href="#tray-icon"/></svg></span>
+          <span class="taskbar-glyph">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+          </span>
+          <span class="taskbar-clock">21:30<br>2026/12/06</span>
+        </div>
+      </div>
+      <dl class="tray-list">
+        <dt>アイコンの色</dt>
+        <dd>
+          <ul class="status-list">
+            <li><svg class="ticon" style="color:#2f6fd0"><use href="#tray-icon"/></svg><b>青</b>待機中</li>
+            <li><svg class="ticon" style="color:#a8781c"><use href="#tray-icon"/></svg><b>金</b>チャンピオン選択中</li>
+            <li><svg class="ticon" style="color:#23905f"><use href="#tray-icon"/></svg><b>緑</b>試合中</li>
+            <li><svg class="ticon" style="color:#c9373d"><use href="#tray-icon"/></svg><b>赤</b>エラー</li>
+          </ul>
+        </dd>
+        <dt>右クリックのメニュー</dt>
+        <dd>一番上に今の状態が文字で出ます。「表示位置をリセット」でドラッグした表示を元の位置に戻し、「ログを開く」で動作の記録を確認できます。</dd>
+        <dt>新しいバージョンのお知らせ</dt>
+        <dd>新しいバージョンが公開されると、通知とメニューで知らせます。クリックすると自動で更新して、もう一度起動します。</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="band-title">データは送信しません</h2>
+    <p class="band-lead">読み取るのは LoL クライアントが PC 内に公開している情報だけです。クライアントを変更するのは、ルーン・スペルの「適用」を押したときだけです。</p>
+  </div>
+</section>
+
+<section class="band dark final">
+  <div class="wrap">
+    <h2 class="band-title">さっそく使ってみる</h2>
+    <p class="band-lead" style="margin-bottom:28px">インストーラーを実行するだけです。</p>
+    <a class="download" href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Windows 版をダウンロード</a>
+      <div class="download-meta" >Windows 10 / 11（64bit）</div>
+      <div class="download-alt"><a class="download-zip" href="#">インストールしない zip 版はこちら</a></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="legal">LoL Draft Assistance isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>
