@@ -99,6 +99,7 @@ code { font-family: Consolas, monospace; font-size: 0.9em; background: rgba(255,
 
 /* 最後のダウンロード */
 .final { text-align: center; }
+.final .band-title { margin-bottom: 28px; }   /* 見出しのすぐ下にボタン */
 
 /* 下層ページの見出し帯 */
 .page-hero { background: var(--band-1); padding: 56px 0; text-align: center; }
