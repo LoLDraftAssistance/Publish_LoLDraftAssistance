@@ -85,14 +85,17 @@ code { font-family: Consolas, monospace; font-size: 0.9em; background: rgba(255,
 /* スクショの一部だけを切り出して見せる（--top で縦の位置を決める） */
 .crop { overflow: hidden; border-radius: 6px; border: 1px solid var(--line); max-width: 360px; margin: 0 auto; }
 .crop img { display: block; max-width: none; }
-/* screenshot_champion.png（605×714）：オーバーレイは左の 303px */
-.crop.champion img { width: 199.67%; }
-.crop.champion.overlay { aspect-ratio: 303 / 714; }
-.crop.champion.top-part { aspect-ratio: 303 / 300; }
-/* screenshot_build.png（614×713）：オーバーレイは左の 309px、内容は上の 510px まで */
-.crop.build img { width: 198.71%; }
-.crop.build.overlay { aspect-ratio: 309 / 510; }
-.crop.build.build-part { aspect-ratio: 309 / 510; }
+/* screenshot_champion.png（618×715）：オーバーレイは左の 311px */
+.crop.champion img { width: 198.71%; }
+.crop.champion.overlay { aspect-ratio: 311 / 715; }
+.crop.champion.top-part { aspect-ratio: 311 / 300; }
+/* screenshot_ban.png（636×715）：オーバーレイは左の 311px、内容は上の 340px まで */
+.crop.ban img { width: 204.50%; }
+.crop.ban.overlay { aspect-ratio: 311 / 340; }
+/* screenshot_build.png（629×714）：オーバーレイは左の 311px、内容は上の 480px まで */
+.crop.build img { width: 202.25%; }
+.crop.build.overlay { aspect-ratio: 311 / 480; }
+.crop.build.build-part { aspect-ratio: 311 / 480; }
 .zoomable { cursor: zoom-in; }
 
 .ticon { width: 22px; height: 22px; flex: none; }

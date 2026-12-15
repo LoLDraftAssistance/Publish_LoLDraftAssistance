@@ -35,8 +35,8 @@
     <div class="features">
       <div>
         <div class="icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="15.5" width="5" height="5" rx="1"/><path d="M11 6h10M11 12h7M11 18h4"/></svg></div>
-        <h3>ピックのおすすめ</h3>
-        <p>ロール・対面・味方の構成から、勝率の高いチャンピオンを理由付きで表示。得意なチャンピオンからのおすすめも出します。</p>
+        <h3>BANとピックのおすすめ</h3>
+        <p>あなたの得意チャンピオンや戦績から、BANすべき相手を表示。ピックでは、ロール・対面・味方の構成から、勝率の高いチャンピオンを理由付きで出します。</p>
       </div>
       <div>
         <div class="icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="12" r="6"/><path d="M8.5 8.5l2.5 3.5-2.5 3.5-2.5-3.5z" fill="currentColor"/><rect x="16.5" y="5.5" width="5" height="5" rx="1"/><rect x="16.5" y="13.5" width="5" height="5" rx="1"/></svg></div>
@@ -57,7 +57,7 @@
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="tray-icon" viewBox="0 0 64 64">
     <rect x="2" y="2" width="60" height="60" rx="12" fill="currentColor"/>
-    <path d="M14 12 H31 A20 20 0 0 1 31 52 H14 Z" fill="#fff"/>
+    <path d="M14 12 H31 A20 20 0 0 1 31 52 H14 Z" fill="var(--tray-letter, #fff)"/>
     <rect x="20" y="18" width="14" height="5" rx="2.5" fill="#000" fill-opacity="0.25"/>
     <path d="M20 29.5 H36 V25 L46 32 L36 39 V34.5 H20 Z" fill="currentColor"/>
     <rect x="20" y="41" width="14" height="5" rx="2.5" fill="#000" fill-opacity="0.25"/>
@@ -65,15 +65,25 @@
 </svg>
     <div class="split">
       <div>
-        <div class="crop champion top-part"><img src="screenshot_champion.png" alt="おすすめの表示"></div>
+        <div class="crop ban overlay"><img src="screenshot_ban.png" alt="BAN候補の表示"></div>
       </div>
       <div>
-        <h2>チャンピオン選択に入ると、自動で表示</h2>
+        <h2>チャンピオン選択に入ると、まずBAN候補</h2>
         <p>起動しておけば、操作は必要ありません。クライアントの横に付いて動き、チャンピオン選択が終わると自動で隠れます。</p>
-        <p>対面やロールの推定が違うときは、アイコンを押すだけで計算し直します。</p>
+        <p>BANするとチームの勝率が上がりやすいチャンピオンを、あなたのロールの対面に来る相手に絞って表示します。今のパッチで強いチャンピオンに加えて、あなたの得意チャンピオンが苦手な相手や、あなた自身の戦績が悪い相手も、理由付きで出します。</p>
       </div>
     </div>
     <div class="split reverse">
+      <div>
+        <div class="crop champion top-part"><img src="screenshot_champion.png" alt="Pick候補の表示"></div>
+      </div>
+      <div>
+        <h2>ピックのときは、Pick候補</h2>
+        <p>ロール・対面・味方の構成から、勝率の高いチャンピオンを理由付きで表示します。</p>
+        <p>対面やロールの推定が違うときは、アイコンを押すだけで計算し直します。</p>
+      </div>
+    </div>
+    <div class="split">
       <div>
         <div class="crop build build-part"><img src="screenshot_build.png" alt="ルーンとサモナースペルの表示"></div>
       </div>
@@ -107,9 +117,9 @@
         <dt>アイコンの色</dt>
         <dd>
           <ul class="status-list">
-            <li><svg class="ticon" style="color:#2f6fd0"><use href="#tray-icon"/></svg><b>青</b>待機中</li>
+            <li><svg class="ticon" style="color:#10141c;--tray-letter:#c8aa6e"><use href="#tray-icon"/></svg><b>紺</b>待機中</li>
             <li><svg class="ticon" style="color:#a8781c"><use href="#tray-icon"/></svg><b>金</b>チャンピオン選択中</li>
-            <li><svg class="ticon" style="color:#23905f"><use href="#tray-icon"/></svg><b>緑</b>試合中</li>
+            <li><svg class="ticon" style="color:#2f6fd0"><use href="#tray-icon"/></svg><b>青</b>試合中</li>
             <li><svg class="ticon" style="color:#c9373d"><use href="#tray-icon"/></svg><b>赤</b>エラー</li>
           </ul>
         </dd>
