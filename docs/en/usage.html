@@ -1,0 +1,131 @@
+<!doctype html>
+<!-- このファイルは pages/Build-Pages.ps1 が作ります。直すときは pages フォルダーの templates か Languages を直してください -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to use | LoL Draft Assistance</title>
+<meta name="description" content="A Windows tool that shows ban, pick, rune, and summoner spell suggestions next to the LoL client during champion select">
+<link rel="alternate" hreflang="ja" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/usage.html">
+<link rel="alternate" hreflang="en" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/en/usage.html">
+<link rel="alternate" hreflang="ko" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/ko/usage.html">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="language-suggestion" lang="ja" hidden><a href="../usage.html">このページを日本語で見る</a><button type="button" aria-label="閉じる">×</button></div>
+<div class="language-suggestion" lang="ko" hidden><a href="../ko/usage.html">이 페이지를 한국어로 보기</a><button type="button" aria-label="닫기">×</button></div>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="../icon.svg" alt=""><span>LoL Draft Assistance</span></a>
+    <a class="link" href="usage.html" aria-current="page">How to use</a><a class="link" href="how-it-works.html">How it works</a>
+    <details class="language-menu">
+      <summary aria-label="Choose a language" title="Choose a language"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>English</span></summary>
+      <ul>
+        <li><a href="../usage.html" lang="ja" hreflang="ja">日本語</a></li>
+        <li><a href="../en/usage.html" lang="en" hreflang="en" aria-current="true">English</a></li>
+        <li><a href="../ko/usage.html" lang="ko" hreflang="ko">한국어</a></li>
+      </ul>
+    </details>
+    <a class="download small" href="#">Download</a>
+  </div>
+</header>
+
+<section class="page-hero">
+  <h1>How to use</h1>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="band-title">Getting started</h2>
+    <ol class="steps">
+      <li><b>Download</b>Get the installer with the button on the top page.</li>
+      <li><b>Install</b>Run the installer and follow the steps. The app starts when it finishes.</li>
+      <li><b>Wait</b>An icon appears in the system tray. Just play LoL as usual.</li>
+      <li><b>Suggestions</b>When the ban phase starts, suggestions appear next to the client.</li>
+    </ol>
+    <div class="note">
+      <strong>If you see “Windows protected your PC”</strong><br>
+      This appears because the app is made by an individual and is not code-signed. Choose “More info”, then “Run anyway”.
+    </div>
+  </div>
+</section>
+
+<section class="band light">
+  <div class="wrap">
+    <h2 class="band-title">During bans</h2>
+    <div class="explain">
+      <div class="crop"><img class="zoomable" src="../images/en/ban.png" alt="Ban suggestions"></div>
+      <dl>
+        <dt>Window position</dt>
+        <dd><p>The window follows the client automatically. The buttons at the top right move it to the left or right side of the client, or collapse it (“—”) into a small icon.</p><p>Drag it to pin it anywhere. Reset position in the tray menu puts it back.</p></dd>
+        <dt>Ban suggestions</dt>
+        <dd><p>Up to five champions, in order of how much banning them is likely to raise your team's win rate. Your role is shown at the top right. Select picks that champion as your ban in the client; you confirm the ban in the client yourself.</p><p>Suggestions are limited to champions you could face in your role. Strong champions in other roles are left to the teammates in those roles.</p></dd>
+        <dt>Reason tags</dt>
+        <dd><p>“Popular in (rank)” and “Strong overall” mark champions that are often played and win a lot in your rank or across all ranks.</p><p><span class="bad">“Counters (champion)”</span> means it is strong against a champion in your pool, or against the champion you have declared as your pick.</p><p>“Your record” is your own win–loss record in lane against that champion. <span class="bad">Red</span> means it is worse than statistics predict. Your record is read from the LoL client's match history and stored only on your PC.</p></dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="band-title">During picks</h2>
+    <div class="explain">
+      <div class="crop"><img class="zoomable" src="../images/en/champion.png" alt="Pick suggestions"></div>
+      <dl>
+        <dt>Buttons at the top</dt>
+        <dd><p>Patch and Rank choose which matches the suggestions are based on. Focus chooses whether laning or teamfights matter more.</p></dd>
+        <dt>Pick suggestions</dt>
+        <dd><p>Up to five champions in order of estimated win rate. Select picks the champion in the client; you lock in from the client yourself.</p><p>The tags under the name are the reasons: <span class="good">green</span> raises the win rate and <span class="bad">red</span> lowers it. The number is roughly how many points that factor moves the estimate. Factors under 1% are not shown.</p></dd>
+        <dt>Lane opponent</dt>
+        <dd><p>The enemy in your role. It is marked “predicted” when the app guessed it and “chosen” when you picked it. Click the icon next to “vs” to open the enemy list and choose a different opponent.</p></dd>
+        <dt>Team status</dt>
+        <dd><p>The share of your team's damage that is AP, how many allies have hard CC (stuns, roots, knock-ups, etc.), and whether you have a frontline. The champion you have selected is included. <span class="bad">Red</span> means lacking or one-sided, and <span class="good">green</span> means enough.</p></dd>
+        <dt>Role</dt>
+        <dd><p>Your current role is highlighted in gold. Switch it here if the detected role is wrong.</p></dd>
+        <dt>Your champion pool</dt>
+        <dd><p>Your top three champions by mastery, scored the same way. Reasons are not shown.</p></dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band light">
+  <div class="wrap">
+    <h2 class="band-title">After locking in</h2>
+    <div class="explain">
+      <div class="crop"><img class="zoomable" src="../images/en/build.png" alt="Rune and summoner spell suggestions"></div>
+      <dl>
+        <dt>Champion and opponent</dt>
+        <dd><p>Your champion and its estimated win rate in the current matchup. Click the opponent's icon to choose a different one.</p></dd>
+        <dt>Runes</dt>
+        <dd><p>Up to three rune pages that win most on your champion, including shards. The line below shows pick rate, win rate, and number of games.</p><p>Press Apply to set it as your rune page in the client. Nothing changes unless you press it.</p></dd>
+        <dt>Summoner spells</dt>
+        <dd><p>Up to three winning combinations, just like runes. Apply sets them in the client.</p><p>Choose D or F next to “Flash” to set which key Flash goes on. The app remembers your choice.</p></dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap narrow">
+    <h2 class="band-title">Uninstall</h2>
+    <p class="sub">In Windows, open Settings → Apps → Installed apps and uninstall “LoL Draft Assistance”. At the end you are asked whether to delete your settings and downloaded data too.</p>
+    <p class="sub">For the zip version, right-click the tray icon and choose Quit, then delete the extracted folder and these two folders.</p>
+    <ul class="paths">
+      <li><code>%LocalAppData%\LoLDraftAssistance</code> (settings and downloaded data)</li>
+      <li><code>%AppData%\LoLDraftAssistance</code> (logs)</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="legal">LoL Draft Assistance isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</div>
+  </div>
+</footer>
+
+<script src="../site.js"></script>
+</body>
+</html>

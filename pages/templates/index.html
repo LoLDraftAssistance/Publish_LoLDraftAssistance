@@ -1,0 +1,138 @@
+<section class="hero">
+  <div class="wrap">
+    <h1>LoL Draft Assistance</h1>
+    <p class="catch">{{Index.Catch}}</p>
+    <a class="download" href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{Download.Windows}}</a>
+    <div class="download-alt"><a class="download-zip" href="#">{{Download.Zip}}</a></div>
+    <div class="download-meta"><span id="release-meta"></span>{{Download.Requirement}}</div>
+    <div class="data-source">{{Index.DataSource}}</div>
+    <div class="shots">
+      <img class="zoomable" src="{{root}}images/{{code}}/ban.png" alt="{{Image.Ban}}">
+      <img class="zoomable" src="{{root}}images/{{code}}/champion.png" alt="{{Image.Champion}}">
+      <img class="zoomable" src="{{root}}images/{{code}}/build.png" alt="{{Image.Build}}">
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="band-title">{{Index.Features}}</h2>
+    <div class="features">
+      <div>
+        <div class="icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="15.5" width="5" height="5" rx="1"/><path d="M11 6h10M11 12h7M11 18h4"/></svg></div>
+        <h3>{{Index.FeaturePick}}</h3>
+        <p>{{Index.FeaturePickText}}</p>
+      </div>
+      <div>
+        <div class="icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="12" r="6"/><path d="M8.5 8.5l2.5 3.5-2.5 3.5-2.5-3.5z" fill="currentColor"/><rect x="16.5" y="5.5" width="5" height="5" rx="1"/><rect x="16.5" y="13.5" width="5" height="5" rx="1"/></svg></div>
+        <h3>{{Index.FeatureBuild}}</h3>
+        <p>{{Index.FeatureBuildText}}</p>
+      </div>
+      <div>
+        <div class="icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="2"/><rect x="3" y="10" width="18" height="4" rx="2"/><rect x="3" y="16" width="18" height="4" rx="2"/><path d="M5 6h9M5 12h4M5 18h12" stroke-width="2.4"/></svg></div>
+        <h3>{{Index.FeatureTeam}}</h3>
+        <p>{{Index.FeatureTeamText}}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band light">
+  <div class="wrap">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="tray-icon" viewBox="0 0 64 64">
+    <rect x="2" y="2" width="60" height="60" rx="12" fill="currentColor"/>
+    <path d="M14 12 H31 A20 20 0 0 1 31 52 H14 Z" fill="var(--tray-letter, #fff)"/>
+    <rect x="20" y="18" width="14" height="5" rx="2.5" fill="#000" fill-opacity="0.25"/>
+    <path d="M20 29.5 H36 V25 L46 32 L36 39 V34.5 H20 Z" fill="currentColor"/>
+    <rect x="20" y="41" width="14" height="5" rx="2.5" fill="#000" fill-opacity="0.25"/>
+  </symbol>
+</svg>
+    <div class="split">
+      <div>
+        <div class="crop"><img class="zoomable" src="{{root}}images/{{code}}/ban.png" alt="{{Image.Ban}}"></div>
+      </div>
+      <div>
+        <h2>{{Index.Ban}}</h2>
+        <p>{{Index.BanText1}}</p>
+        <p>{{Index.BanText2}}</p>
+      </div>
+    </div>
+    <div class="split reverse">
+      <div>
+        <div class="crop top-part"><img class="zoomable" src="{{root}}images/{{code}}/champion.png" alt="{{Image.Champion}}"></div>
+      </div>
+      <div>
+        <h2>{{Index.Pick}}</h2>
+        <p>{{Index.PickText1}}</p>
+        <p>{{Index.PickText2}}</p>
+      </div>
+    </div>
+    <div class="split">
+      <div>
+        <div class="crop"><img class="zoomable" src="{{root}}images/{{code}}/build.png" alt="{{Image.Build}}"></div>
+      </div>
+      <div>
+        <h2>{{Index.Build}}</h2>
+        <p>{{Index.BuildText1}}</p>
+        <p>{{Index.BuildText2}}</p>
+      </div>
+    </div>
+    <h2 class="band-title tray-title">{{Index.Tray}}</h2>
+    <p class="band-lead">{{Index.TrayLead}}</p>
+    <div class="split">
+      <div class="tray-figure" aria-hidden="true">
+        <div class="tray-menu">
+          <div class="tray-menu-status">{{Tray.Status}}</div>
+          <hr>
+          <div>{{Tray.ResetPosition}}</div>
+          <div>{{Tray.ReleaseNotes}}</div>
+          <div>{{Tray.Language}}</div>
+          <div>{{Tray.AutoUpdate}}</div>
+          <div>{{Tray.Feedback}}</div>
+          <div>{{Tray.OpenLog}}</div>
+          <div>{{Tray.Quit}}</div>
+        </div>
+        <div class="taskbar">
+          <span class="taskbar-glyph">^</span>
+          <span class="tray-slot"><svg class="ticon large" style="color:#a8781c"><use href="#tray-icon"/></svg></span>
+          <span class="taskbar-glyph">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+          </span>
+          <span class="taskbar-clock">21:30<br>2026/12/28</span>
+        </div>
+      </div>
+      <dl class="tray-list">
+        <dt>{{Index.IconColor}}</dt>
+        <dd>
+          <ul class="status-list">
+            <li><svg class="ticon" style="color:#10141c;--tray-letter:#c8aa6e"><use href="#tray-icon"/></svg><b>{{Index.ColorNavy}}</b>{{Index.StatusWaiting}}</li>
+            <li><svg class="ticon" style="color:#a8781c"><use href="#tray-icon"/></svg><b>{{Index.ColorGold}}</b>{{Index.StatusSelecting}}</li>
+            <li><svg class="ticon" style="color:#2f6fd0"><use href="#tray-icon"/></svg><b>{{Index.ColorBlue}}</b>{{Index.StatusInGame}}</li>
+            <li><svg class="ticon" style="color:#c9373d"><use href="#tray-icon"/></svg><b>{{Index.ColorRed}}</b>{{Index.StatusError}}</li>
+          </ul>
+        </dd>
+        <dt>{{Index.Menu}}</dt>
+        <dd>{{Index.MenuText}}</dd>
+        <dt>{{Index.Update}}</dt>
+        <dd>{{Index.UpdateText}}</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="band-title">{{Index.Privacy}}</h2>
+    <p class="band-lead">{{Index.PrivacyText}}</p>
+  </div>
+</section>
+
+<section class="band dark final">
+  <div class="wrap">
+    <h2 class="band-title">{{Index.Final}}</h2>
+    <a class="download" href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>{{Download.Windows}}</a>
+    <div class="download-meta">{{Download.Requirement}}</div>
+    <div class="download-alt"><a class="download-zip" href="#">{{Download.Zip}}</a></div>
+  </div>
+</section>

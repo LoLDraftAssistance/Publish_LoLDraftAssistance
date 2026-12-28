@@ -1,0 +1,131 @@
+<!doctype html>
+<!-- このファイルは pages/Build-Pages.ps1 が作ります。直すときは pages フォルダーの templates か Languages を直してください -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사용 방법 | LoL Draft Assistance</title>
+<meta name="description" content="LoL 챔피언 선택 중에 밴, 픽, 룬, 소환사 주문 추천을 클라이언트 옆에 보여 주는 Windows용 도구">
+<link rel="alternate" hreflang="ja" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/usage.html">
+<link rel="alternate" hreflang="en" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/en/usage.html">
+<link rel="alternate" hreflang="ko" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/ko/usage.html">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="language-suggestion" lang="ja" hidden><a href="../usage.html">このページを日本語で見る</a><button type="button" aria-label="閉じる">×</button></div>
+<div class="language-suggestion" lang="en" hidden><a href="../en/usage.html">View this page in English</a><button type="button" aria-label="Close">×</button></div>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="../icon.svg" alt=""><span>LoL Draft Assistance</span></a>
+    <a class="link" href="usage.html" aria-current="page">사용 방법</a><a class="link" href="how-it-works.html">작동 원리</a>
+    <details class="language-menu">
+      <summary aria-label="언어 선택" title="언어 선택"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>한국어</span></summary>
+      <ul>
+        <li><a href="../usage.html" lang="ja" hreflang="ja">日本語</a></li>
+        <li><a href="../en/usage.html" lang="en" hreflang="en">English</a></li>
+        <li><a href="../ko/usage.html" lang="ko" hreflang="ko" aria-current="true">한국어</a></li>
+      </ul>
+    </details>
+    <a class="download small" href="#">다운로드</a>
+  </div>
+</header>
+
+<section class="page-hero">
+  <h1>사용 방법</h1>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="band-title">시작하기</h2>
+    <ol class="steps">
+      <li><b>다운로드</b>첫 페이지의 버튼으로 설치 프로그램을 다운로드합니다.</li>
+      <li><b>설치</b>설치 프로그램을 실행하고 안내에 따라 진행합니다. 끝나면 자동으로 시작됩니다.</li>
+      <li><b>대기</b>알림 영역에 아이콘이 표시됩니다. LoL은 평소처럼 하면 됩니다.</li>
+      <li><b>표시</b>챔피언 선택에서 밴이 시작되면 클라이언트 옆에 추천이 표시됩니다.</li>
+    </ol>
+    <div class="note">
+      <strong>"Windows의 PC 보호" 화면이 나올 때</strong><br>
+      개인이 개발하여 코드 서명이 없기 때문에 표시됩니다. "추가 정보" → "실행"을 누르면 시작할 수 있습니다.
+    </div>
+  </div>
+</section>
+
+<section class="band light">
+  <div class="wrap">
+    <h2 class="band-title">밴할 때</h2>
+    <div class="explain">
+      <div class="crop"><img class="zoomable" src="../images/ko/ban.png" alt="밴 추천 화면"></div>
+      <dl>
+        <dt>표시 위치</dt>
+        <dd><p>창은 클라이언트 옆에 자동으로 붙어 움직입니다. 오른쪽 위 버튼으로 클라이언트의 왼쪽과 오른쪽 중 어디에 둘지 고를 수 있고, 옆의 "—"를 누르면 작은 아이콘으로 접을 수 있습니다.</p><p>끌어서 원하는 위치에 고정할 수 있으며, 알림 영역 메뉴의 "표시 위치 초기화"로 되돌릴 수 있습니다.</p></dd>
+        <dt>밴 추천</dt>
+        <dd><p>밴했을 때 팀 승률이 오르기 쉬운 챔피언을 순서대로 최대 5명 보여 줍니다. 오른쪽 위는 현재 역할입니다. "선택"을 누르면 클라이언트에서 금지할 챔피언으로 선택됩니다. 밴 확정은 클라이언트에서 직접 합니다.</p><p>추천은 내 역할의 라인 상대로 나올 챔피언으로 한정됩니다. 다른 역할에서 강한 챔피언은 그 역할의 아군이 밴한다고 가정합니다.</p></dd>
+        <dt>이유 태그</dt>
+        <dd><p>"(티어)에서 유행"과 "전체 티어에서 강함"은 내 티어나 전체 티어에서 자주 쓰이고 승률이 높은 챔피언입니다.</p><p><span class="bad">"(챔피언) 불리"</span>는 내 챔피언 폭의 챔피언(픽할 챔피언을 미리 골랐다면 그 챔피언)이 불리한 상대입니다.</p><p>"내 전적"은 그 챔피언을 라인에서 상대했을 때의 내 승패입니다. <span class="bad">빨간색</span>은 통계의 예상보다 나쁘다는 뜻입니다. 전적은 LoL 클라이언트의 대전 기록에서 자동으로 읽어 오며, 사용 중인 PC에만 저장합니다.</p></dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="band-title">픽할 때</h2>
+    <div class="explain">
+      <div class="crop"><img class="zoomable" src="../images/ko/champion.png" alt="픽 추천 화면"></div>
+      <dl>
+        <dt>위쪽 버튼</dt>
+        <dd><p>"패치"와 "티어"로 어떤 게임의 데이터로 판단할지 고를 수 있습니다. "중시"에서는 라인전과 한타 중 무엇을 더 중요하게 볼지 고를 수 있습니다.</p></dd>
+        <dt>픽 추천</dt>
+        <dd><p>예상 승률이 높은 순서로 최대 5명을 보여 줍니다. "선택"을 누르면 클라이언트에서 그 챔피언이 선택됩니다. 확정은 클라이언트에서 직접 합니다.</p><p>이름 아래 태그는 추천 이유입니다. <span class="good">초록색</span>은 승률을 올리는 요소, <span class="bad">빨간색</span>은 내리는 요소입니다. 숫자는 그 요소로 예상 승률이 몇 포인트 움직였는지를 나타내며, 1% 미만의 작은 이유는 표시하지 않습니다.</p></dd>
+        <dt>라인 상대</dt>
+        <dd><p>나와 같은 역할의 상대입니다. 자동으로 예측했을 때는 "예상", 직접 골랐을 때는 "직접 선택"으로 표시됩니다. "vs" 옆의 아이콘을 누르면 적 목록이 열리고, 고른 챔피언을 라인 상대로 다시 계산합니다.</p></dd>
+        <dt>팀 상태</dt>
+        <dd><p>아군 피해량 중 AP의 비율, 하드 CC(기절, 속박, 공중에 띄우기 등)를 가진 아군 수, 앞라인이 충분한지를 보여 줍니다. 선택 중인 챔피언도 포함해 계산합니다. <span class="bad">빨간색</span>은 부족하거나 치우친 상태, <span class="good">초록색</span>은 충분하다는 뜻입니다.</p></dd>
+        <dt>역할</dt>
+        <dd><p>현재 역할이 금색으로 표시됩니다. 자동으로 판단한 역할이 다르면 여기에서 바꿀 수 있습니다.</p></dd>
+        <dt>내 챔피언 폭</dt>
+        <dd><p>챔피언 숙련도 상위 3명을 같은 방법으로 평가한 결과입니다. 이유는 표시하지 않습니다.</p></dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band light">
+  <div class="wrap">
+    <h2 class="band-title">확정한 뒤</h2>
+    <div class="explain">
+      <div class="crop"><img class="zoomable" src="../images/ko/build.png" alt="룬과 소환사 주문 추천 화면"></div>
+      <dl>
+        <dt>챔피언과 라인 상대</dt>
+        <dd><p>선택한 챔피언과 현재 라인 상대 기준의 예상 승률입니다. 상대 아이콘을 누르면 라인 상대를 다시 고를 수 있습니다.</p></dd>
+        <dt>룬 추천</dt>
+        <dd><p>그 챔피언으로 승률이 높은 룬 조합을 능력치 파편까지 포함해 최대 3개 보여 줍니다. 아래 줄은 선택률, 승률, 게임 수입니다.</p><p>"적용"을 누르면 클라이언트의 룬 페이지에 설정됩니다. 누르지 않으면 클라이언트를 변경하지 않습니다.</p></dd>
+        <dt>소환사 주문 추천</dt>
+        <dd><p>룬과 마찬가지로 승률이 높은 조합을 최대 3개 보여 줍니다. "적용"을 누르면 클라이언트에 설정됩니다.</p><p>"점멸"의 D / F로 점멸을 둘 키를 고를 수 있습니다. 적용할 때의 순서에 쓰이며, 다음에도 기억합니다.</p></dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap narrow">
+    <h2 class="band-title">제거</h2>
+    <p class="sub">Windows의 "설정" → "앱" → "설치된 앱"에서 "LoL Draft Assistance"를 제거합니다. 마지막에 설정과 다운로드한 데이터도 삭제할지 묻습니다.</p>
+    <p class="sub">zip 버전은 알림 영역 아이콘을 오른쪽 클릭해 "종료"한 뒤, 압축을 푼 폴더와 다음 두 폴더를 삭제해 주세요.</p>
+    <ul class="paths">
+      <li><code>%LocalAppData%\LoLDraftAssistance</code> (설정 및 다운로드한 데이터)</li>
+      <li><code>%AppData%\LoLDraftAssistance</code> (로그)</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="legal">LoL Draft Assistance isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</div>
+  </div>
+</footer>
+
+<script src="../site.js"></script>
+</body>
+</html>

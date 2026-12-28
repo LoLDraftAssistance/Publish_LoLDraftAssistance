@@ -1,0 +1,98 @@
+<section class="page-hero">
+  <h1>{{Nav.HowItWorks}}</h1>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="band-title">{{How.Flow}}</h2>
+    <ol class="flow">
+      <li><b>{{How.Flow1}}</b>{{How.Flow1Text}}</li>
+      <li><b>{{How.Flow2}}</b>{{How.Flow2Text}}</li>
+      <li><b>{{How.Flow3}}</b>{{How.Flow3Text}}</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band light" id="score">
+  <div class="wrap narrow">
+    <h2 class="band-title">{{How.Score}}</h2>
+    <p class="band-lead">{{How.ScoreLead}}</p>
+
+    <div class="formula">logit(p) = ln( p / (1 − p) )<br>σ(x) = 1 / (1 + e<sup>−x</sup>)　<span class="note-inline">{{How.Inverse}}</span></div>
+
+    <ol class="calc-steps">
+      <li>
+        <h3>{{How.Filter}}</h3>
+        <p>{{How.FilterText}}</p>
+      </li>
+      <li>
+        <h3>{{How.Base}}</h3>
+        <p>{{How.BaseText}}</p>
+        <div class="formula">p̂ = ({{How.Wins}} + 0.5 × 200) / ({{How.Games}} + 200)</div>
+      </li>
+      <li>
+        <h3>{{How.Pair}}</h3>
+        <p>{{How.PairText1}}</p>
+        <div class="formula"><span class="note-inline">{{How.PairEnemy}}</span><br>e = σ( logit(p̂<sub>{{How.Me}}</sub>) − logit(p̂<sub>{{How.Enemy}}</sub>) )<br><span class="note-inline">{{How.PairAlly}}</span><br>e = σ( logit(p̂<sub>{{How.Me}}</sub>) + logit(p̂<sub>{{How.Ally}}</sub>) )</div>
+        <p>{{How.PairText2}}</p>
+        <div class="formula">p̃ = ({{How.Wins}} + e × 40) / ({{How.Games}} + 40)<br>{{How.Offset}} = logit(p̃) − logit(e)</div>
+      </li>
+      <li>
+        <h3>{{How.Weight}}</h3>
+        <p>{{How.WeightText}}</p>
+        <table class="compact weights">
+          <tr><th></th><th>{{How.FocusLane}}</th><th>{{How.FocusBalance}}</th><th>{{How.FocusTeamfight}}</th></tr>
+          <tr><th>{{How.WeightOpponent}}</th><td>1.5</td><td>1.0</td><td>0.6</td></tr>
+          <tr><th>{{How.WeightEnemy}}</th><td>0.2</td><td>0.35</td><td>0.6</td></tr>
+          <tr><th>{{How.WeightDuo}}</th><td>1.1</td><td>0.8</td><td>0.8</td></tr>
+          <tr><th>{{How.WeightAlly}}</th><td>0.25</td><td>0.4</td><td>0.7</td></tr>
+          <tr><th>{{How.WeightTeam}}</th><td>0.5</td><td>1.0</td><td>1.5</td></tr>
+          <tr><th>{{How.WeightBlind}}</th><td>0.75</td><td>0.5</td><td>0.3</td></tr>
+        </table>
+      </li>
+      <li>
+        <h3>{{How.Team}}</h3>
+        <p>{{How.TeamText1}}</p>
+        <table class="compact">
+          <tr><th>{{How.TeamDamage}}</th><td>{{How.TeamDamageText}}</td></tr>
+          <tr><th>{{How.TeamCc}}</th><td>{{How.TeamCcText}}</td></tr>
+          <tr><th>{{How.TeamFrontline}}</th><td>{{How.TeamFrontlineText}}</td></tr>
+        </table>
+        <p>{{How.TeamText2}}</p>
+      </li>
+      <li>
+        <h3>{{How.Blind}}</h3>
+        <p>{{How.BlindText}}</p>
+        <div class="formula">{{How.BlindFormula}}<br><span class="note-inline">{{How.BlindNote}}</span></div>
+      </li>
+      <li>
+        <h3>{{How.Total}}</h3>
+        <div class="formula">{{How.TotalFormula}}</div>
+        <p>{{How.TotalText}}</p>
+      </li>
+      <li>
+        <h3>{{How.Reason}}</h3>
+        <p>{{How.ReasonText}}</p>
+      </li>
+    </ol>
+
+    <h3 class="sub-heading">{{How.Ban}}</h3>
+    <p class="sub">{{How.BanText}}</p>
+
+    <h3 class="sub-heading">{{How.Build}}</h3>
+    <p class="sub">{{How.BuildText}}</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap narrow">
+    <h2 class="band-title">{{How.Pc}}</h2>
+    <table>
+      <tr><th>{{How.Read}}</th><td>{{How.ReadText}}</td></tr>
+      <tr><th>{{How.Control}}</th><td>{{How.ControlText}}</td></tr>
+      <tr><th>{{How.Send}}</th><td>{{How.SendText}}</td></tr>
+      <tr><th>{{How.Store}}</th><td>{{How.StoreText}}</td></tr>
+      <tr><th>{{How.Offline}}</th><td>{{How.OfflineText}}</td></tr>
+    </table>
+  </div>
+</section>

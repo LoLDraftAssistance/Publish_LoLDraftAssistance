@@ -1,19 +1,32 @@
 <!doctype html>
+<!-- このファイルは pages/Build-Pages.ps1 が作ります。直すときは pages フォルダーの templates か Languages を直してください -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>仕組み | LoL Draft Assistance</title>
-<meta name="description" content="LoL のチャンピオン選択中に、ピック・ルーン・サモナースペルのおすすめをクライアントの横に表示する Windows 用ツール">
+<meta name="description" content="LoL のチャンピオン選択中に、BAN・ピック・ルーン・サモナースペルのおすすめをクライアントの横に表示する Windows 用ツール">
+<link rel="alternate" hreflang="ja" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/how-it-works.html">
+<link rel="alternate" hreflang="en" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/en/how-it-works.html">
+<link rel="alternate" hreflang="ko" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/ko/how-it-works.html">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
+<div class="language-suggestion" lang="en" hidden><a href="en/how-it-works.html">View this page in English</a><button type="button" aria-label="Close">×</button></div>
+<div class="language-suggestion" lang="ko" hidden><a href="ko/how-it-works.html">이 페이지를 한국어로 보기</a><button type="button" aria-label="닫기">×</button></div>
 <header class="topbar">
   <div class="wrap">
-    <a class="brand" href="index.html"><img src="icon.svg" alt="">LoL Draft Assistance</a>
+    <a class="brand" href="index.html"><img src="icon.svg" alt=""><span>LoL Draft Assistance</span></a>
     <a class="link" href="usage.html">使い方</a><a class="link" href="how-it-works.html" aria-current="page">仕組み</a>
+    <details class="language-menu">
+      <summary aria-label="言語を選ぶ" title="言語を選ぶ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>日本語</span></summary>
+      <ul>
+        <li><a href="how-it-works.html" lang="ja" hreflang="ja" aria-current="true">日本語</a></li>
+        <li><a href="en/how-it-works.html" lang="en" hreflang="en">English</a></li>
+        <li><a href="ko/how-it-works.html" lang="ko" hreflang="ko">한국어</a></li>
+      </ul>
+    </details>
     <a class="download small" href="#">ダウンロード</a>
   </div>
 </header>
@@ -25,11 +38,11 @@
 <section class="band">
   <div class="wrap">
     <h2 class="band-title">全体の流れ</h2>
-    <div style="margin-top:36px"><ol class="flow">
-      <li><b>試合データの集計</b>エメラルド以上のランク戦の結果を毎日集めて、組み合わせごとの勝率を計算します。</li>
-      <li><b>推薦データの配布</b>集計結果だけを1日1回配布します。アプリは1時間ごとに更新を確認します。</li>
+    <ol class="flow">
+      <li><b>試合データの集計</b>日本サーバーのランク戦の結果を集めて、ランク帯ごとに、組み合わせごとの勝率を計算します。</li>
+      <li><b>推薦データの配布</b>集計結果だけを1日に数回配布します。アプリは1時間ごとに更新を確認します。</li>
       <li><b>あなたの PC で計算</b>チャンピオン選択の状況をクライアントから読み取り、手元でおすすめを計算します。</li>
-    </ol></div>
+    </ol>
   </div>
 </section>
 
@@ -59,12 +72,15 @@
       </li>
       <li>
         <h3>重みを付けて足す</h3>
-        <p>相手との関わりの強さに応じて、ずれ δ に重みを掛けます。</p>
-        <table class="compact">
-          <tr><th>対面（同じロールの敵）</th><td>1.0</td></tr>
-          <tr><th>そのほかの敵</th><td>0.35</td></tr>
-          <tr><th>ボットレーンの相方（ADC とサポート）</th><td>0.8</td></tr>
-          <tr><th>そのほかの味方</th><td>0.4</td></tr>
+        <p>相手との関わりの強さに応じて、ずれ δ に重みを掛けます。重みは、アプリの「重視」のボタンで変わります。</p>
+        <table class="compact weights">
+          <tr><th></th><th>レーン戦</th><th>バランス</th><th>集団戦</th></tr>
+          <tr><th>対面（同じロールの敵）</th><td>1.5</td><td>1.0</td><td>0.6</td></tr>
+          <tr><th>そのほかの敵</th><td>0.2</td><td>0.35</td><td>0.6</td></tr>
+          <tr><th>ボットレーンの相方（ADC とサポート）</th><td>1.1</td><td>0.8</td><td>0.8</td></tr>
+          <tr><th>そのほかの味方</th><td>0.25</td><td>0.4</td><td>0.7</td></tr>
+          <tr><th>チーム構成（次の項目）</th><td>0.5</td><td>1.0</td><td>1.5</td></tr>
+          <tr><th>先出しのリスク（その次の項目）</th><td>0.75</td><td>0.5</td><td>0.3</td></tr>
         </table>
       </li>
       <li>
@@ -72,15 +88,15 @@
         <p>味方の構成の問題点をペナルティとして数値にし、候補を入れる前と後の差を加点・減点にします。まだ決まっていない味方は、そのロールの平均的なチャンピオンとして扱います。</p>
         <table class="compact">
           <tr><th>ダメージの偏り</th><td>AP の割合が 25〜65% の外にはみ出した分 × 2.0</td></tr>
-          <tr><th>CC の不足</th><td>CC 時間の合計が、平均的なチーム（ロールごとの平均の合計）の 85% に届かない分 × 1.0</td></tr>
+          <tr><th>CC の不足</th><td>ハードCCを持つ味方の人数（見込み）が 2.5 人に届かない分 × 0.15</td></tr>
           <tr><th>前衛がいない</th><td>0.15 × 決まった人数 / 5（Riot のタグで Tank のチャンピオンを前衛とみなす）</td></tr>
         </table>
-        <p>チャンピオンごとのダメージ量・AP の割合・CC 時間は試合データから集計し、試合数が少ないときはロールの平均に寄せます（10 試合ぶん）。</p>
+        <p>チャンピオンごとのダメージ量と AP の割合は試合データから集計し、試合数が少ないときはロールの平均に寄せます（10 試合ぶん）。ハードCCは、スタン・スネア・打ち上げ・ノックバック・恐怖・魅了などです。スロウや沈黙は数えません。</p>
       </li>
       <li>
         <h3>先出しのリスク</h3>
         <p>敵の対面がまだ決まっていないときは、相性で勝率が大きく変わるチャンピオンほど減点します。相性への依存度（MAE）は、そのチャンピオンの対面ごとの勝率が平均からどれだけ離れているかを、試合数で重み付けして平均したものです。</p>
-        <div class="formula">減点 = 0.5 × 4 × MAE<br><span class="note-inline">4 は 50% 付近での logit の傾き。勝率の差をロジットの差に直す係数</span></div>
+        <div class="formula">減点 = 重み × 4 × MAE<br><span class="note-inline">4 は 50% 付近での logit の傾き。勝率の差をロジットの差に直す係数</span></div>
       </li>
       <li>
         <h3>予想勝率</h3>
@@ -89,25 +105,28 @@
       </li>
       <li>
         <h3>理由の表示</h3>
-        <p>上の各項（対面・敵・味方・構成・先出し）を、それぞれ「予想勝率を何ポイント動かしたか」に直して表示します。50% 付近では勝率 1 ポイント ≒ ロジット 0.04 なので、ロジットを 25 倍したものを目安のポイントとしています。0.5 ポイント以上動かした項目だけを、大きい順に4つまで出します。</p>
+        <p>上の各項（対面・敵・味方・構成・先出し）を、それぞれ「予想勝率を何ポイント動かしたか」に直して表示します。50% 付近では勝率 1 ポイント ≒ ロジット 0.04 なので、ロジットを 25 倍したものを目安のポイントとしています。1 ポイント以上動かした項目だけを、大きい順に3つまで出します。</p>
       </li>
     </ol>
 
+    <h3 class="sub-heading">BAN</h3>
+    <p class="sub">「そのチャンピオンをBANすると、自分のチームの勝率がどれだけ上がるか」を見積もります。あなたの対面に来る確率に、チャンピオンの強さ・得意プールとの相性の悪さ・あなた自身の戦績を足したものを掛けます。対面に来る確率と強さは、あなたのランク帯と全ランクのデータを合わせて求め、ランクが低いほど全ランクのデータも重く見ます。</p>
+
     <h3 class="sub-heading">ルーン・サモナースペル</h3>
-    <p class="sub">そのチャンピオン・ロールで採用率 10% 以上の組み合わせの中から、勝率を 50% に寄せた値（30 試合ぶん）が高い順に3つまで出します。採用率で絞るのは、少数派の構成がたまたま高い勝率を出していても上に来ないようにするためです。対面が決まっていて、その対面とのキーストーン別の成績が 15 試合以上あるときは、対面に一番勝っているキーストーンも表示します。</p>
+    <p class="sub">そのチャンピオン・ロールで採用率 10% 以上の組み合わせの中から、勝率を 50% に寄せた値（30 試合ぶん）が高い順に3つまで出します。採用率で絞るのは、少数派の構成がたまたま高い勝率を出していても上に来ないようにするためです。対面とのキーストーン別の成績が 15 試合以上あるときは、対面に一番勝っているキーストーンも表示し、「重視」が「レーン戦」ならそのルーンを優先します。</p>
   </div>
 </section>
 
 <section class="band">
   <div class="wrap narrow">
     <h2 class="band-title">PC の中で行うこと</h2>
-    <div style="margin-top:28px"><table>
-      <tr><th>読み取る情報</th><td>LoL クライアントが同じ PC 内に公開している情報（チャンピオン選択の状況、自分のチャンピオン熟練度など）だけを読み取ります。ゲーム中の画面やメモリは読みません。</td></tr>
-      <tr><th>クライアントへの操作</th><td>ルーンとサモナースペルの設定だけです。あなたが「適用」ボタンを押したときにだけ行います。ピックやバンを勝手に行うことはありません。</td></tr>
-      <tr><th>送信するデータ</th><td>ありません。通信は、推薦データとチャンピオン画像のダウンロードと、新しいバージョンが出ていないかの確認だけです。</td></tr>
-      <tr><th>保存する場所</th><td>設定とダウンロードしたデータは <code>%LocalAppData%\LoLDraftAssistance</code>、ログは <code>%AppData%\LoLDraftAssistance</code> に保存します。インストーラー版のアプリ本体は <code>%LocalAppData%\Programs\LoLDraftAssistance</code> に入ります。</td></tr>
+    <table>
+      <tr><th>読み取る情報</th><td>LoL クライアントが同じ PC 内に公開している情報（チャンピオン選択の状況、チャンピオン熟練度、ソロランクのランク、試合履歴など）だけを読み取ります。ゲーム中の画面やメモリは読みません。</td></tr>
+      <tr><th>クライアントへの操作</th><td>あなたがボタンを押したときにだけ行います。「選択」はチャンピオンを選ぶところまで、「適用」はルーンとサモナースペルの設定です。ロックインやBANの確定はしません。</td></tr>
+      <tr><th>送信するデータ</th><td>あなたがフィードバックを送ったときだけ、書いた内容と、添付を選んだログ・スクリーンショットを開発者に送ります。それ以外の通信は、推薦データとゲームの画像などのダウンロードと、新しいバージョンの確認・ダウンロードだけです。</td></tr>
+      <tr><th>保存する場所</th><td>設定・ダウンロードしたデータ・あなたの戦績は <code>%LocalAppData%\LoLDraftAssistance</code>、ログは <code>%AppData%\LoLDraftAssistance</code> に保存します。インストーラー版のアプリ本体は <code>%LocalAppData%\Programs\LoLDraftAssistance</code> に入ります。</td></tr>
       <tr><th>オフラインのとき</th><td>前回ダウンロードしたデータで動きます。初回起動時だけは通信が必要です。</td></tr>
-    </table></div>
+    </table>
   </div>
 </section>
 

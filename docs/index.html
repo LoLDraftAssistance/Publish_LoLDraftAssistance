@@ -1,19 +1,32 @@
 <!doctype html>
+<!-- このファイルは pages/Build-Pages.ps1 が作ります。直すときは pages フォルダーの templates か Languages を直してください -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LoL Draft Assistance</title>
-<meta name="description" content="LoL のチャンピオン選択中に、ピック・ルーン・サモナースペルのおすすめをクライアントの横に表示する Windows 用ツール">
+<meta name="description" content="LoL のチャンピオン選択中に、BAN・ピック・ルーン・サモナースペルのおすすめをクライアントの横に表示する Windows 用ツール">
+<link rel="alternate" hreflang="ja" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/">
+<link rel="alternate" hreflang="en" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/en/">
+<link rel="alternate" hreflang="ko" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/ko/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
+<div class="language-suggestion" lang="en" hidden><a href="en/index.html">View this page in English</a><button type="button" aria-label="Close">×</button></div>
+<div class="language-suggestion" lang="ko" hidden><a href="ko/index.html">이 페이지를 한국어로 보기</a><button type="button" aria-label="닫기">×</button></div>
 <header class="topbar">
   <div class="wrap">
-    <a class="brand" href="index.html"><img src="icon.svg" alt="">LoL Draft Assistance</a>
+    <a class="brand" href="index.html"><img src="icon.svg" alt=""><span>LoL Draft Assistance</span></a>
     <a class="link" href="usage.html">使い方</a><a class="link" href="how-it-works.html">仕組み</a>
+    <details class="language-menu">
+      <summary aria-label="言語を選ぶ" title="言語を選ぶ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>日本語</span></summary>
+      <ul>
+        <li><a href="index.html" lang="ja" hreflang="ja" aria-current="true">日本語</a></li>
+        <li><a href="en/index.html" lang="en" hreflang="en">English</a></li>
+        <li><a href="ko/index.html" lang="ko" hreflang="ko">한국어</a></li>
+      </ul>
+    </details>
     <a class="download small" href="#">ダウンロード</a>
   </div>
 </header>
@@ -21,11 +34,16 @@
 <section class="hero">
   <div class="wrap">
     <h1>LoL Draft Assistance</h1>
-    <p class="catch">チャンピオン選択中に<br>おすすめのキャラクターとビルドをLoLクライアントの横で提示します。</p>
+    <p class="catch">チャンピオン選択中に<br>おすすめのチャンピオンとビルドをLoLクライアントの横で提示します。</p>
     <a class="download" href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Windows 版をダウンロード</a>
-      <div class="download-alt"><a class="download-zip" href="#">インストールしない zip 版はこちら</a></div>
-      <div class="download-meta"><span id="release-meta"></span>Windows 10 / 11（64bit）</div>
-    <img class="shot zoomable" src="screenshot_champion.png" alt="チャンピオン選択画面の横に表示されたおすすめ">
+    <div class="download-alt"><a class="download-zip" href="#">インストールしない zip 版はこちら</a></div>
+    <div class="download-meta"><span id="release-meta"></span>Windows 10 / 11（64bit）</div>
+    <div class="data-source"></div>
+    <div class="shots">
+      <img class="zoomable" src="images/ja/ban.png" alt="BAN候補の画面">
+      <img class="zoomable" src="images/ja/champion.png" alt="Pick候補の画面">
+      <img class="zoomable" src="images/ja/build.png" alt="ルーンとサモナースペルの画面">
+    </div>
   </div>
 </section>
 
@@ -46,7 +64,7 @@
       <div>
         <div class="icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="2"/><rect x="3" y="10" width="18" height="4" rx="2"/><rect x="3" y="16" width="18" height="4" rx="2"/><path d="M5 6h9M5 12h4M5 18h12" stroke-width="2.4"/></svg></div>
         <h3>チーム構成のチェック</h3>
-        <p>味方の AP/AD の偏り、CC の量、前衛の有無を色で確認できます。</p>
+        <p>味方の AP/AD の偏り、ハードCCを持つ人数、前衛の有無を色で確認できます。</p>
       </div>
     </div>
   </div>
@@ -65,27 +83,27 @@
 </svg>
     <div class="split">
       <div>
-        <div class="crop ban overlay"><img src="screenshot_ban.png" alt="BAN候補の表示"></div>
+        <div class="crop"><img class="zoomable" src="images/ja/ban.png" alt="BAN候補の画面"></div>
       </div>
       <div>
-        <h2>チャンピオン選択に入ると、まずBAN候補</h2>
-        <p>起動しておけば、操作は必要ありません。クライアントの横に付いて動き、チャンピオン選択が終わると自動で隠れます。</p>
-        <p>BANするとチームの勝率が上がりやすいチャンピオンを、あなたのロールの対面に来る相手に絞って表示します。今のパッチで強いチャンピオンに加えて、あなたの得意チャンピオンが苦手な相手や、あなた自身の戦績が悪い相手も、理由付きで出します。</p>
+        <h2>BANが始まると、まずBAN候補</h2>
+        <p>起動しておけば、あとは自動で表示されます。クライアントの横に付いて動き、チャンピオン選択が終わると隠れます。</p>
+        <p>BANするとチームの勝率が上がりやすいチャンピオンを、あなたのロールの対面に来る相手に絞って表示します。あなたのランク帯や全体で流行している強いチャンピオンに加えて、得意チャンピオンが苦手な相手や、あなた自身の戦績が悪い相手も、理由付きで出します。</p>
       </div>
     </div>
     <div class="split reverse">
       <div>
-        <div class="crop champion top-part"><img src="screenshot_champion.png" alt="Pick候補の表示"></div>
+        <div class="crop top-part"><img class="zoomable" src="images/ja/champion.png" alt="Pick候補の画面"></div>
       </div>
       <div>
         <h2>ピックのときは、Pick候補</h2>
-        <p>ロール・対面・味方の構成から、勝率の高いチャンピオンを理由付きで表示します。</p>
-        <p>対面やロールの推定が違うときは、アイコンを押すだけで計算し直します。</p>
+        <p>ロール・対面・味方の構成から、勝率の高いチャンピオンを理由付きで表示します。「選択」を押すと、クライアントでそのチャンピオンを選べます。</p>
+        <p>対面やロールの推定が違うときは、ボタンで選び直すだけで計算し直します。</p>
       </div>
     </div>
     <div class="split">
       <div>
-        <div class="crop build build-part"><img src="screenshot_build.png" alt="ルーンとサモナースペルの表示"></div>
+        <div class="crop"><img class="zoomable" src="images/ja/build.png" alt="ルーンとサモナースペルの画面"></div>
       </div>
       <div>
         <h2>選んだあとは、ルーンとスペル</h2>
@@ -93,14 +111,18 @@
         <p>「適用」を押すと、クライアントのルーンページとスペルに設定されます。</p>
       </div>
     </div>
-    <h2 class="band-title" style="margin-top:88px">普段はタスクトレイで待機</h2>
+    <h2 class="band-title tray-title">普段はタスクトレイで待機</h2>
     <p class="band-lead">起動中は、画面右下のタスクトレイにアイコンが出ます。「^」の中に隠れているときは、ドラッグでタスクバーに出しておくと状態が見やすくなります。</p>
     <div class="split">
       <div class="tray-figure" aria-hidden="true">
         <div class="tray-menu">
-          <div class="tray-menu-status">状態: チャンピオン選択中</div>
+          <div class="tray-menu-status">状態: バンピック中</div>
           <hr>
           <div>表示位置をリセット</div>
+          <div>リリースノートを開く</div>
+          <div>言語 (Language)</div>
+          <div>自動で更新する</div>
+          <div>フィードバックを送る</div>
           <div>ログを開く</div>
           <div>終了</div>
         </div>
@@ -110,7 +132,7 @@
           <span class="taskbar-glyph">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
           </span>
-          <span class="taskbar-clock">21:30<br>2026/12/06</span>
+          <span class="taskbar-clock">21:30<br>2026/12/28</span>
         </div>
       </div>
       <dl class="tray-list">
@@ -124,9 +146,9 @@
           </ul>
         </dd>
         <dt>右クリックのメニュー</dt>
-        <dd>一番上に今の状態が文字で出ます。「表示位置をリセット」でドラッグした表示を元の位置に戻し、「ログを開く」で動作の記録を確認できます。</dd>
-        <dt>新しいバージョンのお知らせ</dt>
-        <dd>新しいバージョンが公開されると、通知とメニューで知らせます。クリックすると自動で更新して、もう一度起動します。</dd>
+        <dd>一番上に今の状態が文字で出ます。「表示位置をリセット」でドラッグした表示を元の位置に戻せます。「言語 (Language)」では、アプリの表示を日本語・英語・韓国語から選べます。</dd>
+        <dt>自動で更新</dt>
+        <dd>新しいバージョンが公開されると、LoL を遊んでいないときに自動で更新します。メニューの「自動で更新する」でオフにできます。zip 版では、お知らせだけが出ます。</dd>
       </dl>
     </div>
   </div>
@@ -134,8 +156,8 @@
 
 <section class="band">
   <div class="wrap">
-    <h2 class="band-title">データは送信しません</h2>
-    <p class="band-lead">読み取るのは LoL クライアントが PC 内に公開している情報だけです。クライアントを変更するのは、ルーン・スペルの「適用」を押したときだけです。</p>
+    <h2 class="band-title">データを勝手に送信しません</h2>
+    <p class="band-lead">読み取るのは LoL クライアントが PC 内に公開している情報だけです。内容を送信するのは、あなたがフィードバックを送ったときだけです。クライアントを変更するのも、「選択」や「適用」を押したときだけです。</p>
   </div>
 </section>
 
@@ -143,8 +165,8 @@
   <div class="wrap">
     <h2 class="band-title">さっそく使ってみる</h2>
     <a class="download" href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Windows 版をダウンロード</a>
-      <div class="download-meta" >Windows 10 / 11（64bit）</div>
-      <div class="download-alt"><a class="download-zip" href="#">インストールしない zip 版はこちら</a></div>
+    <div class="download-meta">Windows 10 / 11（64bit）</div>
+    <div class="download-alt"><a class="download-zip" href="#">インストールしない zip 版はこちら</a></div>
   </div>
 </section>
 

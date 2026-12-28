@@ -1,0 +1,181 @@
+<!doctype html>
+<!-- このファイルは pages/Build-Pages.ps1 が作ります。直すときは pages フォルダーの templates か Languages を直してください -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoL Draft Assistance</title>
+<meta name="description" content="A Windows tool that shows ban, pick, rune, and summoner spell suggestions next to the LoL client during champion select">
+<link rel="alternate" hreflang="ja" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/">
+<link rel="alternate" hreflang="en" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/en/">
+<link rel="alternate" hreflang="ko" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/ko/">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="language-suggestion" lang="ja" hidden><a href="../index.html">このページを日本語で見る</a><button type="button" aria-label="閉じる">×</button></div>
+<div class="language-suggestion" lang="ko" hidden><a href="../ko/index.html">이 페이지를 한국어로 보기</a><button type="button" aria-label="닫기">×</button></div>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="../icon.svg" alt=""><span>LoL Draft Assistance</span></a>
+    <a class="link" href="usage.html">How to use</a><a class="link" href="how-it-works.html">How it works</a>
+    <details class="language-menu">
+      <summary aria-label="Choose a language" title="Choose a language"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>English</span></summary>
+      <ul>
+        <li><a href="../index.html" lang="ja" hreflang="ja">日本語</a></li>
+        <li><a href="../en/index.html" lang="en" hreflang="en" aria-current="true">English</a></li>
+        <li><a href="../ko/index.html" lang="ko" hreflang="ko">한국어</a></li>
+      </ul>
+    </details>
+    <a class="download small" href="#">Download</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>LoL Draft Assistance</h1>
+    <p class="catch">Champion and build suggestions<br>right next to your LoL client during champion select.</p>
+    <a class="download" href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download for Windows</a>
+    <div class="download-alt"><a class="download-zip" href="#">Prefer no installer? Get the zip version</a></div>
+    <div class="download-meta"><span id="release-meta"></span>Windows 10 / 11 (64-bit)</div>
+    <div class="data-source">Suggestions are based on ranked matches from the Japan server.</div>
+    <div class="shots">
+      <img class="zoomable" src="../images/en/ban.png" alt="Ban suggestions">
+      <img class="zoomable" src="../images/en/champion.png" alt="Pick suggestions">
+      <img class="zoomable" src="../images/en/build.png" alt="Rune and summoner spell suggestions">
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="band-title">What it does</h2>
+    <div class="features">
+      <div>
+        <div class="icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="15.5" width="5" height="5" rx="1"/><path d="M11 6h10M11 12h7M11 18h4"/></svg></div>
+        <h3>Ban and pick suggestions</h3>
+        <p>See who to ban based on your champion pool and match record. For picks, it lists champions with a high win rate for your role, lane opponent, and team, along with the reasons.</p>
+      </div>
+      <div>
+        <div class="icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="12" r="6"/><path d="M8.5 8.5l2.5 3.5-2.5 3.5-2.5-3.5z" fill="currentColor"/><rect x="16.5" y="5.5" width="5" height="5" rx="1"/><rect x="16.5" y="13.5" width="5" height="5" rx="1"/></svg></div>
+        <h3>Runes and spells</h3>
+        <p>See the runes and summoner spells that win most on your champion, and set them in the client with one click.</p>
+      </div>
+      <div>
+        <div class="icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="2"/><rect x="3" y="10" width="18" height="4" rx="2"/><rect x="3" y="16" width="18" height="4" rx="2"/><path d="M5 6h9M5 12h4M5 18h12" stroke-width="2.4"/></svg></div>
+        <h3>Team composition check</h3>
+        <p>Colors show at a glance whether your team is too heavy on AP or AD, short on hard CC, or missing a frontline.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band light">
+  <div class="wrap">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="tray-icon" viewBox="0 0 64 64">
+    <rect x="2" y="2" width="60" height="60" rx="12" fill="currentColor"/>
+    <path d="M14 12 H31 A20 20 0 0 1 31 52 H14 Z" fill="var(--tray-letter, #fff)"/>
+    <rect x="20" y="18" width="14" height="5" rx="2.5" fill="#000" fill-opacity="0.25"/>
+    <path d="M20 29.5 H36 V25 L46 32 L36 39 V34.5 H20 Z" fill="currentColor"/>
+    <rect x="20" y="41" width="14" height="5" rx="2.5" fill="#000" fill-opacity="0.25"/>
+  </symbol>
+</svg>
+    <div class="split">
+      <div>
+        <div class="crop"><img class="zoomable" src="../images/en/ban.png" alt="Ban suggestions"></div>
+      </div>
+      <div>
+        <h2>First, ban suggestions</h2>
+        <p>Just leave the app running and it appears on its own. It stays next to the client and hides when champion select ends.</p>
+        <p>It lists the bans most likely to raise your team's win rate, limited to champions you could face in your role. That includes strong champions popular in your rank or overall, champions that counter your pool, and opponents you personally have a poor record against, each with the reason.</p>
+      </div>
+    </div>
+    <div class="split reverse">
+      <div>
+        <div class="crop top-part"><img class="zoomable" src="../images/en/champion.png" alt="Pick suggestions"></div>
+      </div>
+      <div>
+        <h2>Then, pick suggestions</h2>
+        <p>Champions with a high win rate for your role, lane opponent, and team, along with the reasons. Press Select to select a champion in the client.</p>
+        <p>If the predicted lane opponent or role is wrong, choose the right one and the suggestions update.</p>
+      </div>
+    </div>
+    <div class="split">
+      <div>
+        <div class="crop"><img class="zoomable" src="../images/en/build.png" alt="Rune and summoner spell suggestions"></div>
+      </div>
+      <div>
+        <h2>After you lock in, runes and spells</h2>
+        <p>See the runes and summoner spells that win most on your champion, with pick rates and win rates.</p>
+        <p>Press Apply to set them as your rune page and spells in the client.</p>
+      </div>
+    </div>
+    <h2 class="band-title tray-title">Waits quietly in the system tray</h2>
+    <p class="band-lead">While the app is running, its icon sits in the system tray at the bottom right of the screen. If it is hidden under “^”, drag it onto the taskbar to keep an eye on its status.</p>
+    <div class="split">
+      <div class="tray-figure" aria-hidden="true">
+        <div class="tray-menu">
+          <div class="tray-menu-status">Status: Champion select</div>
+          <hr>
+          <div>Reset position</div>
+          <div>Release notes</div>
+          <div>Language</div>
+          <div>Update automatically</div>
+          <div>Send feedback</div>
+          <div>Open log</div>
+          <div>Quit</div>
+        </div>
+        <div class="taskbar">
+          <span class="taskbar-glyph">^</span>
+          <span class="tray-slot"><svg class="ticon large" style="color:#a8781c"><use href="#tray-icon"/></svg></span>
+          <span class="taskbar-glyph">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+          </span>
+          <span class="taskbar-clock">21:30<br>2026/12/28</span>
+        </div>
+      </div>
+      <dl class="tray-list">
+        <dt>Icon colors</dt>
+        <dd>
+          <ul class="status-list">
+            <li><svg class="ticon" style="color:#10141c;--tray-letter:#c8aa6e"><use href="#tray-icon"/></svg><b>Navy</b>Waiting</li>
+            <li><svg class="ticon" style="color:#a8781c"><use href="#tray-icon"/></svg><b>Gold</b>Champion select</li>
+            <li><svg class="ticon" style="color:#2f6fd0"><use href="#tray-icon"/></svg><b>Blue</b>In game</li>
+            <li><svg class="ticon" style="color:#c9373d"><use href="#tray-icon"/></svg><b>Red</b>Error</li>
+          </ul>
+        </dd>
+        <dt>Right-click menu</dt>
+        <dd>The current status is shown at the top. Reset position moves the window back after you have dragged it. Language switches the app between Japanese, English, and Korean.</dd>
+        <dt>Automatic updates</dt>
+        <dd>New versions install on their own while you are not playing LoL. You can turn this off with Update automatically in the menu. The zip version only notifies you.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="band-title">Nothing is sent without your say</h2>
+    <p class="band-lead">The app only reads information the LoL client makes available on your PC. It sends something only when you submit feedback, and changes the client only when you press Select or Apply.</p>
+  </div>
+</section>
+
+<section class="band dark final">
+  <div class="wrap">
+    <h2 class="band-title">Give it a try</h2>
+    <a class="download" href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download for Windows</a>
+    <div class="download-meta">Windows 10 / 11 (64-bit)</div>
+    <div class="download-alt"><a class="download-zip" href="#">Prefer no installer? Get the zip version</a></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="legal">LoL Draft Assistance isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</div>
+  </div>
+</footer>
+
+<script src="../site.js"></script>
+</body>
+</html>

@@ -1,19 +1,32 @@
 <!doctype html>
+<!-- このファイルは pages/Build-Pages.ps1 が作ります。直すときは pages フォルダーの templates か Languages を直してください -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>使い方 | LoL Draft Assistance</title>
-<meta name="description" content="LoL のチャンピオン選択中に、ピック・ルーン・サモナースペルのおすすめをクライアントの横に表示する Windows 用ツール">
+<meta name="description" content="LoL のチャンピオン選択中に、BAN・ピック・ルーン・サモナースペルのおすすめをクライアントの横に表示する Windows 用ツール">
+<link rel="alternate" hreflang="ja" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/usage.html">
+<link rel="alternate" hreflang="en" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/en/usage.html">
+<link rel="alternate" hreflang="ko" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/ko/usage.html">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
+<div class="language-suggestion" lang="en" hidden><a href="en/usage.html">View this page in English</a><button type="button" aria-label="Close">×</button></div>
+<div class="language-suggestion" lang="ko" hidden><a href="ko/usage.html">이 페이지를 한국어로 보기</a><button type="button" aria-label="닫기">×</button></div>
 <header class="topbar">
   <div class="wrap">
-    <a class="brand" href="index.html"><img src="icon.svg" alt="">LoL Draft Assistance</a>
+    <a class="brand" href="index.html"><img src="icon.svg" alt=""><span>LoL Draft Assistance</span></a>
     <a class="link" href="usage.html" aria-current="page">使い方</a><a class="link" href="how-it-works.html">仕組み</a>
+    <details class="language-menu">
+      <summary aria-label="言語を選ぶ" title="言語を選ぶ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>日本語</span></summary>
+      <ul>
+        <li><a href="usage.html" lang="ja" hreflang="ja" aria-current="true">日本語</a></li>
+        <li><a href="en/usage.html" lang="en" hreflang="en">English</a></li>
+        <li><a href="ko/usage.html" lang="ko" hreflang="ko">한국어</a></li>
+      </ul>
+    </details>
     <a class="download small" href="#">ダウンロード</a>
   </div>
 </header>
@@ -25,11 +38,11 @@
 <section class="band">
   <div class="wrap">
     <h2 class="band-title">はじめに</h2>
-    <ol class="steps" style="margin-top:36px">
+    <ol class="steps">
       <li><b>ダウンロード</b>トップページのボタンからインストーラーをダウンロードします。</li>
       <li><b>インストール</b>インストーラーを実行して、画面に沿って進めます。終わると自動で起動します。</li>
       <li><b>待機</b>タスクトレイにアイコンが出ます。LoL は普段どおり遊ぶだけです。</li>
-      <li><b>表示</b>チャンピオン選択に入ると、クライアントの横におすすめが出ます。</li>
+      <li><b>表示</b>チャンピオン選択でBANが始まると、クライアントの横におすすめが出ます。</li>
     </ol>
     <div class="note">
       <strong>「Windows によって PC が保護されました」と出たとき</strong><br>
@@ -41,19 +54,15 @@
 <section class="band light">
   <div class="wrap">
     <h2 class="band-title">BANのとき</h2>
-    <div class="explain" style="margin-top:36px">
-      <div class="crop ban overlay"><img class="zoomable" src="screenshot_ban.png" alt="BAN候補の表示"></div>
+    <div class="explain">
+      <div class="crop"><img class="zoomable" src="images/ja/ban.png" alt="BAN候補の画面"></div>
       <dl>
-          <dt>「たたむ」と表示の位置</dt>
-          <dd><p>クライアントに重なって見づらいときは、右上の「たたむ」で小さなアイコンだけにできます。上の段のボタンでは、どのパッチのデータを使うかを選べます。</p>
-          <p>表示はクライアントの横に自動で付いていきます。ドラッグすると好きな位置に固定でき、トレイの「表示位置をリセット」で元に戻せます。</p></dd>
-          <dt>BAN候補</dt>
-          <dd><p>チャンピオン選択に入ると、まずBAN候補が出ます。BANするとチームの勝率が上がりやすいチャンピオンを、順に5体まで並べます。右上は今のロールです。</p>
-          <p>候補は、あなたのロールの対面に来るチャンピオンに絞っています。ほかのロールで強いチャンピオンは、そのロールの味方がBANを考える想定です。</p></dd>
-          <dt>理由のタグ</dt>
-          <dd><p><span class="bad">「〇〇不利」</span>は、あなたの得意チャンピオン（ピックする予定のチャンピオンを選んでいればそのチャンピオン）が苦手な相手です。</p>
-          <p><span class="bad">「あなたの戦績」</span>は、その相手と対面したときのあなた自身の戦績が、統計の予想より悪いことを表します。戦績は LoL クライアントの試合履歴から自動で読み込み、お使いの PC の中だけに保存します。</p>
-          <p>「強い」は、今のパッチでそのロールの勝率が 50% を超えるチャンピオンです。</p></dd>
+        <dt>表示の位置</dt>
+        <dd><p>表示はクライアントの横に自動で付いていきます。右上のボタンで、クライアントの右と左のどちらに出すかを選べます。隣の「—」を押すと、小さなアイコンだけにできます。</p><p>ドラッグすると好きな位置に固定でき、トレイの「表示位置をリセット」で元に戻せます。</p></dd>
+        <dt>BAN候補</dt>
+        <dd><p>BANするとチームの勝率が上がりやすいチャンピオンを、順に5体まで並べます。右上は今のロールです。「選択」を押すと、クライアントでBANするチャンピオンに選ばれます。BANの確定はクライアントで行います。</p><p>候補は、あなたのロールの対面に来るチャンピオンに絞っています。ほかのロールで強いチャンピオンは、そのロールの味方がBANを考える想定です。</p></dd>
+        <dt>理由のタグ</dt>
+        <dd><p>「〇〇帯で流行」「全体で強い」は、あなたのランク帯や全ランクで、よく使われていて勝率の高いチャンピオンです。</p><p><span class="bad">「〇〇不利」</span>は、あなたの得意チャンピオン（ピックする予定のチャンピオンを選んでいればそのチャンピオン）が苦手な相手です。</p><p>「あなたの戦績」は、その相手と対面したときのあなた自身の勝敗です。<span class="bad">赤</span>は、統計の予想より悪いことを表します。戦績は LoL クライアントの試合履歴から自動で読み込み、お使いの PC の中だけに保存します。</p></dd>
       </dl>
     </div>
   </div>
@@ -62,20 +71,21 @@
 <section class="band">
   <div class="wrap">
     <h2 class="band-title">ピックのとき</h2>
-    <div class="explain" style="margin-top:36px">
-      <div class="crop champion overlay"><img class="zoomable" src="screenshot_champion.png" alt="Pick候補の表示"></div>
+    <div class="explain">
+      <div class="crop"><img class="zoomable" src="images/ja/champion.png" alt="Pick候補の画面"></div>
       <dl>
-          <dt>Pick候補</dt>
-          <dd><p>BANが終わると、Pick候補に切り替わります。予想勝率の高い順に5体まで並び、アイコンの左上に順位が出ます。名前の下のタグは理由で、<span class="good">緑</span>は勝率を上げる要素、<span class="bad">赤</span>は下げる要素です。数字は、その要素で予想勝率が何ポイント動いたかの目安で、1% 未満の小さな理由は出しません。</p></dd>
-          <dt>対面</dt>
-          <dd><p>自分と同じロールの相手です。自動で推定したときは「推定」、自分で選んだときは「手動」と出ます。</p>
-          <p>下に並ぶ敵のアイコンを押すと、そのチャンピオンを対面として計算し直します。</p></dd>
-          <dt>チームの状態</dt>
-          <dd><p>味方のダメージのうち AP が占める割合、CC（行動妨害）の量、前衛の数です。<span class="bad">赤</span>は足りない・偏っている、<span class="good">緑</span>は十分という意味です。まだ決まっていない味方は、そのロールの平均的なチャンピオンとして計算します。</p></dd>
-          <dt>ロール</dt>
-          <dd><p>今のロールが金色で光ります。自動で判定したロールが違うときは、ここで切り替えます。押すとすぐに計算し直します。</p></dd>
-          <dt>得意プール</dt>
-          <dd><p>あなたのチャンピオン熟練度の上位3体を、同じ計算で評価した結果です。理由は出しません。</p></dd>
+        <dt>上のボタン</dt>
+        <dd><p>「パッチ」と「ランク帯」で、どの試合のデータで判定するかを選べます。「重視」では、レーン戦と集団戦のどちらを重く見るかを選べます。</p></dd>
+        <dt>Pick候補</dt>
+        <dd><p>予想勝率の高い順に5体まで並びます。「選択」を押すと、クライアントでそのチャンピオンが選ばれます。ロックインはクライアントで行います。</p><p>名前の下のタグは理由で、<span class="good">緑</span>は勝率を上げる要素、<span class="bad">赤</span>は下げる要素です。数字は、その要素で予想勝率が何ポイント動いたかの目安で、1% 未満の小さな理由は出しません。</p></dd>
+        <dt>対面</dt>
+        <dd><p>自分と同じロールの相手です。自動で推定したときは「推定」、自分で選んだときは「手動」と出ます。「vs」の横のアイコンを押すと敵の一覧が開き、選んだチャンピオンを対面として計算し直します。</p></dd>
+        <dt>チームの状態</dt>
+        <dd><p>味方のダメージのうち AP が占める割合、ハードCC（スタン・スネア・打ち上げなど）を持つ味方の人数、前衛が足りているかです。選択中のチャンピオンも入れて計算します。<span class="bad">赤</span>は足りない・偏っている、<span class="good">緑</span>は十分という意味です。</p></dd>
+        <dt>ロール</dt>
+        <dd><p>今のロールが金色で光ります。自動で判定したロールが違うときは、ここで切り替えます。</p></dd>
+        <dt>得意プール</dt>
+        <dd><p>あなたのチャンピオン熟練度の上位3体を、同じ計算で評価した結果です。理由は出しません。</p></dd>
       </dl>
     </div>
   </div>
@@ -83,18 +93,16 @@
 
 <section class="band light">
   <div class="wrap">
-    <h2 class="band-title">自分のチャンピオンを選んだあと</h2>
-    <div class="explain" style="margin-top:36px">
-      <div class="crop build overlay"><img class="zoomable" src="screenshot_build.png" alt="ルーンとサモナースペルの表示"></div>
+    <h2 class="band-title">ロックインしたあと</h2>
+    <div class="explain">
+      <div class="crop"><img class="zoomable" src="images/ja/build.png" alt="ルーンとサモナースペルの画面"></div>
       <dl>
-          <dt>チャンピオンと対面</dt>
-          <dd><p>選んだチャンピオンと、今の対面での予想勝率です。下のタグは、選ぶ前と同じ理由です。「vs」の横の対面のアイコンを押すと敵の5体が出て、選んだチャンピオンを対面として計算し直します。</p></dd>
-          <dt>ルーン候補</dt>
-          <dd><p>そのチャンピオンでよく勝っているルーンの組み合わせを、最大3つ出します。下の行は採用率・勝率・試合数です。</p>
-          <p>「適用」を押すと、クライアントのルーンページに設定されます。押さない限り、クライアントは変更しません。</p></dd>
-          <dt>サモナースペル候補</dt>
-          <dd><p>ルーンと同じように、よく勝っている組み合わせを最大3つ出します。「適用」でクライアントのスペルに設定されます。</p>
-          <p>「フラッシュ」の D / F で、フラッシュを置くキーを選べます。適用するときの並びに使い、次回以降も覚えています。</p></dd>
+        <dt>チャンピオンと対面</dt>
+        <dd><p>選んだチャンピオンと、今の対面での予想勝率です。対面のアイコンを押すと、対面を選び直せます。</p></dd>
+        <dt>ルーン候補</dt>
+        <dd><p>そのチャンピオンでよく勝っているルーンの組み合わせを、シャードも含めて最大3つ出します。下の行は採用率・勝率・試合数です。</p><p>「適用」を押すと、クライアントのルーンページに設定されます。押さない限り、クライアントは変更しません。</p></dd>
+        <dt>サモナースペル候補</dt>
+        <dd><p>ルーンと同じように、よく勝っている組み合わせを最大3つ出します。「適用」でクライアントのスペルに設定されます。</p><p>「フラッシュ」の D / F で、フラッシュを置くキーを選べます。適用するときの並びに使い、次回以降も覚えています。</p></dd>
       </dl>
     </div>
   </div>

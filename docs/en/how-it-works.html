@@ -1,0 +1,141 @@
+<!doctype html>
+<!-- このファイルは pages/Build-Pages.ps1 が作ります。直すときは pages フォルダーの templates か Languages を直してください -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works | LoL Draft Assistance</title>
+<meta name="description" content="A Windows tool that shows ban, pick, rune, and summoner spell suggestions next to the LoL client during champion select">
+<link rel="alternate" hreflang="ja" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/how-it-works.html">
+<link rel="alternate" hreflang="en" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/en/how-it-works.html">
+<link rel="alternate" hreflang="ko" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/ko/how-it-works.html">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="language-suggestion" lang="ja" hidden><a href="../how-it-works.html">このページを日本語で見る</a><button type="button" aria-label="閉じる">×</button></div>
+<div class="language-suggestion" lang="ko" hidden><a href="../ko/how-it-works.html">이 페이지를 한국어로 보기</a><button type="button" aria-label="닫기">×</button></div>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="../icon.svg" alt=""><span>LoL Draft Assistance</span></a>
+    <a class="link" href="usage.html">How to use</a><a class="link" href="how-it-works.html" aria-current="page">How it works</a>
+    <details class="language-menu">
+      <summary aria-label="Choose a language" title="Choose a language"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>English</span></summary>
+      <ul>
+        <li><a href="../how-it-works.html" lang="ja" hreflang="ja">日本語</a></li>
+        <li><a href="../en/how-it-works.html" lang="en" hreflang="en" aria-current="true">English</a></li>
+        <li><a href="../ko/how-it-works.html" lang="ko" hreflang="ko">한국어</a></li>
+      </ul>
+    </details>
+    <a class="download small" href="#">Download</a>
+  </div>
+</header>
+
+<section class="page-hero">
+  <h1>How it works</h1>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="band-title">Overview</h2>
+    <ol class="flow">
+      <li><b>Collecting matches</b>Ranked match results from the Japan server are collected, and win rates for each combination are calculated per rank.</li>
+      <li><b>Distributing the data</b>Only the aggregated results are published, several times a day. The app checks for updates every hour.</li>
+      <li><b>Calculating on your PC</b>The app reads champion select from the client and works out the suggestions locally.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band light" id="score">
+  <div class="wrap narrow">
+    <h2 class="band-title">How suggestions are scored</h2>
+    <p class="band-lead">For each candidate the app estimates its win rate in the current draft and sorts from high to low. Win rates are awkward to combine directly, so everything is added up as logits (log odds).</p>
+
+    <div class="formula">logit(p) = ln( p / (1 − p) )<br>σ(x) = 1 / (1 + e<sup>−x</sup>)　<span class="note-inline">inverse of logit</span></div>
+
+    <ol class="calc-steps">
+      <li>
+        <h3>Narrow down the candidates</h3>
+        <p>Champions with a pick rate below 0.5% in the role (off-role picks), champions already banned or picked, and champions you cannot use are removed.</p>
+      </li>
+      <li>
+        <h3>Base win rate</h3>
+        <p>The win rate in the role is pulled toward 50% when there are few games (a Bayesian average). It is the same as adding 200 games played at 50%.</p>
+        <div class="formula">p̂ = (wins + 0.5 × 200) / (games + 200)</div>
+      </li>
+      <li>
+        <h3>Matchup and synergy offsets</h3>
+        <p>Two strong or two weak champions together skew the win rate whether or not they fit each other. So the app first works out the expected win rate e from both base win rates, and counts only how far the actual win rate differs from it.</p>
+        <div class="formula"><span class="note-inline">Lane opponent and other enemies</span><br>e = σ( logit(p̂<sub>me</sub>) − logit(p̂<sub>enemy</sub>) )<br><span class="note-inline">Allies</span><br>e = σ( logit(p̂<sub>me</sub>) + logit(p̂<sub>ally</sub>) )</div>
+        <p>With few games, the actual win rate is pulled toward e (by 40 games). That way, lucky or unlucky results from a handful of games hardly matter.</p>
+        <div class="formula">p̃ = (wins + e × 40) / (games + 40)<br>offset δ = logit(p̃) − logit(e)</div>
+      </li>
+      <li>
+        <h3>Add them up with weights</h3>
+        <p>Each offset δ is multiplied by a weight for how much that player affects you. The weights depend on the Focus buttons in the app.</p>
+        <table class="compact weights">
+          <tr><th></th><th>Lane</th><th>Balanced</th><th>Teamfight</th></tr>
+          <tr><th>Lane opponent</th><td>1.5</td><td>1.0</td><td>0.6</td></tr>
+          <tr><th>Other enemies</th><td>0.2</td><td>0.35</td><td>0.6</td></tr>
+          <tr><th>Bot lane partner (ADC and support)</th><td>1.1</td><td>0.8</td><td>0.8</td></tr>
+          <tr><th>Other allies</th><td>0.25</td><td>0.4</td><td>0.7</td></tr>
+          <tr><th>Team composition (next step)</th><td>0.5</td><td>1.0</td><td>1.5</td></tr>
+          <tr><th>Blind pick risk (the step after)</th><td>0.75</td><td>0.5</td><td>0.3</td></tr>
+        </table>
+      </li>
+      <li>
+        <h3>Team composition</h3>
+        <p>Problems with your team composition are turned into penalties, and the difference before and after adding the candidate is added to its score. Teammates who have not picked yet count as an average champion in their role.</p>
+        <table class="compact">
+          <tr><th>One-sided damage</th><td>How far the AP share falls outside 25–65% × 2.0</td></tr>
+          <tr><th>Not enough CC</th><td>How far the expected number of allies with hard CC falls short of 2.5 × 0.15</td></tr>
+          <tr><th>No frontline</th><td>0.15 × champions picked / 5 (champions Riot tags as Tank count as frontline)</td></tr>
+        </table>
+        <p>Damage and AP share per champion come from match data and are pulled toward the role average when there are few games (by 10 games). Hard CC means stuns, roots, knock-ups, knockbacks, fears, charms, and so on. Slows and silences do not count.</p>
+      </li>
+      <li>
+        <h3>Blind pick risk</h3>
+        <p>While your lane opponent is unknown, champions whose win rate swings a lot by matchup lose points. That dependence (MAE) is the average distance of their win rate in each matchup from their mean, weighted by games.</p>
+        <div class="formula">penalty = weight × 4 × MAE<br><span class="note-inline">4 is the slope of logit near 50%; it converts a win rate difference into a logit difference</span></div>
+      </li>
+      <li>
+        <h3>Estimated win rate</h3>
+        <div class="formula">S = logit(p̂) + Σ weight × δ<br>　　+ composition difference − blind pick risk<br>estimated win rate = σ(S)</div>
+        <p>The five champions with the highest estimate are shown. Your champion pool is your top three champions by mastery, scored the same way.</p>
+      </li>
+      <li>
+        <h3>Showing the reasons</h3>
+        <p>Each term above (opponent, enemies, allies, composition, blind pick) is shown as how many points it moves the estimate. Near 50%, one point of win rate is about 0.04 in logits, so the logit is multiplied by 25. Only terms that move it by at least 1 point are shown, up to three, largest first.</p>
+      </li>
+    </ol>
+
+    <h3 class="sub-heading">Bans</h3>
+    <p class="sub">The app estimates how much banning a champion would raise your team's win rate: the chance of facing it in lane, multiplied by the sum of its strength, how badly your pool does against it, and your own record. The chance and strength combine data from your rank and from all ranks; the lower your rank, the more the all-rank data counts.</p>
+
+    <h3 class="sub-heading">Runes and summoner spells</h3>
+    <p class="sub">From combinations with a pick rate of at least 10% on that champion and role, up to three are shown in order of win rate, pulled toward 50% (by 30 games). The pick rate limit keeps rare setups with lucky win rates off the top. When a keystone has at least 15 games against your opponent, the one that wins most is also shown, and it is given priority when Focus is set to Lane.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap narrow">
+    <h2 class="band-title">What it does on your PC</h2>
+    <table>
+      <tr><th>What it reads</th><td>Only information the LoL client makes available on the same PC, such as champion select, champion mastery, your solo queue rank, and match history. It does not read the game screen or memory.</td></tr>
+      <tr><th>What it changes</th><td>Only what you ask for with a button. Select selects a champion, and Apply sets runes or summoner spells. The app never locks in or confirms a ban.</td></tr>
+      <tr><th>What it sends</th><td>Only when you submit feedback: your message, plus the log and screenshot if you choose to attach them, are sent to the developer. All other traffic is downloading suggestion data and game images, and checking for and downloading new versions.</td></tr>
+      <tr><th>Where it stores files</th><td>Settings, downloaded data, and your match record are in <code>%LocalAppData%\LoLDraftAssistance</code>, and logs are in <code>%AppData%\LoLDraftAssistance</code>. The installer puts the app itself in <code>%LocalAppData%\Programs\LoLDraftAssistance</code>.</td></tr>
+      <tr><th>When offline</th><td>It uses the data from the last download. Only the first start needs a connection.</td></tr>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="legal">LoL Draft Assistance isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</div>
+  </div>
+</footer>
+
+<script src="../site.js"></script>
+</body>
+</html>
