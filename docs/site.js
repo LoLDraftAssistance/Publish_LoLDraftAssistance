@@ -82,3 +82,48 @@ if (languageMenu) {
     if (event.key === "Escape") languageMenu.open = false;
   });
 }
+
+// 仕組みのページ：図の棒に触れるか Tab で選ぶと、値を出す
+const chartMarkList = document.querySelectorAll(".plot .mark");
+if (chartMarkList.length > 0) {
+  const chartTip = document.createElement("div");
+  chartTip.className = "chart-tip";
+  chartTip.hidden = true;
+  document.body.appendChild(chartTip);
+
+  const showChartTip = (mark, x, y) => {
+    chartTip.textContent = mark.dataset.tip;
+    chartTip.hidden = false;
+    const { width, height } = chartTip.getBoundingClientRect();
+    const isOverBottom = y + 18 + height > innerHeight;
+    chartTip.style.left = `${Math.max(8, Math.min(x + 14, innerWidth - width - 8))}px`;
+    chartTip.style.top = `${isOverBottom ? y - height - 10 : y + 18}px`;
+  };
+  const hideChartTip = () => { chartTip.hidden = true; };
+
+  chartMarkList.forEach(mark => {
+    mark.addEventListener("pointermove", event => showChartTip(mark, event.clientX, event.clientY));
+    mark.addEventListener("pointerleave", hideChartTip);
+    mark.addEventListener("focus", () => {
+      const { left, width, bottom } = mark.getBoundingClientRect();
+      showChartTip(mark, left + width / 2, bottom - 10);
+    });
+    mark.addEventListener("blur", hideChartTip);
+  });
+}
+
+// 仕組みのページ：目次で、いま読んでいる章に印を付ける
+const contentsLinkList = [...document.querySelectorAll(".contents a")];
+if (contentsLinkList.length > 0) {
+  const sectionList = contentsLinkList.map(link => document.querySelector(link.hash));
+  const markCurrentSection = () => {
+    const startedSectionCount = sectionList.filter(section => section.getBoundingClientRect().top < 160).length;
+    const currentIndex = Math.max(startedSectionCount - 1, 0);
+    contentsLinkList.forEach((link, index) => {
+      if (index === currentIndex) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    });
+  };
+  addEventListener("scroll", markCurrentSection, { passive: true });
+  markCurrentSection();
+}

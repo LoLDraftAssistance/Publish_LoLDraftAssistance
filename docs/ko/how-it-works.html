@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>작동 원리 | LoL Draft Assistance</title>
+<title>상대가 제드일 때, 미드는 누구를 고르면 좋을까 | LoL Draft Assistance</title>
 <meta name="description" content="LoL 챔피언 선택 중에 밴, 픽, 룬, 소환사 주문 추천을 클라이언트 옆에 보여 주는 Windows용 도구">
 <link rel="alternate" hreflang="ja" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/how-it-works.html">
 <link rel="alternate" hreflang="en" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/en/how-it-works.html">
@@ -31,104 +31,1012 @@
   </div>
 </header>
 
-<section class="page-hero">
-  <h1>작동 원리</h1>
-</section>
-
-<section class="band">
+<section class="article-hero">
   <div class="wrap">
-    <h2 class="band-title">전체 흐름</h2>
-    <ol class="flow">
-      <li><b>게임 데이터 집계</b>일본 서버의 랭크 게임 결과를 모아 티어별로 조합마다의 승률을 계산합니다.</li>
-      <li><b>추천 데이터 배포</b>집계 결과만 하루에 몇 차례 배포합니다. 앱은 1시간마다 업데이트를 확인합니다.</li>
-      <li><b>내 PC에서 계산</b>챔피언 선택 상황을 클라이언트에서 읽어 와 PC 안에서 추천을 계산합니다.</li>
+    <div>
+      <h1>상대가 제드일 때, 미드는 누구를 고르면 좋을까</h1>
+      <p>LoL Draft Assistance는 챔피언 선택 중의 추천을 사용자의 PC에서 계산하는 앱입니다. 이 글에서는 하나의 드래프트를 처음부터 끝까지 따라가며, 화면에 순위가 나오기까지의 계산을 차례대로 설명합니다.</p>
+      <p class="article-meta">v0.6.1 기준 구현 · 수치는 패치 16.24 집계(어림수)</p>
+    </div>
+    <img src="../icon.svg" alt="">
+  </div>
+</section>
+
+<div class="wrap article-layout">
+<aside class="contents">
+  <nav aria-label="목차">
+    <b>목차</b>
+    <ol>
+      <li><a href="#draft">이 글에서 다루는 장면</a></li>
+      <li><a href="#roles">1단계. 맞상대는 누구인가</a></li>
+      <li><a href="#winrate">2단계. 제드 상대 승률을 본다</a></li>
+      <li><a href="#matchup">3단계. 기본 강함과 우연을 걷어낸다</a></li>
+      <li><a href="#score">4단계. 아군과 다른 적을 더한다</a></li>
+      <li><a href="#lane">5단계. 라인전 기준으로 다시 고른다</a></li>
+      <li><a href="#teamfight">6단계. 한타 기준으로 다시 고른다</a></li>
+      <li><a href="#result">결과. 무엇을 중시하느냐에 따라 답이 달라진다</a></li>
+      <li><a href="#build">고른 뒤. 룬과 소환사 주문</a></li>
+      <li><a href="#ban">픽하기 전. 같은 생각으로 밴을 고른다</a></li>
+      <li><a href="#aggregation">뒷이야기. 작은 기기에서 집계하기</a></li>
+      <li><a href="#limits">알려진 한계</a></li>
+      <li><a href="#pc">PC에서 하는 일</a></li>
     </ol>
-  </div>
+  </nav>
+</aside>
+
+<article class="article">
+<section id="draft">
+<h2>이 글에서 다루는 장면</h2>
+<p>이 글에서는 미드 픽을 가정합니다. 픽은 원거리 딜러, 정글, 서포터, 미드, 탑 순서로 진행되는 경우가 많으므로, 아군은 케이틀린, 리 신, 룰루, 적은 징크스, 비에고, 노틸러스, 제드까지 픽이 끝난 경우를 생각합니다. 후보는 45명이지만, 여기서는 아리, 빅토르, 이렐리아 세 명을 예로 계산을 따라갑니다.</p>
+<div class="board">
+  <div><h3>아군</h3><div class="seats"><div class="seat"><img class="face" src="../images/champions/Caitlyn.jpg" alt="" width="56" height="56"><b>케이틀린</b><small>바텀</small></div><div class="seat"><img class="face" src="../images/champions/LeeSin.jpg" alt="" width="56" height="56"><b>리 신</b><small>정글</small></div><div class="seat"><img class="face" src="../images/champions/Lulu.jpg" alt="" width="56" height="56"><b>룰루</b><small>서포터</small></div><div class="seat you"><i aria-hidden="true">?</i><b>지금 고를 차례</b><small>미드</small></div><div class="seat "><i aria-hidden="true"></i><b>미정</b><small>탑</small></div></div></div>
+  <div><h3>적</h3><div class="seats"><div class="seat"><img class="face" src="../images/champions/Jinx.jpg" alt="" width="56" height="56"><b>징크스</b><small>역할 불명</small></div><div class="seat"><img class="face" src="../images/champions/Viego.jpg" alt="" width="56" height="56"><b>비에고</b><small>역할 불명</small></div><div class="seat"><img class="face" src="../images/champions/Nautilus.jpg" alt="" width="56" height="56"><b>노틸러스</b><small>역할 불명</small></div><div class="seat"><img class="face" src="../images/champions/Zed.jpg" alt="" width="56" height="56"><b>제드</b><small>역할 불명</small></div><div class="seat "><i aria-hidden="true"></i><b>미정</b><small>나중에</small></div></div></div>
+</div>
+<p>단서는 일본 서버 랭크 게임 약 30만 판의 기록입니다. "제드를 가장 많이 이긴 챔피언"을 고르면 될 것 같지만, 그것만으로는 부족합니다.</p>
+<ul>
+  <li>게임 수가 적은 승률은 우연일 수도 있다.</li>
+  <li>아군과 제드 이외의 적이 반영되지 않는다.</li>
+  <li>게임을 이기는 것과 라인전이나 한타를 이기는 것은 다르다.</li>
+</ul>
+<p>이 문제들을 다음 여섯 단계로 차례대로 해결합니다.</p>
+<ul class="route">
+  <li><a href="#roles">1단계. 맞상대는 누구인가</a></li>
+  <li><a href="#winrate">2단계. 제드 상대 승률을 본다</a></li>
+  <li><a href="#matchup">3단계. 기본 강함과 우연을 걷어낸다</a></li>
+  <li><a href="#score">4단계. 아군과 다른 적을 더한다</a></li>
+  <li><a href="#lane">5단계. 라인전 기준으로 다시 고른다</a></li>
+  <li><a href="#teamfight">6단계. 한타 기준으로 다시 고른다</a></li>
+</ul>
 </section>
 
-<section class="band light" id="score">
-  <div class="wrap narrow">
-    <h2 class="band-title">추천을 정하는 방법</h2>
-    <p class="band-lead">후보마다 "이 상황에서 골랐을 때의 예상 승률"을 계산해 높은 순서로 정렬합니다. 승률은 그대로 합치기 어려우므로 모든 계산을 로짓(로그 오즈)의 덧셈으로 합니다.</p>
-
-    <div class="formula">logit(p) = ln( p / (1 − p) )<br>σ(x) = 1 / (1 + e<sup>−x</sup>)　<span class="note-inline">logit의 역함수</span></div>
-
-    <ol class="calc-steps">
-      <li>
-        <h3>후보 추리기</h3>
-        <p>그 역할에서의 선택률이 0.5% 미만인 챔피언, 이미 밴되거나 픽된 챔피언, 내가 사용할 수 없는 챔피언을 제외합니다.</p>
-      </li>
-      <li>
-        <h3>기준 승률</h3>
-        <p>그 역할에서의 승률을 게임 수가 적을수록 50%에 가깝게 보정합니다(베이즈 평균). 승률 50%인 게임 200판을 더한 것과 같습니다.</p>
-        <div class="formula">p̂ = (승리 수 + 0.5 × 200) / (게임 수 + 200)</div>
-      </li>
-      <li>
-        <h3>조합의 "차이"</h3>
-        <p>강한 챔피언끼리 또는 약한 챔피언끼리의 조합은 상성과 관계없이 승률이 치우칩니다. 그래서 먼저 두 챔피언의 기준 승률로 "상성이 없다면 이 정도"라는 기대 승률 e를 구하고, 실제 승률이 거기에서 얼마나 벗어나는지만 상성으로 사용합니다.</p>
-        <div class="formula"><span class="note-inline">라인 상대와 적</span><br>e = σ( logit(p̂<sub>나</sub>) − logit(p̂<sub>적</sub>) )<br><span class="note-inline">아군</span><br>e = σ( logit(p̂<sub>나</sub>) + logit(p̂<sub>아군</sub>) )</div>
-        <p>실제 승률은 게임 수가 적을수록 기대 승률 e에 가깝게 보정합니다(40판 분량). 이렇게 하면 몇 판뿐인 조합의 우연한 승패는 거의 영향을 주지 않습니다.</p>
-        <div class="formula">p̃ = (승리 수 + e × 40) / (게임 수 + 40)<br>차이 δ = logit(p̃) − logit(e)</div>
-      </li>
-      <li>
-        <h3>가중치를 붙여 더하기</h3>
-        <p>나와의 관련이 얼마나 큰지에 따라 차이 δ에 가중치를 곱합니다. 가중치는 앱의 "중시" 버튼에 따라 달라집니다.</p>
-        <table class="compact weights">
-          <tr><th></th><th>라인전</th><th>균형</th><th>한타</th></tr>
-          <tr><th>라인 상대(같은 역할의 적)</th><td>1.5</td><td>1.0</td><td>0.6</td></tr>
-          <tr><th>그 밖의 적</th><td>0.2</td><td>0.35</td><td>0.6</td></tr>
-          <tr><th>바텀 듀오(원거리 딜러와 서포터)</th><td>1.1</td><td>0.8</td><td>0.8</td></tr>
-          <tr><th>그 밖의 아군</th><td>0.25</td><td>0.4</td><td>0.7</td></tr>
-          <tr><th>팀 조합(다음 항목)</th><td>0.5</td><td>1.0</td><td>1.5</td></tr>
-          <tr><th>선픽 위험(그다음 항목)</th><td>0.75</td><td>0.5</td><td>0.3</td></tr>
-        </table>
-      </li>
-      <li>
-        <h3>팀 조합</h3>
-        <p>아군 조합의 문제점을 감점으로 수치화하고, 후보를 넣기 전과 후의 차이를 점수에 더하거나 뺍니다. 아직 정해지지 않은 아군은 그 역할의 평균적인 챔피언으로 취급합니다.</p>
-        <table class="compact">
-          <tr><th>치우친 피해 유형</th><td>AP 비율이 25~65%를 벗어난 만큼 × 2.0</td></tr>
-          <tr><th>CC 부족</th><td>하드 CC를 가진 아군 수(예상)가 2.5명에 못 미치는 만큼 × 0.15</td></tr>
-          <tr><th>앞라인 없음</th><td>0.15 × 정해진 인원 / 5 (Riot 태그가 Tank인 챔피언을 앞라인으로 간주)</td></tr>
-        </table>
-        <p>챔피언별 피해량과 AP 비율은 게임 데이터에서 집계하며, 게임 수가 적으면 역할 평균에 가깝게 보정합니다(10판 분량). 하드 CC는 기절, 속박, 공중에 띄우기, 밀어내기, 공포, 매혹 등입니다. 둔화와 침묵은 세지 않습니다.</p>
-      </li>
-      <li>
-        <h3>선픽 위험</h3>
-        <p>라인 상대가 아직 정해지지 않았다면 상성에 따라 승률이 크게 달라지는 챔피언일수록 감점합니다. 상성 의존도(MAE)는 라인 상대별 승률이 평균에서 얼마나 떨어져 있는지를 게임 수로 가중 평균한 값입니다.</p>
-        <div class="formula">감점 = 가중치 × 4 × MAE<br><span class="note-inline">4는 50% 부근에서 logit의 기울기로, 승률 차이를 로짓 차이로 바꾸는 계수</span></div>
-      </li>
-      <li>
-        <h3>예상 승률</h3>
-        <div class="formula">S = logit(p̂) + Σ 가중치 × δ<br>　　+ 조합 차이 − 선픽 위험<br>예상 승률 = σ(S)</div>
-        <p>예상 승률이 높은 순서로 5명을 표시합니다. 내 챔피언 폭은 숙련도 상위 3명을 같은 방법으로 계산한 것입니다.</p>
-      </li>
-      <li>
-        <h3>이유 표시</h3>
-        <p>위의 각 항목(라인 상대, 적, 아군, 조합, 선픽)을 "예상 승률을 몇 포인트 움직였는지"로 바꿔 표시합니다. 50% 부근에서는 승률 1포인트 ≒ 로짓 0.04이므로 로짓에 25를 곱한 값을 기준으로 합니다. 1포인트 이상 움직인 항목만 큰 순서로 최대 3개 표시합니다.</p>
-      </li>
-    </ol>
-
-    <h3 class="sub-heading">밴</h3>
-    <p class="sub">"그 챔피언을 밴하면 우리 팀 승률이 얼마나 오르는지"를 추정합니다. 라인 상대로 만날 확률에 챔피언의 강함, 내 챔피언 폭과의 나쁜 상성, 내 전적을 더한 값을 곱합니다. 만날 확률과 강함은 내 티어와 전체 티어의 데이터를 합쳐 구하며, 티어가 낮을수록 전체 티어의 데이터를 더 많이 반영합니다.</p>
-
-    <h3 class="sub-heading">룬과 소환사 주문</h3>
-    <p class="sub">그 챔피언과 역할에서 선택률이 10% 이상인 조합 중, 승률을 50%에 가깝게 보정한 값(30판 분량)이 높은 순서로 최대 3개를 보여 줍니다. 선택률로 추리는 이유는 드문 조합이 우연히 높은 승률을 내도 위에 오지 않게 하기 위해서입니다. 라인 상대에 대한 핵심 룬별 성적이 15판 이상 있으면 가장 승률이 높은 핵심 룬도 표시하고, "중시"가 "라인전"이면 그 룬을 우선합니다.</p>
-  </div>
+<section id="roles">
+<h2>1단계. 맞상대는 누구인가</h2>
+<p>먼저 제드가 정말 미드로 오는지 확인합니다. 클라이언트는 적의 역할을 알려 주지 않으므로, 과거에 어느 역할로 쓰였는지를 보고 추정합니다.</p>
+<div class="scroll"><table class="matrix">
+    <tr><th></th><th>탑</th><th>정글</th><th>미드</th><th>바텀</th><th>서포터</th></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Jinx.jpg" alt="" width="28" height="28">징크스</span></td><td>0%</td><td>0%</td><td>0%</td><td><strong>100%</strong></td><td>0%</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Viego.jpg" alt="" width="28" height="28">비에고</span></td><td>1%</td><td><strong>97%</strong></td><td>2%</td><td>0%</td><td>0%</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Nautilus.jpg" alt="" width="28" height="28">노틸러스</span></td><td>0%</td><td>1%</td><td>0%</td><td>0%</td><td><strong>99%</strong></td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Zed.jpg" alt="" width="28" height="28">제드</span></td><td>4%</td><td>17%</td><td><strong>76%</strong></td><td>2%</td><td>1%</td></tr>
+  </table></div>
+<p>이 네 명이라면 각자 가장 많이 쓰인 역할을 고르기만 하면 정해집니다. 다만 항상 이렇게 간단하지는 않습니다.</p>
+<h3>다섯 명 모두 탑으로 보일 때</h3>
+<p>다른 예로, 적이 가렌, 볼리베어, 이렐리아, 티모, 쉔인 경우를 생각합니다. 정석에서 벗어난 픽이 섞여 있어, 다섯 명 모두 탑으로 보입니다.</p>
+<div class="board">
+  <div><h3>적</h3><div class="seats"><div class="seat"><img class="face" src="../images/champions/Garen.jpg" alt="" width="56" height="56"><b>가렌</b><small>역할 불명</small></div><div class="seat"><img class="face" src="../images/champions/Volibear.jpg" alt="" width="56" height="56"><b>볼리베어</b><small>역할 불명</small></div><div class="seat"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="56" height="56"><b>이렐리아</b><small>역할 불명</small></div><div class="seat"><img class="face" src="../images/champions/Teemo.jpg" alt="" width="56" height="56"><b>티모</b><small>역할 불명</small></div><div class="seat"><img class="face" src="../images/champions/Shen.jpg" alt="" width="56" height="56"><b>쉔</b><small>역할 불명</small></div></div></div>
+</div>
+<div class="scroll"><table class="matrix">
+    <tr><th></th><th>탑</th><th>정글</th><th>미드</th><th>바텀</th><th>서포터</th></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Garen.jpg" alt="" width="28" height="28">가렌</span></td><td><strong>86%</strong></td><td>2%</td><td>11%</td><td>1%</td><td>0%</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Volibear.jpg" alt="" width="28" height="28">볼리베어</span></td><td><strong>66%</strong></td><td>29%</td><td>4%</td><td>0%</td><td>1%</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="28" height="28">이렐리아</span></td><td><strong>51%</strong></td><td>0%</td><td>47%</td><td>2%</td><td>0%</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Teemo.jpg" alt="" width="28" height="28">티모</span></td><td><strong>61%</strong></td><td>17%</td><td>3%</td><td>5%</td><td>14%</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Shen.jpg" alt="" width="28" height="28">쉔</span></td><td><strong>61%</strong></td><td>16%</td><td>1%</td><td>0%</td><td>22%</td></tr>
+  </table></div>
+<p>실제로 다섯 명 모두 가장 많이 쓰인 역할은 탑입니다. 한 명씩 정하면 탑이 다섯 명이 되어, 미드의 맞상대가 정해지지 않습니다. 그래서 다섯 명의 배정 방법을 통째로 비교합니다. 비교하는 것은 각자가 그 역할로 쓰인 비율을 곱한 값입니다. 상위 세 가지는 다음과 같습니다.</p>
+<div class="scroll"><table class="matrix">
+    <tr><th>탑</th><th>정글</th><th>미드</th><th>바텀</th><th>서포터</th><th>곱한 값</th></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Garen.jpg" alt="" width="28" height="28">가렌</span></td><td><span class="who"><img class="face" src="../images/champions/Volibear.jpg" alt="" width="28" height="28">볼리베어</span></td><td><span class="who"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="28" height="28">이렐리아</span></td><td><span class="who"><img class="face" src="../images/champions/Teemo.jpg" alt="" width="28" height="28">티모</span></td><td><span class="who"><img class="face" src="../images/champions/Shen.jpg" alt="" width="28" height="28">쉔</span></td><td><strong>0.119%</strong></td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="28" height="28">이렐리아</span></td><td><span class="who"><img class="face" src="../images/champions/Volibear.jpg" alt="" width="28" height="28">볼리베어</span></td><td><span class="who"><img class="face" src="../images/champions/Garen.jpg" alt="" width="28" height="28">가렌</span></td><td><span class="who"><img class="face" src="../images/champions/Teemo.jpg" alt="" width="28" height="28">티모</span></td><td><span class="who"><img class="face" src="../images/champions/Shen.jpg" alt="" width="28" height="28">쉔</span></td><td>0.016%</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Teemo.jpg" alt="" width="28" height="28">티모</span></td><td><span class="who"><img class="face" src="../images/champions/Volibear.jpg" alt="" width="28" height="28">볼리베어</span></td><td><span class="who"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="28" height="28">이렐리아</span></td><td><span class="who"><img class="face" src="../images/champions/Garen.jpg" alt="" width="28" height="28">가렌</span></td><td><span class="who"><img class="face" src="../images/champions/Shen.jpg" alt="" width="28" height="28">쉔</span></td><td>0.010%</td></tr>
+  </table></div>
+<p>다섯 개의 비율을 곱하므로 값은 작아지지만, 보는 것은 크고 작음뿐입니다. 첫 번째 줄은 두 번째 줄의 약 7배이므로, 미드의 맞상대는 이렐리아로 추정합니다. 이렐리아만 보면 탑이 조금 더 많지만, 나머지 네 명이 미드에서 쓰이는 비율은 가장 많은 가렌도 11%입니다. 모두를 함께 보면 미드로 오는 것은 이렐리아라고 보는 것이 가장 자연스럽습니다.</p>
+<h3>식으로 쓰면</h3>
+<p>방금의 "곱한 값이 가장 큰 배정을 고른다"를 식으로 쓰면 다음과 같습니다.</p>
+<div class="formula"><math display="block"><mover accent="true"><mpadded height="0.68em"><mi>π</mi></mpadded><mo stretchy="false">ˆ</mo></mover><mo>=</mo><munder><mrow><mi>arg</mi><mspace width="0.17em"/><mi>max</mi></mrow><mi>π</mi></munder><munder><mo movablelimits="false">∑</mo><mi>c</mi></munder><mi>log</mi><mspace width="0.2em"/><mfrac><mrow><msub><mi>n</mi><mrow><mi>c</mi><mo>,</mo><mi>π</mi><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo></mrow></msub><mo>+</mo><mn>0.5</mn></mrow><mrow><msub><mi>N</mi><mrow><mi>c</mi></mrow></msub><mo>+</mo><mn>2.5</mn></mrow></mfrac></math></div>
+<div class="rows symbols"><table>
+    <tr><th><math><mi>arg</mi><mspace width="0.17em"/><mi>max</mi></math></th><td>"아그 맥스"라고 읽습니다. arg는 argument(인수)의 줄임말입니다. max가 "가장 큰 값"을 나타내는 데 비해, arg max는 "그 값이 되게 하는 선택"을 나타냅니다. 위의 표라면 max는 0.119%, arg max는 첫 번째 줄의 배정입니다.</td></tr>
+    <tr><th><math><mi>π</mi></math></th><td>역할의 배정 방법입니다(원주율이 아닙니다). π(c)는 챔피언 c에게 배정한 역할입니다. 왼쪽 변처럼 ^가 붙은 것은 선택된 배정을 가리킵니다.</td></tr>
+    <tr><th><math><msub><mi>n</mi><mrow><mi>c</mi><mo>,</mo><mi>π</mi><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo></mrow></msub></math></th><td>챔피언 c가 그 역할로 쓰인 게임 수입니다.</td></tr>
+    <tr><th><math><msub><mi>N</mi><mrow><mi>c</mi></mrow></msub></math></th><td>챔피언 c의 모든 역할을 합한 게임 수입니다.</td></tr>
+  </table></div>
+<p>분수 부분이 "그 역할로 쓰인 비율"입니다. 곱셈 대신 log의 덧셈을 쓰는 것은 작은 수를 여러 번 곱하는 것보다 계산이 안정적이기 때문이며, 선택되는 배정은 달라지지 않습니다. 0.5와 다섯 역할분인 2.5는, 한 번도 쓰이지 않은 역할의 비율이 0이 되어 log를 계산할 수 없게 되는 것을 막기 위해 더합니다.</p>
+<p>원래 장면으로 돌아오면 바텀이 징크스, 정글이 비에고, 서포터가 노틸러스, 미드가 제드라는 결과가 됩니다. 추정이 틀렸을 때는 화면에서 맞상대를 지정하면 나머지를 그 조건으로 다시 계산합니다.</p>
+<h3>헝가리안 알고리즘을 쓰지 않는 이유</h3>
+<p>이처럼 사람과 일을 일대일로 짝지어 합계 점수를 최대로 만드는 문제를 "할당 문제"라고 합니다. 대표적인 해법이 헝가리안 알고리즘입니다. 모든 조합을 시험하지 않아도 가장 좋은 배정을 반드시 찾을 수 있습니다.</p>
+<p>조합의 수는 인원이 늘면 폭발적으로 증가합니다. 10명이면 약 360만 가지이지만, 헝가리안 알고리즘의 계산량은 인원의 세제곱 정도면 됩니다. 반면 드래프트는 많아도 5명이므로 5! = 120가지뿐입니다. 이 규모라면 전부 시험해도 순식간에 끝나고 코드도 짧아지므로, 앱에서는 전부 시험합니다.</p>
 </section>
 
-<section class="band">
-  <div class="wrap narrow">
-    <h2 class="band-title">PC에서 하는 일</h2>
-    <table>
-      <tr><th>읽는 정보</th><td>LoL 클라이언트가 같은 PC 안에 공개하는 정보(챔피언 선택 상황, 챔피언 숙련도, 솔로 랭크 티어, 대전 기록 등)만 읽습니다. 게임 화면이나 메모리는 읽지 않습니다.</td></tr>
-      <tr><th>클라이언트 조작</th><td>버튼을 눌렀을 때만 합니다. "선택"은 챔피언을 선택하는 것까지, "적용"은 룬과 소환사 주문 설정입니다. 픽이나 밴을 확정하지는 않습니다.</td></tr>
-      <tr><th>보내는 데이터</th><td>직접 의견을 보낼 때만 작성한 내용과 첨부하기로 선택한 로그, 스크린샷을 개발자에게 보냅니다. 그 밖의 통신은 추천 데이터와 게임 이미지 등의 다운로드, 새 버전 확인 및 다운로드뿐입니다.</td></tr>
-      <tr><th>저장 위치</th><td>설정, 다운로드한 데이터, 내 전적은 <code>%LocalAppData%\LoLDraftAssistance</code>에, 로그는 <code>%AppData%\LoLDraftAssistance</code>에 저장합니다. 설치 버전의 앱은 <code>%LocalAppData%\Programs\LoLDraftAssistance</code>에 설치됩니다.</td></tr>
-      <tr><th>오프라인일 때</th><td>마지막으로 다운로드한 데이터로 작동합니다. 처음 실행할 때만 인터넷 연결이 필요합니다.</td></tr>
-    </table>
+<section id="winrate">
+<h2>2단계. 제드 상대 승률을 본다</h2>
+<p>맞상대가 정해졌으니, 세 명이 제드와 만난 게임의 승률을 찾아봅니다. 챔피언 선택 중에 집계해서는 늦기 때문에 수치는 미리 만들어 둡니다.</p>
+<figure>
+  <div class="system">
+    <div><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="20" cy="9" rx="13" ry="5"/><path d="M7 9v22c0 3 6 5 13 5s13-2 13-5V9M7 20c0 3 6 5 13 5s13-2 13-5"/></svg><b>수집</b>Riot API에서 일본 서버의 랭크 게임을 가져온다. 게임 결과에 더해 일부 게임은 타임라인도 읽는다.<br><code>Go</code></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 35h30M10 35V22M18 35V12M26 35V17M34 35V6"/></svg><b>집계</b>역할과 조합별 승패, 라인전과 한타 모델을 만든다. 6시간마다 갱신.<br><code>Go</code></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div><img src="../icon.svg" alt=""><b>추론</b>LoL 클라이언트의 로컬 API에서 드래프트를 1초마다 읽고 후보를 채점한다.<br><code>C#</code> <code>WPF</code></div>
   </div>
+</figure>
+<p>앱은 집계가 끝난 수치만 받고, 그다음 계산은 모두 사용자의 PC에서 합니다. 드래프트 내용이 자동으로 외부에 전송되는 일은 없습니다. 기록은 세 종류이며, 이후 단계에서 나누어 씁니다.</p>
+<div class="scroll"><table>
+    <tr><th>데이터</th><th>용도</th></tr>
+    <tr><td>게임 결과</td><td>기준 승률, 상대 및 아군과의 상성, 룬, 주문</td></tr>
+    <tr><td>라인전 기록</td><td>10분과 15분 시점의 골드 및 경험치 차이</td></tr>
+    <tr><td>한타 기록</td><td>한타 참여율, 강함, 유형 간 상성</td></tr>
+  </table></div>
+<p>그럼 제드 상대 승률을 나란히 놓아 보겠습니다.</p>
+<div class="progress">
+  <div class="progress-label">여기까지<span>제드 상대</span></div>
+  <div class="progress-item"><img class="face" src="../images/champions/Ahri.jpg" alt="" width="44" height="44"><div><span>아리</span><b>46%</b><small>약 1,000판</small></div></div>
+  <div class="progress-item"><img class="face" src="../images/champions/Viktor.jpg" alt="" width="44" height="44"><div><span>빅토르</span><b>55%</b><small>약 570판</small></div></div>
+  <div class="progress-item best"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="44" height="44"><div><span>이렐리아</span><b>61%</b><small>약 270판</small></div></div>
+</div>
+<p>이렐리아가 가장 좋아 보입니다. 다만 게임 수는 아리의 4분의 1 정도입니다. 이 61%를 아리의 46%와 똑같이 믿어도 될까요?</p>
 </section>
+
+<section id="matchup">
+<h2>3단계. 기본 강함과 우연을 걷어낸다</h2>
+<p>제드 상대 승률에는 제드와의 상성 말고도 챔피언 자체의 강함과 우연이 섞여 있습니다. 상성만 꺼내기 위해 이 둘을 차례로 걷어냅니다.</p>
+<h3>기본 강함을 뺀다</h3>
+<p>이렐리아는 상대가 제드가 아니어도 미드에서 약 52%를 이깁니다. 제드는 약 50%입니다. 그렇다면 상성이 전혀 없어도 제드에게 50%보다 조금 더 이겨야 합니다. 이 "상성이 없다면 이렇게 될 것"이라는 승률을 기대 승률 e라고 부르겠습니다.</p>
+<h3>승률을 더하고 빼기 위한 logit</h3>
+<p>e를 구하려면 두 챔피언의 강함의 차이를 계산해야 합니다. 그런데 승률은 그대로 더하고 빼기에 알맞지 않습니다. +10포인트를 여러 번 더하면 언젠가 100%를 넘기 때문입니다. 그래서 승률을 logit(로짓, 로그 오즈)으로 바꿉니다. "이길 확률이 질 확률의 몇 배인가"의 로그로, 반반이면 0, 유리하면 플러스, 불리하면 마이너스가 됩니다. σ(시그모이드 함수)는 logit을 승률로 되돌리는 반대 변환입니다.</p>
+<div class="formula"><math display="block"><mi>logit</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mi>p</mi><mo lspace="0" rspace="0">)</mo></mrow><mo>=</mo><mi>ln</mi><mspace width="0.2em"/><mfrac><mrow><mi>p</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow></mfrac></math><math display="block"><mi>σ</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mi>x</mi><mo lspace="0" rspace="0">)</mo></mrow><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1</mn><mo>+</mo><mi>exp</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mo form="prefix">−</mo><mi>x</mi><mo lspace="0" rspace="0">)</mo></mrow></mrow></mfrac><mspace width="1.5em"/><mtext class="math-note">logit의 역함수</mtext></math></div>
+<div class="scroll"><table class="numbers">
+    <tr><th>승률</th><td>20%</td><td>40%</td><td>50%</td><td>60%</td><td>80%</td></tr>
+    <tr><th>logit</th><td>−1.39</td><td>−0.41</td><td>0</td><td>+0.41</td><td>+1.39</td></tr>
+  </table></div>
+<p>이제 강함의 차이를 뺄셈으로 쓸 수 있습니다.</p>
+<div class="formula"><math display="block"><mi>e</mi><mo>=</mo><mi>σ</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mi>logit</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><msub><mover accent="true"><mpadded height="0.68em"><mi>p</mi></mpadded><mo stretchy="false">ˆ</mo></mover><mrow><mtext>나</mtext></mrow></msub><mo lspace="0" rspace="0">)</mo></mrow><mo>−</mo><mi>logit</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><msub><mover accent="true"><mpadded height="0.68em"><mi>p</mi></mpadded><mo stretchy="false">ˆ</mo></mover><mrow><mtext>적</mtext></mrow></msub><mo lspace="0" rspace="0">)</mo></mrow><mo lspace="0" rspace="0">)</mo></mrow></math></div>
+<p>이렐리아 대 제드를 계산하면 e는 약 52%입니다. 실제 61%와의 차이인 약 9포인트가 "상성 아니면 우연"인 셈입니다. <math><mover accent="true"><mpadded height="0.68em"><mi>p</mi></mpadded><mo stretchy="false">ˆ</mo></mover></math>는 전체 게임의 승률이며, 이것도 50% 결과를 200판만큼 섞어 안정시킨 값입니다. 식의 형태는 상대 전적으로 강함을 추정하는 Bradley–Terry 모델과 같습니다.</p>
+<h3>우연을 할인한다</h3>
+<p>남은 차이 중 어디까지가 우연인지는 게임 수로 판단합니다. 게임 수가 적을수록 승률을 e 가까이로 되돌립니다. 구체적으로는 e대로 결과가 나온 게임을 40판만큼 섞습니다. 베이즈 통계로 말하면 Beta(40e, 40(1−e))를 사전 분포로 한 사후 평균입니다.</p>
+<div class="formula"><math display="block"><mover accent="true"><mpadded height="0.68em"><mi>p</mi></mpadded><mo stretchy="false">˜</mo></mover><mo>=</mo><mfrac><mrow><mtext>승리 수</mtext><mo>+</mo><mn>40</mn><mi>e</mi></mrow><mrow><mtext>게임 수</mtext><mo>+</mo><mn>40</mn></mrow></mfrac></math><math display="block"><mi>δ</mi><mo>=</mo><mi>logit</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mover accent="true"><mpadded height="0.68em"><mi>p</mi></mpadded><mo stretchy="false">˜</mo></mover><mo lspace="0" rspace="0">)</mo></mrow><mo>−</mo><mi>logit</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mi>e</mi><mo lspace="0" rspace="0">)</mo></mrow></math></div>
+<p>δ가 구하려던 "상성만"의 값입니다. 세 명에게 적용한 결과는 다음과 같습니다. 비교를 위해 제드와의 게임이 적은 탈론도 함께 놓았습니다.</p>
+<div class="scroll"><table class="matrix">
+    <tr><th>제드 상대</th><th>게임 수</th><th>실제 승률</th><th>기대 e</th><th>할인 후</th><th>상성 δ × 25</th></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Ahri.jpg" alt="" width="28" height="28">아리</span></td><td>약 1,000판</td><td>46%</td><td>48%</td><td>46%</td><td>−2.5</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Viktor.jpg" alt="" width="28" height="28">빅토르</span></td><td>약 570판</td><td>55%</td><td>50%</td><td>54%</td><td>+4.2</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="28" height="28">이렐리아</span></td><td>약 270판</td><td>61%</td><td>52%</td><td>60%</td><td>+8.1</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Talon.jpg" alt="" width="28" height="28">탈론</span></td><td>약 70판</td><td>33%</td><td>51%</td><td>40%</td><td>−11.2</td></tr>
+  </table></div>
+<p>δ에 25를 곱한 것은 읽기 쉽게 하기 위해서입니다. 승률 50% 부근에서는 logit 0.04가 약 1포인트에 해당합니다. 아래의 점수도 모두 이 단위입니다.</p>
+<p>약 70판뿐인 탈론의 33%는 40%까지 되돌려졌습니다. 반면 약 270판인 이렐리아의 61%는 60%가 되었을 뿐입니다. 2단계에서 나온 질문의 답은 "거의 믿어도 된다"였습니다.</p>
+<figure>
+  <div class="figure-title">게임 수가 적을수록 크게 할인한다</div>
+  <div class="legend"><span><i class="series-1"></i>실제 승률</span><span><i class="series-2"></i>할인 후</span></div>
+  <div class="plot wide"><svg viewBox="0 0 740 378" role="img" aria-label="게임 수가 적을수록 크게 할인한다">
+    <line x1="152" x2="152" y1="34" y2="326" class="grid"/>
+    <text x="152" y="346" class="small" text-anchor="middle">−30</text>
+    <line x1="238" x2="238" y1="34" y2="326" class="grid"/>
+    <text x="238" y="346" class="small" text-anchor="middle">−20</text>
+    <line x1="324" x2="324" y1="34" y2="326" class="grid"/>
+    <text x="324" y="346" class="small" text-anchor="middle">−10</text>
+    <line x1="410" x2="410" y1="34" y2="326" class="axis"/>
+    <text x="410" y="346" class="small" text-anchor="middle">0</text>
+    <line x1="496" x2="496" y1="34" y2="326" class="grid"/>
+    <text x="496" y="346" class="small" text-anchor="middle">+10</text>
+    <line x1="582" x2="582" y1="34" y2="326" class="grid"/>
+    <text x="582" y="346" class="small" text-anchor="middle">+20</text>
+    <line x1="668" x2="668" y1="34" y2="326" class="grid"/>
+    <text x="668" y="346" class="small" text-anchor="middle">+30</text>
+    <text x="104" y="22" class="small" text-anchor="end">게임 수</text>
+    <text x="104" y="66" text-anchor="end">1–9</text>
+    <rect x="132.2" y="44" width="555.6" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="1–9 / 실제 승률: ±32"/>
+    <rect x="370.4" y="62" width="79.1" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="1–9 / 할인 후: ±5"/>
+    <text x="695.8" y="56" class="small">±32</text>
+    <text x="104" y="113" text-anchor="end">10–29</text>
+    <rect x="229.4" y="91" width="361.2" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="10–29 / 실제 승률: ±21"/>
+    <rect x="360.1" y="109" width="99.8" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="10–29 / 할인 후: ±6"/>
+    <text x="598.6" y="103" class="small">±21</text>
+    <text x="104" y="160" text-anchor="end">30–99</text>
+    <rect x="308.5" y="138" width="203.0" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="30–99 / 실제 승률: ±12"/>
+    <rect x="354.1" y="156" width="111.8" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="30–99 / 할인 후: ±6"/>
+    <text x="519.5" y="150" class="small">±12</text>
+    <text x="104" y="207" text-anchor="end">100–299</text>
+    <rect x="351.5" y="185" width="117.0" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="100–299 / 실제 승률: ±7"/>
+    <rect x="363.6" y="203" width="92.9" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="100–299 / 할인 후: ±5"/>
+    <text x="476.5" y="197" class="small">±7</text>
+    <text x="104" y="254" text-anchor="end">300–999</text>
+    <rect x="370.4" y="232" width="79.1" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="300–999 / 실제 승률: ±5"/>
+    <rect x="374.7" y="250" width="70.5" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="300–999 / 할인 후: ±4"/>
+    <text x="457.6" y="244" class="small">±5</text>
+    <text x="104" y="301" text-anchor="end">1,000–</text>
+    <rect x="384.2" y="279" width="51.6" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="1,000– / 실제 승률: ±3"/>
+    <rect x="384.2" y="297" width="51.6" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="1,000– / 할인 후: ±3"/>
+    <text x="443.8" y="291" class="small">±3</text>
+    <text x="410" y="368" class="small" text-anchor="middle">기대 승률 e와의 차이(포인트)</text>
+  </svg></div>
+  <div class="plot narrow"><svg viewBox="0 0 360 352" role="img" aria-label="게임 수가 적을수록 크게 할인한다">
+    <line x1="83" x2="83" y1="34" y2="326" class="grid"/>
+    <text x="83" y="346" class="small" text-anchor="middle">−30</text>
+    <line x1="141.5" x2="141.5" y1="34" y2="326" class="grid"/>
+    <text x="141.5" y="346" class="small" text-anchor="middle">−15</text>
+    <line x1="200" x2="200" y1="34" y2="326" class="axis"/>
+    <text x="200" y="346" class="small" text-anchor="middle">0</text>
+    <line x1="258.5" x2="258.5" y1="34" y2="326" class="grid"/>
+    <text x="258.5" y="346" class="small" text-anchor="middle">+15</text>
+    <line x1="317" x2="317" y1="34" y2="326" class="grid"/>
+    <text x="317" y="346" class="small" text-anchor="middle">+30</text>
+    <text x="0" y="20" class="small">게임 수</text>
+    <text x="62" y="66" text-anchor="end">1–9</text>
+    <rect x="74.0" y="44" width="251.9" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="1–9 / 실제 승률: ±32"/>
+    <rect x="182.1" y="62" width="35.9" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="1–9 / 할인 후: ±5"/>
+    <text x="331" y="56" class="small">±32</text>
+    <text x="62" y="113" text-anchor="end">10–29</text>
+    <rect x="118.1" y="91" width="163.8" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="10–29 / 실제 승률: ±21"/>
+    <rect x="177.4" y="109" width="45.2" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="10–29 / 할인 후: ±6"/>
+    <text x="286.9" y="103" class="small">±21</text>
+    <text x="62" y="160" text-anchor="end">30–99</text>
+    <rect x="154.0" y="138" width="92.0" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="30–99 / 실제 승률: ±12"/>
+    <rect x="174.7" y="156" width="50.7" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="30–99 / 할인 후: ±6"/>
+    <text x="251" y="150" class="small">±12</text>
+    <text x="62" y="207" text-anchor="end">100–299</text>
+    <rect x="173.5" y="185" width="53.0" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="100–299 / 실제 승률: ±7"/>
+    <rect x="178.9" y="203" width="42.1" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="100–299 / 할인 후: ±5"/>
+    <text x="231.5" y="197" class="small">±7</text>
+    <text x="62" y="254" text-anchor="end">300–999</text>
+    <rect x="182.1" y="232" width="35.9" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="300–999 / 실제 승률: ±5"/>
+    <rect x="184.0" y="250" width="32.0" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="300–999 / 할인 후: ±4"/>
+    <text x="222.9" y="244" class="small">±5</text>
+    <text x="62" y="301" text-anchor="end">1,000–</text>
+    <rect x="188.3" y="279" width="23.4" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="1,000– / 실제 승률: ±3"/>
+    <rect x="188.3" y="297" width="23.4" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="1,000– / 할인 후: ±3"/>
+    <text x="216.7" y="291" class="small">±3</text>
+  </svg><div class="plot-text">기대 승률 e와의 차이(포인트)</div></div>
+  <figcaption>제드뿐 아니라 모든 역할의 맞대결 약 3만 가지에 대해 기대 승률과의 차이의 5~95 백분위수를 나타낸다. 양쪽에서 세므로 좌우 대칭이 된다.</figcaption>
+  <details><summary>수치를 표로 보기</summary><div class="scroll"><table>
+    <tr><th>게임 수</th><th>실제 승률</th><th>할인 후</th></tr>
+    <tr><td>1–9</td><td>±32</td><td>±5</td></tr>
+    <tr><td>10–29</td><td>±21</td><td>±6</td></tr>
+    <tr><td>30–99</td><td>±12</td><td>±6</td></tr>
+    <tr><td>100–299</td><td>±7</td><td>±5</td></tr>
+    <tr><td>300–999</td><td>±5</td><td>±4</td></tr>
+    <tr><td>1,000–</td><td>±3</td><td>±3</td></tr>
+  </table></div></details>
+</figure>
+<p>"100판 미만은 버린다"와 같은 기준은 두지 않았습니다. 기록이 적으면 δ가 0에 가까워질 뿐이므로 "데이터가 없다"와 "상성이 보통이다"가 자연스럽게 이어집니다. 코드로 쓰면 몇 줄입니다.</p>
+<pre><code><i>// 조합 하나의 상성. 관측이 없으면 actual == expected가 되어 0을 반환</i>
+<b>double</b> MatchupError(<b>int</b> wins, <b>int</b> games, <b>double</b> expected)
+{
+    <b>const double</b> PRIOR_GAMES = 40;
+    <b>double</b> actual = (wins + expected * PRIOR_GAMES) / (games + PRIOR_GAMES);
+    <b>return</b> Logit(actual) - Logit(expected);
+}</code></pre>
+<div class="progress">
+  <div class="progress-label">여기까지<span>제드와의 상성</span></div>
+  <div class="progress-item"><img class="face" src="../images/champions/Ahri.jpg" alt="" width="44" height="44"><div><span>아리</span><b>−2.5</b><small></small></div></div>
+  <div class="progress-item"><img class="face" src="../images/champions/Viktor.jpg" alt="" width="44" height="44"><div><span>빅토르</span><b>+4.2</b><small></small></div></div>
+  <div class="progress-item best"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="44" height="44"><div><span>이렐리아</span><b>+8.1</b><small></small></div></div>
+</div>
+</section>
+
+<section id="score">
+<h2>4단계. 아군과 다른 적을 더한다</h2>
+<p>제드와의 상성은 알았지만 게임은 1대1이 아닙니다. 케이틀린이나 비에고 등 다른 여섯 명과의 상성도 3단계와 같은 방법으로 구합니다. 아군일 때는 기대 승률의 뺄셈이 덧셈으로 바뀔 뿐입니다.</p>
+<div class="formula"><math display="block"><mi>e</mi><mo>=</mo><mi>σ</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mi>logit</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><msub><mover accent="true"><mpadded height="0.68em"><mi>p</mi></mpadded><mo stretchy="false">ˆ</mo></mover><mrow><mtext>나</mtext></mrow></msub><mo lspace="0" rspace="0">)</mo></mrow><mo>+</mo><mi>logit</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><msub><mover accent="true"><mpadded height="0.68em"><mi>p</mi></mpadded><mo stretchy="false">ˆ</mo></mover><mrow><mtext>아군</mtext></mrow></msub><mo lspace="0" rspace="0">)</mo></mrow><mo lspace="0" rspace="0">)</mo></mrow></math></div>
+<p>모두 logit이므로 기준 승률에 더하고 마지막에 승률로 되돌리기만 하면 됩니다.</p>
+<div class="formula"><span class="terms"><math displaystyle="true"><mi>S</mi><mo>=</mo><mi>logit</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mover accent="true"><mpadded height="0.68em"><mi>p</mi></mpadded><mo stretchy="false">ˆ</mo></mover><mo lspace="0" rspace="0">)</mo></mrow></math> <math displaystyle="true"><mo form="infix">+</mo><munder><mo movablelimits="false">∑</mo><mi>i</mi></munder><msub><mi>w</mi><mrow><mi>i</mi></mrow></msub><msub><mi>δ</mi><mrow><mi>i</mi></mrow></msub></math> <math displaystyle="true"><mo form="infix">+</mo><msub><mi mathvariant="normal">Δ</mi><mrow><mtext>조합</mtext></mrow></msub></math> <math displaystyle="true"><mo form="infix">−</mo><mtext>선픽 위험</mtext></math></span><math display="block"><mtext>예상 승률</mtext><mo>=</mo><mi>σ</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mi>S</mi><mo lspace="0" rspace="0">)</mo></mrow></math></div>
+<p>가중치 w는 관계의 깊이로 정합니다. 라인 상대는 1.0, 바텀 듀오는 0.8, 그 밖의 아군은 0.4, 그 밖의 적은 0.35입니다. 9명분의 δ를 모두 1.0으로 더하면 서로 독립적이지 않은 효과를 여러 번 세게 됩니다.</p>
+<figure>
+  <div class="figure-title">빅토르의 예상 승률이 약 54%가 되기까지</div>
+  <div class="legend"><span><i class="series-1"></i>가점</span><span><i class="series-2"></i>감점</span><span><i class="total"></i>합계</span></div>
+  <div class="plot wide"><svg viewBox="0 0 740 414" role="img" aria-label="빅토르의 예상 승률이 약 54%가 되기까지">
+    <line x1="190" x2="190" y1="14" y2="362" class="axis"/>
+    <text x="190" y="382" class="small" text-anchor="middle">0</text>
+    <line x1="252" x2="252" y1="14" y2="362" class="grid"/>
+    <text x="252" y="382" class="small" text-anchor="middle">1</text>
+    <line x1="314" x2="314" y1="14" y2="362" class="grid"/>
+    <text x="314" y="382" class="small" text-anchor="middle">2</text>
+    <line x1="376" x2="376" y1="14" y2="362" class="grid"/>
+    <text x="376" y="382" class="small" text-anchor="middle">3</text>
+    <line x1="438" x2="438" y1="14" y2="362" class="grid"/>
+    <text x="438" y="382" class="small" text-anchor="middle">4</text>
+    <line x1="500" x2="500" y1="14" y2="362" class="grid"/>
+    <text x="500" y="382" class="small" text-anchor="middle">5</text>
+    <line x1="562" x2="562" y1="14" y2="362" class="grid"/>
+    <text x="562" y="382" class="small" text-anchor="middle">6</text>
+    <line x1="624" x2="624" y1="14" y2="362" class="grid"/>
+    <text x="624" y="382" class="small" text-anchor="middle">7</text>
+    <image href="../images/champions/Viktor.jpg" x="154" y="18" width="24" height="24"/>
+    <text x="144" y="35" text-anchor="end">기준 승률</text>
+    <path d="M190 20h21.4q4 0 4 4v12q0 4 -4 4h-21.4z" class="mark series-1" tabindex="0" data-tip="기준 승률: +0.4"/>
+    <text x="223.4" y="35">+0.4</text>
+    <line x1="215.4" x2="215.4" y1="40" y2="54" class="axis"/>
+    <image href="../images/champions/Zed.jpg" x="154" y="52" width="24" height="24"/>
+    <text x="144" y="69" text-anchor="end">적 제드</text>
+    <path d="M215.4 54h257.6q4 0 4 4v12q0 4 -4 4h-257.6z" class="mark series-1" tabindex="0" data-tip="적 제드: +4.2"/>
+    <text x="485.1" y="69">+4.2</text>
+    <line x1="477.1" x2="477.1" y1="74" y2="88" class="axis"/>
+    <image href="../images/champions/Viego.jpg" x="154" y="86" width="24" height="24"/>
+    <text x="144" y="103" text-anchor="end">적 비에고</text>
+    <path d="M477.1 88h18.3q4 0 4 4v12q0 4 -4 4h-18.3z" class="mark series-1" tabindex="0" data-tip="적 비에고: +0.4"/>
+    <text x="507.4" y="103">+0.4</text>
+    <line x1="499.4" x2="499.4" y1="108" y2="122" class="axis"/>
+    <image href="../images/champions/Jinx.jpg" x="154" y="120" width="24" height="24"/>
+    <text x="144" y="137" text-anchor="end">적 징크스</text>
+    <path d="M499.4 122h-15.2q-4 0 -4 4v12q0 4 4 4h15.2z" class="mark series-2" tabindex="0" data-tip="적 징크스: −0.3"/>
+    <text x="507.4" y="137">−0.3</text>
+    <line x1="480.2" x2="480.2" y1="142" y2="156" class="axis"/>
+    <image href="../images/champions/Nautilus.jpg" x="154" y="154" width="24" height="24"/>
+    <text x="144" y="171" text-anchor="end">적 노틸러스</text>
+    <path d="M480.2 156h17.1q4 0 4 4v12q0 4 -4 4h-17.1z" class="mark series-1" tabindex="0" data-tip="적 노틸러스: +0.3"/>
+    <text x="509.2" y="171">+0.3</text>
+    <line x1="501.2" x2="501.2" y1="176" y2="190" class="axis"/>
+    <image href="../images/champions/Caitlyn.jpg" x="154" y="188" width="24" height="24"/>
+    <text x="144" y="205" text-anchor="end">아군 케이틀린</text>
+    <path d="M501.2 190h15.8q4 0 4 4v12q0 4 -4 4h-15.8z" class="mark series-1" tabindex="0" data-tip="아군 케이틀린: +0.3"/>
+    <text x="529.1" y="205">+0.3</text>
+    <line x1="521.1" x2="521.1" y1="210" y2="224" class="axis"/>
+    <image href="../images/champions/LeeSin.jpg" x="154" y="222" width="24" height="24"/>
+    <text x="144" y="239" text-anchor="end">아군 리 신</text>
+    <path d="M521.1 224h38.8q4 0 4 4v12q0 4 -4 4h-38.8z" class="mark series-1" tabindex="0" data-tip="아군 리 신: +0.7"/>
+    <text x="571.9" y="239">+0.7</text>
+    <line x1="563.9" x2="563.9" y1="244" y2="258" class="axis"/>
+    <image href="../images/champions/Lulu.jpg" x="154" y="256" width="24" height="24"/>
+    <text x="144" y="273" text-anchor="end">아군 룰루</text>
+    <path d="M563.9 258h-57.4q-4 0 -4 4v12q0 4 4 4h57.4z" class="mark series-2" tabindex="0" data-tip="아군 룰루: −1.0"/>
+    <text x="571.9" y="273">−1.0</text>
+    <line x1="502.5" x2="502.5" y1="278" y2="292" class="axis"/>
+    <text x="178" y="307" text-anchor="end">팀 조합</text>
+    <path d="M502.5 292h-42.5q-4 0 -4 4v12q0 4 4 4h42.5z" class="mark series-2" tabindex="0" data-tip="팀 조합: −0.8"/>
+    <text x="510.5" y="307">−0.8</text>
+    <line x1="456.0" x2="456.0" y1="312" y2="326" class="axis"/>
+    <text x="178" y="341" class="strong" text-anchor="end">합계</text>
+    <path d="M190 326h262.0q4 0 4 4v12q0 4 -4 4h-262.0z" class="mark total" tabindex="0" data-tip="+4.3 → 예상 승률 약 54%"/>
+    <text x="464" y="341" class="strong">+4.3 → 예상 승률 약 54%</text>
+    <text x="407" y="404" class="small" text-anchor="middle">로짓 × 25(50% 부근에서의 대략적인 포인트)</text>
+  </svg></div>
+  <div class="plot narrow"><svg viewBox="0 0 360 404" role="img" aria-label="빅토르의 예상 승률이 약 54%가 되기까지">
+    <line x1="164" x2="164" y1="14" y2="378" class="axis"/>
+    <text x="164" y="398" class="small" text-anchor="middle">0</text>
+    <line x1="189.5" x2="189.5" y1="14" y2="378" class="grid"/>
+    <text x="189.5" y="398" class="small" text-anchor="middle">1</text>
+    <line x1="215" x2="215" y1="14" y2="378" class="grid"/>
+    <text x="215" y="398" class="small" text-anchor="middle">2</text>
+    <line x1="240.5" x2="240.5" y1="14" y2="378" class="grid"/>
+    <text x="240.5" y="398" class="small" text-anchor="middle">3</text>
+    <line x1="266" x2="266" y1="14" y2="378" class="grid"/>
+    <text x="266" y="398" class="small" text-anchor="middle">4</text>
+    <line x1="291.5" x2="291.5" y1="14" y2="378" class="grid"/>
+    <text x="291.5" y="398" class="small" text-anchor="middle">5</text>
+    <line x1="317" x2="317" y1="14" y2="378" class="grid"/>
+    <text x="317" y="398" class="small" text-anchor="middle">6</text>
+    <image href="../images/champions/Viktor.jpg" x="132" y="18" width="24" height="24"/>
+    <text x="126" y="35" class="small label" text-anchor="end">기준 승률</text>
+    <path d="M164 20h6.5q4 0 4 4v12q0 4 -4 4h-6.5z" class="mark series-1" tabindex="0" data-tip="기준 승률: +0.4"/>
+    <text x="180.5" y="35" class="small label">+0.4</text>
+    <line x1="174.5" x2="174.5" y1="40" y2="54" class="axis"/>
+    <image href="../images/champions/Zed.jpg" x="132" y="52" width="24" height="24"/>
+    <text x="126" y="69" class="small label" text-anchor="end">적 제드</text>
+    <path d="M174.5 54h103.6q4 0 4 4v12q0 4 -4 4h-103.6z" class="mark series-1" tabindex="0" data-tip="적 제드: +4.2"/>
+    <text x="288.1" y="69" class="small label">+4.2</text>
+    <line x1="282.1" x2="282.1" y1="74" y2="88" class="axis"/>
+    <image href="../images/champions/Viego.jpg" x="132" y="86" width="24" height="24"/>
+    <text x="126" y="103" class="small label" text-anchor="end">적 비에고</text>
+    <path d="M282.1 88h5.2q4 0 4 4v12q0 4 -4 4h-5.2z" class="mark series-1" tabindex="0" data-tip="적 비에고: +0.4"/>
+    <text x="297.2" y="103" class="small label">+0.4</text>
+    <line x1="291.2" x2="291.2" y1="108" y2="122" class="axis"/>
+    <image href="../images/champions/Jinx.jpg" x="132" y="120" width="24" height="24"/>
+    <text x="126" y="137" class="small label" text-anchor="end">적 징크스</text>
+    <path d="M291.2 122h-4.0q-3.9525 0 -3.9525 3.9525v12.095q0 3.9525 3.9525 3.9525h4.0z" class="mark series-2" tabindex="0" data-tip="적 징크스: −0.3"/>
+    <text x="297.2" y="137" class="small label">−0.3</text>
+    <line x1="283.3" x2="283.3" y1="142" y2="156" class="axis"/>
+    <image href="../images/champions/Nautilus.jpg" x="132" y="154" width="24" height="24"/>
+    <text x="126" y="171" class="small label" text-anchor="end">적 노틸러스</text>
+    <path d="M283.3 156h4.7q4 0 4 4v12q0 4 -4 4h-4.7z" class="mark series-1" tabindex="0" data-tip="적 노틸러스: +0.3"/>
+    <text x="298" y="171" class="small label">+0.3</text>
+    <line x1="292.0" x2="292.0" y1="176" y2="190" class="axis"/>
+    <image href="../images/champions/Caitlyn.jpg" x="132" y="188" width="24" height="24"/>
+    <text x="126" y="205" class="small label" text-anchor="end">아군 케이틀린</text>
+    <path d="M292 190h4.2q4 0 4 4v12q0 4 -4 4h-4.2z" class="mark series-1" tabindex="0" data-tip="아군 케이틀린: +0.3"/>
+    <text x="306.2" y="205" class="small label">+0.3</text>
+    <line x1="300.2" x2="300.2" y1="210" y2="224" class="axis"/>
+    <image href="../images/champions/LeeSin.jpg" x="132" y="222" width="24" height="24"/>
+    <text x="126" y="239" class="small label" text-anchor="end">아군 리 신</text>
+    <path d="M300.2 224h13.6q4 0 4 4v12q0 4 -4 4h-13.6z" class="mark series-1" tabindex="0" data-tip="아군 리 신: +0.7"/>
+    <text x="323.8" y="239" class="small label">+0.7</text>
+    <line x1="317.8" x2="317.8" y1="244" y2="258" class="axis"/>
+    <image href="../images/champions/Lulu.jpg" x="132" y="256" width="24" height="24"/>
+    <text x="126" y="273" class="small label" text-anchor="end">아군 룰루</text>
+    <path d="M317.8 258h-21.2q-4 0 -4 4v12q0 4 4 4h21.2z" class="mark series-2" tabindex="0" data-tip="아군 룰루: −1.0"/>
+    <text x="323.8" y="273" class="small label">−1.0</text>
+    <line x1="292.5" x2="292.5" y1="278" y2="292" class="axis"/>
+    <text x="156" y="307" class="small label" text-anchor="end">팀 조합</text>
+    <path d="M292.5 292h-15.1q-4 0 -4 4v12q0 4 4 4h15.1z" class="mark series-2" tabindex="0" data-tip="팀 조합: −0.8"/>
+    <text x="298.5" y="307" class="small label">−0.8</text>
+    <line x1="273.4" x2="273.4" y1="312" y2="326" class="axis"/>
+    <text x="156" y="341" class="strong" text-anchor="end">합계</text>
+    <path d="M164 326h105.4q4 0 4 4v12q0 4 -4 4h-105.4z" class="mark total" tabindex="0" data-tip="+4.3 → 예상 승률 약 54%"/>
+    <text x="168" y="365" class="strong">+4.3 → 예상 승률 약 54%</text>
+  </svg><div class="plot-text">로짓 × 25(50% 부근에서의 대략적인 포인트)</div></div>
+  <figcaption>모든 랭크의 데이터, "승률" 중시로 계산. 반올림 때문에 각 항의 합이 합계와 조금 다를 수 있다.</figcaption>
+</figure>
+<p>같은 덧셈을 세 명에 대해 나란히 놓으면 어디서 차이가 났는지 보입니다. 화면에 나오는 "추천 이유"도 이 표의 큰 항목을 그대로 보여 주는 것입니다.</p>
+<div class="scroll"><table class="matrix trio">
+    <tr><th></th><th><span class="who"><img class="face" src="../images/champions/Ahri.jpg" alt="" width="28" height="28">아리</span></th><th><span class="who"><img class="face" src="../images/champions/Viktor.jpg" alt="" width="28" height="28">빅토르</span></th><th><span class="who"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="28" height="28">이렐리아</span></th></tr>
+    <tr><td>기준 승률</td><td>−1.6</td><td>+0.4</td><td>+2.1</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Zed.jpg" alt="" width="24" height="24">적 제드</span></td><td>−2.5</td><td>+4.2</td><td><strong>+8.1</strong></td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Viego.jpg" alt="" width="24" height="24">적 비에고</span></td><td>0.0</td><td>+0.4</td><td>−0.3</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Jinx.jpg" alt="" width="24" height="24">적 징크스</span></td><td>−0.2</td><td>−0.3</td><td>−0.2</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Nautilus.jpg" alt="" width="24" height="24">적 노틸러스</span></td><td>−0.8</td><td>+0.3</td><td>0.0</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Caitlyn.jpg" alt="" width="24" height="24">아군 케이틀린</span></td><td>−0.1</td><td>+0.3</td><td>+0.7</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/LeeSin.jpg" alt="" width="24" height="24">아군 리 신</span></td><td>+0.3</td><td>+0.7</td><td>+0.2</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Lulu.jpg" alt="" width="24" height="24">아군 룰루</span></td><td>−0.1</td><td>−1.0</td><td>+1.7</td></tr>
+    <tr><td>팀 조합</td><td>−0.8</td><td>−0.8</td><td>−1.8</td></tr>
+    <tr><td><strong>예상 승률</strong></td><td><strong>44%</strong></td><td><strong>54%</strong></td><td><strong>60%</strong></td></tr>
+  </table></div>
+<p>이렐리아는 조합 감점도 있지만, 제드에 대한 유리함이 크고 룰루와의 상성도 좋아 45명 중 1위가 되었습니다. 빅토르는 6위입니다. 아리는 기본 승률과 제드와의 상성 모두에서 점수를 잃어 39위였습니다.</p>
+<h3>팀 조합</h3>
+<p>아군 조합의 문제점을 감점으로 수치화하고, 후보를 넣기 전과 후의 차이를 점수에 더하거나 뺍니다. 아직 정해지지 않은 아군은 그 역할의 평균적인 챔피언으로 취급합니다.</p>
+<div class="rows"><table>
+    <tr><th>치우친 피해 유형</th><td>AP 비율이 25~65%를 벗어난 만큼 × 2.0</td></tr>
+    <tr><th>CC 부족</th><td>하드 CC를 가진 아군 수(예상)가 2.5명에 못 미치는 만큼 × 0.15</td></tr>
+    <tr><th>앞라인 없음</th><td>0.15 × 정해진 인원 / 5 (Riot 태그가 Tank인 챔피언을 앞라인으로 간주)</td></tr>
+  </table></div>
+<p>챔피언별 피해량과 AP 비율은 게임 데이터에서 집계하며, 게임 수가 적으면 역할 평균에 가깝게 보정합니다(10판 분량). 하드 CC는 기절, 속박, 공중에 띄우기, 밀어내기, 공포, 매혹 등입니다. 둔화와 침묵은 세지 않습니다.</p>
+<p>이 장면의 아군은 케이틀린과 리 신이 물리 피해 위주입니다. 여기에 똑같이 물리 피해 위주인 이렐리아를 더하면 AP가 부족해져 1.0이 감점됩니다. 또 세 명 모두 앞라인이 아니므로 각각 0.8이 감점됩니다. 표의 "팀 조합"은 이 합계입니다.</p>
+<h3>제드가 아직 보이지 않았다면</h3>
+<p>먼저 픽하는 순서라면 제드와의 δ를 계산할 수 없습니다. 그때는 대신 상대에 따라 승률이 얼마나 흔들리는 챔피언인지를 감점에 씁니다. 흔들림은 맞상대별 승률의 평균 절대 편차(MAE)를 게임 수로 가중한 것입니다.</p>
+<div class="formula"><math display="block"><mtext>선픽 위험</mtext><mo>=</mo><mi>w</mi><mo>×</mo><mn>4</mn><mo>×</mo><mi>MAE</mi></math></div>
+<div class="progress">
+  <div class="progress-label">여기까지<span>"승률" 중시 순위</span></div>
+  <div class="progress-item"><img class="face" src="../images/champions/Ahri.jpg" alt="" width="44" height="44"><div><span>아리</span><b>39위</b><small>예상 승률 44%</small></div></div>
+  <div class="progress-item"><img class="face" src="../images/champions/Viktor.jpg" alt="" width="44" height="44"><div><span>빅토르</span><b>6위</b><small>예상 승률 54%</small></div></div>
+  <div class="progress-item best"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="44" height="44"><div><span>이렐리아</span><b>1위</b><small>예상 승률 60%</small></div></div>
+</div>
+</section>
+
+<section id="lane">
+<h2>5단계. 라인전 기준으로 다시 고른다</h2>
+<p>4단계의 순위는 "게임을 이기는가"로 매긴 것입니다. 라인전을 중시하는 경우에도 같은 답이면 될까요? 제드와의 맞대결을 게임 승률과 라인전 양쪽으로 비교해 보겠습니다.</p>
+<figure>
+  <div class="figure-title">빅토르는 게임에서는 유리, 라인전에서는 불리</div>
+  <div class="legend"><span><i class="series-1"></i>게임 승률</span><span><i class="series-2"></i>라인전</span></div>
+  <div class="plot wide"><svg viewBox="0 0 740 250" role="img" aria-label="빅토르는 게임에서는 유리, 라인전에서는 불리">
+    <line x1="210" x2="210" y1="8" y2="196" class="grid"/>
+    <text x="210" y="216" class="small" text-anchor="middle">−10</text>
+    <line x1="320" x2="320" y1="8" y2="196" class="grid"/>
+    <text x="320" y="216" class="small" text-anchor="middle">−5</text>
+    <line x1="430" x2="430" y1="8" y2="196" class="axis"/>
+    <text x="430" y="216" class="small" text-anchor="middle">0</text>
+    <line x1="540" x2="540" y1="8" y2="196" class="grid"/>
+    <text x="540" y="216" class="small" text-anchor="middle">+5</text>
+    <line x1="650" x2="650" y1="8" y2="196" class="grid"/>
+    <text x="650" y="216" class="small" text-anchor="middle">+10</text>
+    <image href="../images/champions/Ahri.jpg" x="20" y="20" width="36" height="36"/>
+    <text x="68" y="43" class="strong">아리</text>
+    <path d="M430 20h-92.8q-4 0 -4 4v9q0 4 4 4h92.8z" class="mark series-1" tabindex="0" data-tip="아리 / 게임 승률: −4.4"/>
+    <text x="325.2" y="33" class="small" text-anchor="end">−4</text>
+    <path d="M430 39h-178.6q-4 0 -4 4v9q0 4 4 4h178.6z" class="mark series-2" tabindex="0" data-tip="아리 / 라인전: −8.3"/>
+    <text x="239.4" y="52" class="small" text-anchor="end">−8</text>
+    <image href="../images/champions/Viktor.jpg" x="20" y="80" width="36" height="36"/>
+    <text x="68" y="103" class="strong">빅토르</text>
+    <path d="M430 80h92.8q4 0 4 4v9q0 4 -4 4h-92.8z" class="mark series-1" tabindex="0" data-tip="빅토르 / 게임 승률: +4.4"/>
+    <text x="534.8" y="93" class="small">+4</text>
+    <path d="M430 99h-66.4q-4 0 -4 4v9q0 4 4 4h66.4z" class="mark series-2" tabindex="0" data-tip="빅토르 / 라인전: −3.2"/>
+    <text x="351.6" y="112" class="small" text-anchor="end">−3</text>
+    <image href="../images/champions/Irelia.jpg" x="20" y="140" width="36" height="36"/>
+    <text x="68" y="163" class="strong">이렐리아</text>
+    <path d="M430 140h213.8q4 0 4 4v9q0 4 -4 4h-213.8z" class="mark series-1" tabindex="0" data-tip="이렐리아 / 게임 승률: +9.9"/>
+    <text x="655.8" y="153" class="small">+10</text>
+    <path d="M430 159h123.6q4 0 4 4v9q0 4 -4 4h-123.6z" class="mark series-2" tabindex="0" data-tip="이렐리아 / 라인전: +5.8"/>
+    <text x="565.6" y="172" class="small">+6</text>
+    <text x="430" y="240" class="small" text-anchor="middle">제드 상대 유불리(대략적인 포인트)</text>
+  </svg></div>
+  <div class="plot narrow"><svg viewBox="0 0 360 222" role="img" aria-label="빅토르는 게임에서는 유리, 라인전에서는 불리">
+    <line x1="110" x2="110" y1="8" y2="196" class="grid"/>
+    <text x="110" y="216" class="small" text-anchor="middle">−10</text>
+    <line x1="165" x2="165" y1="8" y2="196" class="grid"/>
+    <text x="165" y="216" class="small" text-anchor="middle">−5</text>
+    <line x1="220" x2="220" y1="8" y2="196" class="axis"/>
+    <text x="220" y="216" class="small" text-anchor="middle">0</text>
+    <line x1="275" x2="275" y1="8" y2="196" class="grid"/>
+    <text x="275" y="216" class="small" text-anchor="middle">+5</text>
+    <line x1="330" x2="330" y1="8" y2="196" class="grid"/>
+    <text x="330" y="216" class="small" text-anchor="middle">+10</text>
+    <image href="../images/champions/Ahri.jpg" x="0" y="22" width="32" height="32"/>
+    <text x="38" y="43" class="strong">아리</text>
+    <path d="M220 20h-44.4q-4 0 -4 4v9q0 4 4 4h44.4z" class="mark series-1" tabindex="0" data-tip="아리 / 게임 승률: −4.4"/>
+    <text x="165.6" y="33" class="small" text-anchor="end">−4</text>
+    <path d="M220 39h-87.3q-4 0 -4 4v9q0 4 4 4h87.3z" class="mark series-2" tabindex="0" data-tip="아리 / 라인전: −8.3"/>
+    <text x="122.7" y="52" class="small" text-anchor="end">−8</text>
+    <image href="../images/champions/Viktor.jpg" x="0" y="82" width="32" height="32"/>
+    <text x="38" y="103" class="strong">빅토르</text>
+    <path d="M220 80h44.4q4 0 4 4v9q0 4 -4 4h-44.4z" class="mark series-1" tabindex="0" data-tip="빅토르 / 게임 승률: +4.4"/>
+    <text x="274.4" y="93" class="small">+4</text>
+    <path d="M220 99h-31.2q-4 0 -4 4v9q0 4 4 4h31.2z" class="mark series-2" tabindex="0" data-tip="빅토르 / 라인전: −3.2"/>
+    <text x="178.8" y="112" class="small" text-anchor="end">−3</text>
+    <image href="../images/champions/Irelia.jpg" x="0" y="142" width="32" height="32"/>
+    <text x="38" y="163" class="strong">이렐리아</text>
+    <path d="M220 140h104.9q4 0 4 4v9q0 4 -4 4h-104.9z" class="mark series-1" tabindex="0" data-tip="이렐리아 / 게임 승률: +9.9"/>
+    <text x="334.9" y="153" class="small">+10</text>
+    <path d="M220 159h59.8q4 0 4 4v9q0 4 -4 4h-59.8z" class="mark series-2" tabindex="0" data-tip="이렐리아 / 라인전: +5.8"/>
+    <text x="289.8" y="172" class="small">+6</text>
+  </svg><div class="plot-text">제드 상대 유불리(대략적인 포인트)</div></div>
+  <figcaption>둘 다 0이 반반이며 기본 강함도 포함한다. 라인전은 15분 시점의 차이가 승률을 얼마나 움직이는지로 바꾼 값.</figcaption>
+</figure>
+<p>빅토르는 제드에게 이긴 게임이 더 많은데도 라인전에서는 불리합니다. 라인에서 진 만큼을 그 뒤에 되찾고 있는 셈입니다. 승률만으로는 이 차이가 보이지 않습니다. 그래서 라인전만의 점수를 따로 만듭니다.</p>
+<h3>라인전의 무엇이 승리로 이어지는가</h3>
+<p>타임라인에서 10분과 15분의 골드, 경험치, CS 차이와 15분까지의 라인 상대 처치 수 차이를 뽑습니다. 이것을 설명 변수로, 게임의 승패를 목적 변수로 두고 역할마다 로지스틱 회귀를 합니다. L2 정규화에 더해 계수는 0 이상으로 제한했습니다. CS가 많을수록 불리하다는 식의 겉보기 관계를 배우지 않게 하기 위해서입니다.</p>
+<figure>
+  <div class="figure-title">남은 것은 거의 15분의 골드와 경험치뿐</div>
+  <div class="legend"><span><i class="series-1"></i>골드 차이 1,000</span><span><i class="series-2"></i>경험치 차이 1,000</span></div>
+  <div class="plot wide"><svg viewBox="0 0 740 290" role="img" aria-label="남은 것은 거의 15분의 골드와 경험치뿐">
+    <line x1="120" x2="120" y1="8" y2="238" class="axis"/>
+    <text x="120" y="258" class="small" text-anchor="middle">0</text>
+    <line x1="224" x2="224" y1="8" y2="238" class="grid"/>
+    <text x="224" y="258" class="small" text-anchor="middle">2</text>
+    <line x1="328" x2="328" y1="8" y2="238" class="grid"/>
+    <text x="328" y="258" class="small" text-anchor="middle">4</text>
+    <line x1="432" x2="432" y1="8" y2="238" class="grid"/>
+    <text x="432" y="258" class="small" text-anchor="middle">6</text>
+    <line x1="536" x2="536" y1="8" y2="238" class="grid"/>
+    <text x="536" y="258" class="small" text-anchor="middle">8</text>
+    <line x1="640" x2="640" y1="8" y2="238" class="grid"/>
+    <text x="640" y="258" class="small" text-anchor="middle">10</text>
+    <text x="108" y="37" text-anchor="end">탑</text>
+    <path d="M120 16h287.2q4 0 4 4v6q0 4 -4 4h-287.2z" class="mark series-1" tabindex="0" data-tip="탑 / 골드 차이 1,000: +5.6"/>
+    <text x="418.2" y="28" class="small">5.6</text>
+    <path d="M120 32h152.0q4 0 4 4v6q0 4 -4 4h-152.0z" class="mark series-2" tabindex="0" data-tip="탑 / 경험치 차이 1,000: +3.0"/>
+    <text x="283" y="44" class="small">3.0</text>
+    <text x="108" y="82" text-anchor="end">정글</text>
+    <path d="M120 61h287.2q4 0 4 4v6q0 4 -4 4h-287.2z" class="mark series-1" tabindex="0" data-tip="정글 / 골드 차이 1,000: +5.6"/>
+    <text x="418.2" y="73" class="small">5.6</text>
+    <path d="M120 77h484.8q4 0 4 4v6q0 4 -4 4h-484.8z" class="mark series-2" tabindex="0" data-tip="정글 / 경험치 차이 1,000: +9.4"/>
+    <text x="615.8" y="89" class="small">9.4</text>
+    <text x="108" y="127" text-anchor="end">미드</text>
+    <path d="M120 106h427.6q4 0 4 4v6q0 4 -4 4h-427.6z" class="mark series-1" tabindex="0" data-tip="미드 / 골드 차이 1,000: +8.3"/>
+    <text x="558.6" y="118" class="small">8.3</text>
+    <path d="M120 122h235.2q4 0 4 4v6q0 4 -4 4h-235.2z" class="mark series-2" tabindex="0" data-tip="미드 / 경험치 차이 1,000: +4.6"/>
+    <text x="366.2" y="134" class="small">4.6</text>
+    <text x="108" y="172" text-anchor="end">바텀</text>
+    <path d="M120 151h417.2q4 0 4 4v6q0 4 -4 4h-417.2z" class="mark series-1" tabindex="0" data-tip="바텀 / 골드 차이 1,000: +8.1"/>
+    <text x="548.2" y="163" class="small">8.1</text>
+    <path d="M120 167h443.2q4 0 4 4v6q0 4 -4 4h-443.2z" class="mark series-2" tabindex="0" data-tip="바텀 / 경험치 차이 1,000: +8.6"/>
+    <text x="574.2" y="179" class="small">8.6</text>
+    <text x="108" y="217" text-anchor="end">서포터</text>
+    <path d="M120 196h334.0q4 0 4 4v6q0 4 -4 4h-334.0z" class="mark series-1" tabindex="0" data-tip="서포터 / 골드 차이 1,000: +6.5"/>
+    <text x="465" y="208" class="small">6.5</text>
+    <path d="M120 212h245.6q4 0 4 4v6q0 4 -4 4h-245.6z" class="mark series-2" tabindex="0" data-tip="서포터 / 경험치 차이 1,000: +4.8"/>
+    <text x="376.6" y="224" class="small">4.8</text>
+    <text x="380" y="280" class="small" text-anchor="middle">15분 시점의 차이 1,000당 승률에 미치는 영향(대략적인 포인트)</text>
+  </svg></div>
+  <div class="plot narrow"><svg viewBox="0 0 360 264" role="img" aria-label="남은 것은 거의 15분의 골드와 경험치뿐">
+    <line x1="82" x2="82" y1="8" y2="238" class="axis"/>
+    <text x="82" y="258" class="small" text-anchor="middle">0</text>
+    <line x1="130" x2="130" y1="8" y2="238" class="grid"/>
+    <text x="130" y="258" class="small" text-anchor="middle">2</text>
+    <line x1="178" x2="178" y1="8" y2="238" class="grid"/>
+    <text x="178" y="258" class="small" text-anchor="middle">4</text>
+    <line x1="226" x2="226" y1="8" y2="238" class="grid"/>
+    <text x="226" y="258" class="small" text-anchor="middle">6</text>
+    <line x1="274" x2="274" y1="8" y2="238" class="grid"/>
+    <text x="274" y="258" class="small" text-anchor="middle">8</text>
+    <line x1="322" x2="322" y1="8" y2="238" class="grid"/>
+    <text x="322" y="258" class="small" text-anchor="middle">10</text>
+    <text x="72" y="37" text-anchor="end">탑</text>
+    <path d="M82 16h130.4q4 0 4 4v6q0 4 -4 4h-130.4z" class="mark series-1" tabindex="0" data-tip="탑 / 골드 차이 1,000: +5.6"/>
+    <text x="222.4" y="28" class="small">5.6</text>
+    <path d="M82 32h68.0q4 0 4 4v6q0 4 -4 4h-68.0z" class="mark series-2" tabindex="0" data-tip="탑 / 경험치 차이 1,000: +3.0"/>
+    <text x="160" y="44" class="small">3.0</text>
+    <text x="72" y="82" text-anchor="end">정글</text>
+    <path d="M82 61h130.4q4 0 4 4v6q0 4 -4 4h-130.4z" class="mark series-1" tabindex="0" data-tip="정글 / 골드 차이 1,000: +5.6"/>
+    <text x="222.4" y="73" class="small">5.6</text>
+    <path d="M82 77h221.6q4 0 4 4v6q0 4 -4 4h-221.6z" class="mark series-2" tabindex="0" data-tip="정글 / 경험치 차이 1,000: +9.4"/>
+    <text x="313.6" y="89" class="small">9.4</text>
+    <text x="72" y="127" text-anchor="end">미드</text>
+    <path d="M82 106h195.2q4 0 4 4v6q0 4 -4 4h-195.2z" class="mark series-1" tabindex="0" data-tip="미드 / 골드 차이 1,000: +8.3"/>
+    <text x="287.2" y="118" class="small">8.3</text>
+    <path d="M82 122h106.4q4 0 4 4v6q0 4 -4 4h-106.4z" class="mark series-2" tabindex="0" data-tip="미드 / 경험치 차이 1,000: +4.6"/>
+    <text x="198.4" y="134" class="small">4.6</text>
+    <text x="72" y="172" text-anchor="end">바텀</text>
+    <path d="M82 151h190.4q4 0 4 4v6q0 4 -4 4h-190.4z" class="mark series-1" tabindex="0" data-tip="바텀 / 골드 차이 1,000: +8.1"/>
+    <text x="282.4" y="163" class="small">8.1</text>
+    <path d="M82 167h202.4q4 0 4 4v6q0 4 -4 4h-202.4z" class="mark series-2" tabindex="0" data-tip="바텀 / 경험치 차이 1,000: +8.6"/>
+    <text x="294.4" y="179" class="small">8.6</text>
+    <text x="72" y="217" text-anchor="end">서포터</text>
+    <path d="M82 196h152.0q4 0 4 4v6q0 4 -4 4h-152.0z" class="mark series-1" tabindex="0" data-tip="서포터 / 골드 차이 1,000: +6.5"/>
+    <text x="244" y="208" class="small">6.5</text>
+    <path d="M82 212h111.2q4 0 4 4v6q0 4 -4 4h-111.2z" class="mark series-2" tabindex="0" data-tip="서포터 / 경험치 차이 1,000: +4.8"/>
+    <text x="203.2" y="224" class="small">4.8</text>
+  </svg><div class="plot-text">15분 시점의 차이 1,000당 승률에 미치는 영향(대략적인 포인트)</div></div>
+  <figcaption>서포터는 바텀과 합친 두 명의 차이로 계산한다. 10분 시점의 값과 CS의 계수는 모든 역할에서 0이었다. 처치는 정글에서만 하나당 약 2포인트가 남았다.</figcaption>
+  <details><summary>수치를 표로 보기</summary><div class="scroll"><table>
+    <tr><th>역할</th><th>골드 차이 1,000</th><th>경험치 차이 1,000</th></tr>
+    <tr><td>탑</td><td>+5.6</td><td>+3.0</td></tr>
+    <tr><td>정글</td><td>+5.6</td><td>+9.4</td></tr>
+    <tr><td>미드</td><td>+8.3</td><td>+4.6</td></tr>
+    <tr><td>바텀</td><td>+8.1</td><td>+8.6</td></tr>
+    <tr><td>서포터</td><td>+6.5</td><td>+4.8</td></tr>
+  </table></div></details>
+</figure>
+<p>CS의 가치는 이미 골드와 경험치에 들어 있고, 10분의 차이는 15분의 차이에 흡수됩니다. 결과만 보면 당연하지만, 손으로 가중치를 정했다면 CS에도 점수를 줬을 것입니다.</p>
+<h3>상대의 강함을 보정하기</h3>
+<p>얻은 점수는 "자신의 강함 − 상대의 강함 + 조합 고유의 차이"로 나눕니다. 단순 평균으로는 강한 상대만 만나는 챔피언이 손해를 보기 때문입니다. 기록이 적은 항일수록 0에 가깝게 하는 것은 3단계와 같은 생각입니다.</p>
+<p>앱에서 "라인전"을 고르면 제드와의 δ가 이 점수로 바뀝니다. 표시하는 퍼센트는 학습한 값 그대로이고, 순위를 정할 때만 2배의 가중치를 줍니다. 순위는 다음과 같이 바뀌었습니다.</p>
+<div class="progress">
+  <div class="progress-label">여기까지<span>"라인전" 중시 순위</span></div>
+  <div class="progress-item"><img class="face" src="../images/champions/Ahri.jpg" alt="" width="44" height="44"><div><span>아리</span><b>43위</b><small>제드 상대 −8.3</small></div></div>
+  <div class="progress-item"><img class="face" src="../images/champions/Viktor.jpg" alt="" width="44" height="44"><div><span>빅토르</span><b>9위</b><small>제드 상대 −3.2</small></div></div>
+  <div class="progress-item best"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="44" height="44"><div><span>이렐리아</span><b>1위</b><small>제드 상대 +5.8</small></div></div>
+</div>
+<p>라인전을 중시해도 이렐리아는 그대로 1위입니다. 여기까지의 결과로는 이렐리아가 가장 유력해 보입니다.</p>
+</section>
+
+<section id="teamfight">
+<h2>6단계. 한타 기준으로 다시 고른다</h2>
+<p>마지막으로 한타를 중시하는 경우를 생각합니다. API에는 "한타"라는 이벤트가 없고, 얻을 수 있는 것은 시각과 좌표가 붙은 처치 기록뿐입니다. 그래서 먼저 가까운 처치를 이어 싸움을 복원합니다.</p>
+<figure>
+  <div class="figure-title">처치 기록 8개를 한타 두 번으로 묶는 예</div>
+  <div class="plot wide"><svg viewBox="0 0 740 346" role="img" aria-label="처치 기록 8개를 한타 두 번으로 묶는 예">
+    <text x="20" y="24" class="strong">API 기록: 언제, 어디서</text>
+    <text x="460" y="24" class="strong">맵에서 보면</text>
+    <circle cx="32" cy="54" r="10" class="series-1"/>
+    <text x="32" y="58.5" class="number" text-anchor="middle">1</text>
+    <text x="54" y="59">21:04</text>
+    <text x="108" y="59">강</text>
+    <circle cx="32" cy="85" r="10" class="series-1"/>
+    <text x="32" y="89.5" class="number" text-anchor="middle">2</text>
+    <text x="54" y="90">21:09</text>
+    <text x="108" y="90">강</text>
+    <circle cx="32" cy="116" r="10" class="total"/>
+    <text x="32" y="120.5" class="number" text-anchor="middle">3</text>
+    <text x="54" y="121">21:12</text>
+    <text x="108" y="121">바텀</text>
+    <circle cx="32" cy="147" r="10" class="series-1"/>
+    <text x="32" y="151.5" class="number" text-anchor="middle">4</text>
+    <text x="54" y="152">21:15</text>
+    <text x="108" y="152">강</text>
+    <circle cx="32" cy="178" r="10" class="series-1"/>
+    <text x="32" y="182.5" class="number" text-anchor="middle">5</text>
+    <text x="54" y="183">21:22</text>
+    <text x="108" y="183">강</text>
+    <circle cx="32" cy="209" r="10" class="series-2"/>
+    <text x="32" y="213.5" class="number" text-anchor="middle">6</text>
+    <text x="54" y="214">22:10</text>
+    <text x="108" y="214">미드</text>
+    <circle cx="32" cy="240" r="10" class="series-2"/>
+    <text x="32" y="244.5" class="number" text-anchor="middle">7</text>
+    <text x="54" y="245">22:16</text>
+    <text x="108" y="245">미드</text>
+    <circle cx="32" cy="271" r="10" class="series-2"/>
+    <text x="32" y="275.5" class="number" text-anchor="middle">8</text>
+    <text x="54" y="276">22:21</text>
+    <text x="108" y="276">미드</text>
+    <path d="M228 45h8V187h-8" class="bracket series-1"/>
+    <path d="M228 200h8V280h-8" class="bracket series-2"/>
+    <text x="248" y="111" class="strong">한타 A (1, 2, 4, 5)</text>
+    <text x="248" y="130" class="small">15초 이내에 가까이서 이어짐</text>
+    <text x="248" y="235" class="strong">한타 B (6, 7, 8)</text>
+    <text x="248" y="254" class="small">A에서 48초 비어 별개</text>
+    <rect x="460" y="38" width="250" height="250" rx="6" class="map"/>
+    <path d="M484 264V62H686M484 264H686V62M484 264L686 62" class="map-lane"/>
+    <path d="M484 62L686 264" class="map-river"/>
+    <ellipse cx="570" cy="117" rx="44" ry="42" class="fight-area series-1"/>
+    <ellipse cx="609" cy="189" rx="36" ry="33" class="fight-area series-2"/>
+    <circle cx="676" cy="262" r="19" class="fight-area total"/>
+    <circle cx="548" cy="112" r="10" class="series-1"/>
+    <text x="548" y="116.5" class="number" text-anchor="middle">1</text>
+    <circle cx="572" cy="92" r="10" class="series-1"/>
+    <text x="572" y="96.5" class="number" text-anchor="middle">2</text>
+    <circle cx="676" cy="262" r="10" class="total"/>
+    <text x="676" y="266.5" class="number" text-anchor="middle">3</text>
+    <circle cx="592" cy="124" r="10" class="series-1"/>
+    <text x="592" y="128.5" class="number" text-anchor="middle">4</text>
+    <circle cx="566" cy="142" r="10" class="series-1"/>
+    <text x="566" y="146.5" class="number" text-anchor="middle">5</text>
+    <circle cx="598" cy="172" r="10" class="series-2"/>
+    <text x="598" y="176.5" class="number" text-anchor="middle">6</text>
+    <circle cx="624" cy="188" r="10" class="series-2"/>
+    <text x="624" y="192.5" class="number" text-anchor="middle">7</text>
+    <circle cx="604" cy="204" r="10" class="series-2"/>
+    <text x="604" y="208.5" class="number" text-anchor="middle">8</text>
+    <text x="520" y="74" class="strong" text-anchor="middle">A</text>
+    <text x="655" y="194" class="strong" text-anchor="middle">B</text>
+    <circle cx="32" cy="324" r="10" class="total"/>
+    <text x="32" y="328.5" class="number" text-anchor="middle">3</text>
+    <text x="54" y="329" class="small">은 A와 같은 시간대지만 장소가 멀어 다른 싸움이다. 1처치뿐이므로 한타로 세지 않는다.</text>
+  </svg></div>
+  <div class="plot narrow"><svg viewBox="0 0 360 574" role="img" aria-label="처치 기록 8개를 한타 두 번으로 묶는 예">
+    <text x="0" y="20" class="strong">API 기록: 언제, 어디서</text>
+    <circle cx="12" cy="50" r="10" class="series-1"/>
+    <text x="12" y="54.5" class="number" text-anchor="middle">1</text>
+    <text x="30" y="55">21:04</text>
+    <text x="78" y="55">강</text>
+    <circle cx="12" cy="81" r="10" class="series-1"/>
+    <text x="12" y="85.5" class="number" text-anchor="middle">2</text>
+    <text x="30" y="86">21:09</text>
+    <text x="78" y="86">강</text>
+    <circle cx="12" cy="112" r="10" class="total"/>
+    <text x="12" y="116.5" class="number" text-anchor="middle">3</text>
+    <text x="30" y="117">21:12</text>
+    <text x="78" y="117">바텀</text>
+    <circle cx="12" cy="143" r="10" class="series-1"/>
+    <text x="12" y="147.5" class="number" text-anchor="middle">4</text>
+    <text x="30" y="148">21:15</text>
+    <text x="78" y="148">강</text>
+    <circle cx="12" cy="174" r="10" class="series-1"/>
+    <text x="12" y="178.5" class="number" text-anchor="middle">5</text>
+    <text x="30" y="179">21:22</text>
+    <text x="78" y="179">강</text>
+    <circle cx="12" cy="205" r="10" class="series-2"/>
+    <text x="12" y="209.5" class="number" text-anchor="middle">6</text>
+    <text x="30" y="210">22:10</text>
+    <text x="78" y="210">미드</text>
+    <circle cx="12" cy="236" r="10" class="series-2"/>
+    <text x="12" y="240.5" class="number" text-anchor="middle">7</text>
+    <text x="30" y="241">22:16</text>
+    <text x="78" y="241">미드</text>
+    <circle cx="12" cy="267" r="10" class="series-2"/>
+    <text x="12" y="271.5" class="number" text-anchor="middle">8</text>
+    <text x="30" y="272">22:21</text>
+    <text x="78" y="272">미드</text>
+    <path d="M132 41h8V183h-8" class="bracket series-1"/>
+    <text x="150" y="107" class="strong">한타 A (1, 2, 4, 5)</text>
+    <text x="150" y="126" class="small">15초 이내에 가까이서 이어짐</text>
+    <path d="M132 196h8V276h-8" class="bracket series-2"/>
+    <text x="150" y="231" class="strong">한타 B (6, 7, 8)</text>
+    <text x="150" y="250" class="small">A에서 48초 비어 별개</text>
+    <text x="0" y="308" class="strong">맵에서 보면</text>
+    <g transform="translate(-405 278)">
+    <rect x="460" y="42" width="250" height="250" rx="6" class="map"/>
+    <path d="M484 268V66H686M484 268H686V66M484 268L686 66" class="map-lane"/>
+    <path d="M484 66L686 268" class="map-river"/>
+    <ellipse cx="570" cy="117" rx="44" ry="42" class="fight-area series-1"/>
+    <ellipse cx="609" cy="189" rx="36" ry="33" class="fight-area series-2"/>
+    <circle cx="676" cy="262" r="19" class="fight-area total"/>
+    <circle cx="548" cy="112" r="10" class="series-1"/>
+    <text x="548" y="116.5" class="number" text-anchor="middle">1</text>
+    <circle cx="572" cy="92" r="10" class="series-1"/>
+    <text x="572" y="96.5" class="number" text-anchor="middle">2</text>
+    <circle cx="676" cy="262" r="10" class="total"/>
+    <text x="676" y="266.5" class="number" text-anchor="middle">3</text>
+    <circle cx="592" cy="124" r="10" class="series-1"/>
+    <text x="592" y="128.5" class="number" text-anchor="middle">4</text>
+    <circle cx="566" cy="142" r="10" class="series-1"/>
+    <text x="566" y="146.5" class="number" text-anchor="middle">5</text>
+    <circle cx="598" cy="172" r="10" class="series-2"/>
+    <text x="598" y="176.5" class="number" text-anchor="middle">6</text>
+    <circle cx="624" cy="188" r="10" class="series-2"/>
+    <text x="624" y="192.5" class="number" text-anchor="middle">7</text>
+    <circle cx="604" cy="204" r="10" class="series-2"/>
+    <text x="604" y="208.5" class="number" text-anchor="middle">8</text>
+    <text x="520" y="74" class="strong" text-anchor="middle">A</text>
+    <text x="655" y="194" class="strong" text-anchor="middle">B</text>
+    </g>
+  </svg><div class="plot-text"><span class="kill-number">3</span>은 A와 같은 시간대지만 장소가 멀어 다른 싸움이다. 1처치뿐이므로 한타로 세지 않는다.</div></div>
+  <figcaption>설명용 예시. 원 하나가 처치 하나이며, 좌우의 같은 번호는 같은 처치다. 이전 처치에서 15초 이내이고 거리가 4,000 이내이면 같은 싸움으로 본다(맵 끝에서 끝까지는 약 15,000).</figcaption>
+</figure>
+<pre><code><i>// 최근 싸움부터 차례로 보며 이어지는 것을 찾는다</i>
+<b>for</b> i := len(fights) - 1; i &gt;= 0; i-- {
+    last := fights[i].lastKill
+    <b>if</b> distance(kill, last) &lt;= 4000 &amp;&amp; kill.Time-last.Time &lt;= 15*time.Second {
+        <b>return</b> fights[i]
+    }
+}
+<b>return</b> nil <i>// 새로운 싸움의 시작</i></code></pre>
+<p>이 가운데 14분 이후에 시작되고, 양 팀 모두 3명 이상이 처치, 어시스트, 데스 중 하나로 관여한 것을 한타로 셉니다. 이 기록에서 "한타에 오는가"와 "왔을 때 강한가" 두 가지를 알아봅니다.</p>
+<h3>한타에 오는가</h3>
+<p>단순히 "한타 중 본인이 있었던 비율"을 참여율로 하면 모든 챔피언이 높게 나옵니다. 본인이 "3명 이상"이라는 조건을 채워 주므로, 참여한 싸움일수록 기록에 남기 쉽기 때문입니다.</p>
+<p>그래서 <strong>본인을 빼고도</strong> 아군이 2명 이상, 적이 3명 이상 있던 싸움만 분모로 삼았습니다. 본인이 오든 오지 않든 표본에 들어가는 싸움만 보는 것입니다.</p>
+<figure>
+  <div class="figure-title">이렐리아는 미드에서 한타에 가장 적게 온다</div>
+  <div class="plot wide"><svg viewBox="0 0 740 482" role="img" aria-label="이렐리아는 미드에서 한타에 가장 적게 온다">
+    <line x1="210" x2="210" y1="26" y2="452" class="axis"/>
+    <text x="210" y="472" class="small" text-anchor="middle">0%</text>
+    <line x1="330" x2="330" y1="26" y2="452" class="grid"/>
+    <text x="330" y="472" class="small" text-anchor="middle">20%</text>
+    <line x1="450" x2="450" y1="26" y2="452" class="grid"/>
+    <text x="450" y="472" class="small" text-anchor="middle">40%</text>
+    <line x1="570" x2="570" y1="26" y2="452" class="grid"/>
+    <text x="570" y="472" class="small" text-anchor="middle">60%</text>
+    <line x1="690" x2="690" y1="26" y2="452" class="grid"/>
+    <text x="690" y="472" class="small" text-anchor="middle">80%</text>
+    <image href="../images/champions/Galio.jpg" x="172" y="30" width="24" height="24"/>
+    <text x="162" y="47" text-anchor="end">갈리오</text>
+    <path d="M210 32h432.2q4 0 4 4v12q0 4 -4 4h-432.2z" class="mark total" tabindex="0" data-tip="갈리오: 73%"/>
+    <text x="654.2" y="47">73%</text>
+    <image href="../images/champions/Aurora.jpg" x="172" y="60" width="24" height="24"/>
+    <text x="162" y="77" text-anchor="end">오로라</text>
+    <path d="M210 62h407.0q4 0 4 4v12q0 4 -4 4h-407.0z" class="mark total" tabindex="0" data-tip="오로라: 68%"/>
+    <text x="629" y="77">68%</text>
+    <image href="../images/champions/Xerath.jpg" x="172" y="90" width="24" height="24"/>
+    <text x="162" y="107" text-anchor="end">제라스</text>
+    <path d="M210 92h404.0q4 0 4 4v12q0 4 -4 4h-404.0z" class="mark total" tabindex="0" data-tip="제라스: 68%"/>
+    <text x="626" y="107">68%</text>
+    <image href="../images/champions/Lissandra.jpg" x="172" y="120" width="24" height="24"/>
+    <text x="162" y="137" text-anchor="end">리산드라</text>
+    <path d="M210 122h404.0q4 0 4 4v12q0 4 -4 4h-404.0z" class="mark total" tabindex="0" data-tip="리산드라: 68%"/>
+    <text x="626" y="137">68%</text>
+    <image href="../images/champions/TwistedFate.jpg" x="172" y="150" width="24" height="24"/>
+    <text x="162" y="167" text-anchor="end">트위스티드 페이트</text>
+    <path d="M210 152h400.4q4 0 4 4v12q0 4 -4 4h-400.4z" class="mark total" tabindex="0" data-tip="트위스티드 페이트: 67%"/>
+    <text x="622.4" y="167">67%</text>
+    <image href="../images/champions/Viktor.jpg" x="172" y="180" width="24" height="24"/>
+    <text x="162" y="197" class="strong" text-anchor="end">빅토르</text>
+    <path d="M210 182h397.4q4 0 4 4v12q0 4 -4 4h-397.4z" class="mark series-1" tabindex="0" data-tip="빅토르: 67%"/>
+    <text x="619.4" y="197" class="strong">67%</text>
+    <text x="184" y="226" class="small" text-anchor="middle">⋮</text>
+    <image href="../images/champions/Ahri.jpg" x="172" y="240" width="24" height="24"/>
+    <text x="162" y="257" class="strong" text-anchor="end">아리</text>
+    <path d="M210 242h384.2q4 0 4 4v12q0 4 -4 4h-384.2z" class="mark series-1" tabindex="0" data-tip="아리: 65%"/>
+    <text x="606.2" y="257" class="strong">65%</text>
+    <text x="184" y="286" class="small" text-anchor="middle">⋮</text>
+    <image href="../images/champions/Vladimir.jpg" x="172" y="300" width="24" height="24"/>
+    <text x="162" y="317" text-anchor="end">블라디미르</text>
+    <path d="M210 302h363.2q4 0 4 4v12q0 4 -4 4h-363.2z" class="mark total" tabindex="0" data-tip="블라디미르: 61%"/>
+    <text x="603.2" y="317">61%</text>
+    <image href="../images/champions/Sion.jpg" x="172" y="330" width="24" height="24"/>
+    <text x="162" y="347" text-anchor="end">사이온</text>
+    <path d="M210 332h359.0q4 0 4 4v12q0 4 -4 4h-359.0z" class="mark total" tabindex="0" data-tip="사이온: 60%"/>
+    <text x="603.2" y="347">60%</text>
+    <image href="../images/champions/Yone.jpg" x="172" y="360" width="24" height="24"/>
+    <text x="162" y="377" text-anchor="end">요네</text>
+    <path d="M210 362h353.0q4 0 4 4v12q0 4 -4 4h-353.0z" class="mark total" tabindex="0" data-tip="요네: 60%"/>
+    <text x="603.2" y="377">60%</text>
+    <image href="../images/champions/Yasuo.jpg" x="172" y="390" width="24" height="24"/>
+    <text x="162" y="407" text-anchor="end">야스오</text>
+    <path d="M210 392h351.8q4 0 4 4v12q0 4 -4 4h-351.8z" class="mark total" tabindex="0" data-tip="야스오: 59%"/>
+    <text x="603.2" y="407">59%</text>
+    <image href="../images/champions/Irelia.jpg" x="172" y="420" width="24" height="24"/>
+    <text x="162" y="437" class="strong" text-anchor="end">이렐리아</text>
+    <path d="M210 422h348.2q4 0 4 4v12q0 4 -4 4h-348.2z" class="mark series-1" tabindex="0" data-tip="이렐리아: 59%"/>
+    <text x="603.2" y="437" class="strong">59%</text>
+    <line x1="595.2" x2="595.2" y1="22" y2="452" class="reference"/>
+    <text x="595.2" y="15" class="small" text-anchor="middle">미드 평균 64%</text>
+  </svg></div>
+  <div class="plot narrow"><svg viewBox="0 0 360 478" role="img" aria-label="이렐리아는 미드에서 한타에 가장 적게 온다">
+    <line x1="180" x2="180" y1="26" y2="452" class="axis"/>
+    <text x="180" y="472" class="small" text-anchor="middle">0%</text>
+    <line x1="252" x2="252" y1="26" y2="452" class="grid"/>
+    <text x="252" y="472" class="small" text-anchor="middle">40%</text>
+    <line x1="324" x2="324" y1="26" y2="452" class="grid"/>
+    <text x="324" y="472" class="small" text-anchor="middle">80%</text>
+    <image href="../images/champions/Galio.jpg" x="148" y="30" width="24" height="24"/>
+    <text x="142" y="47" class="label" text-anchor="end">갈리오</text>
+    <path d="M180 32h126.9q4 0 4 4v12q0 4 -4 4h-126.9z" class="mark total" tabindex="0" data-tip="갈리오: 73%"/>
+    <text x="316.9" y="47">73%</text>
+    <image href="../images/champions/Aurora.jpg" x="148" y="60" width="24" height="24"/>
+    <text x="142" y="77" class="label" text-anchor="end">오로라</text>
+    <path d="M180 62h119.3q4 0 4 4v12q0 4 -4 4h-119.3z" class="mark total" tabindex="0" data-tip="오로라: 68%"/>
+    <text x="309.3" y="77">68%</text>
+    <image href="../images/champions/Xerath.jpg" x="148" y="90" width="24" height="24"/>
+    <text x="142" y="107" class="label" text-anchor="end">제라스</text>
+    <path d="M180 92h118.4q4 0 4 4v12q0 4 -4 4h-118.4z" class="mark total" tabindex="0" data-tip="제라스: 68%"/>
+    <text x="308.4" y="107">68%</text>
+    <image href="../images/champions/Lissandra.jpg" x="148" y="120" width="24" height="24"/>
+    <text x="142" y="137" class="label" text-anchor="end">리산드라</text>
+    <path d="M180 122h118.4q4 0 4 4v12q0 4 -4 4h-118.4z" class="mark total" tabindex="0" data-tip="리산드라: 68%"/>
+    <text x="308.4" y="137">68%</text>
+    <image href="../images/champions/TwistedFate.jpg" x="148" y="150" width="24" height="24"/>
+    <text x="142" y="167" class="label" text-anchor="end">트위스티드 페이트</text>
+    <path d="M180 152h117.3q4 0 4 4v12q0 4 -4 4h-117.3z" class="mark total" tabindex="0" data-tip="트위스티드 페이트: 67%"/>
+    <text x="307.3" y="167">67%</text>
+    <image href="../images/champions/Viktor.jpg" x="148" y="180" width="24" height="24"/>
+    <text x="142" y="197" class="strong label" text-anchor="end">빅토르</text>
+    <path d="M180 182h116.4q4 0 4 4v12q0 4 -4 4h-116.4z" class="mark series-1" tabindex="0" data-tip="빅토르: 67%"/>
+    <text x="306.4" y="197" class="strong">67%</text>
+    <text x="160" y="226" class="small" text-anchor="middle">⋮</text>
+    <image href="../images/champions/Ahri.jpg" x="148" y="240" width="24" height="24"/>
+    <text x="142" y="257" class="strong label" text-anchor="end">아리</text>
+    <path d="M180 242h112.5q4 0 4 4v12q0 4 -4 4h-112.5z" class="mark series-1" tabindex="0" data-tip="아리: 65%"/>
+    <text x="302.5" y="257" class="strong">65%</text>
+    <text x="160" y="286" class="small" text-anchor="middle">⋮</text>
+    <image href="../images/champions/Vladimir.jpg" x="148" y="300" width="24" height="24"/>
+    <text x="142" y="317" class="label" text-anchor="end">블라디미르</text>
+    <path d="M180 302h106.2q4 0 4 4v12q0 4 -4 4h-106.2z" class="mark total" tabindex="0" data-tip="블라디미르: 61%"/>
+    <text x="301.6" y="317">61%</text>
+    <image href="../images/champions/Sion.jpg" x="148" y="330" width="24" height="24"/>
+    <text x="142" y="347" class="label" text-anchor="end">사이온</text>
+    <path d="M180 332h104.9q4 0 4 4v12q0 4 -4 4h-104.9z" class="mark total" tabindex="0" data-tip="사이온: 60%"/>
+    <text x="301.6" y="347">60%</text>
+    <image href="../images/champions/Yone.jpg" x="148" y="360" width="24" height="24"/>
+    <text x="142" y="377" class="label" text-anchor="end">요네</text>
+    <path d="M180 362h103.1q4 0 4 4v12q0 4 -4 4h-103.1z" class="mark total" tabindex="0" data-tip="요네: 60%"/>
+    <text x="301.6" y="377">60%</text>
+    <image href="../images/champions/Yasuo.jpg" x="148" y="390" width="24" height="24"/>
+    <text x="142" y="407" class="label" text-anchor="end">야스오</text>
+    <path d="M180 392h102.7q4 0 4 4v12q0 4 -4 4h-102.7z" class="mark total" tabindex="0" data-tip="야스오: 59%"/>
+    <text x="301.6" y="407">59%</text>
+    <image href="../images/champions/Irelia.jpg" x="148" y="420" width="24" height="24"/>
+    <text x="142" y="437" class="strong label" text-anchor="end">이렐리아</text>
+    <path d="M180 422h101.7q4 0 4 4v12q0 4 -4 4h-101.7z" class="mark series-1" tabindex="0" data-tip="이렐리아: 59%"/>
+    <text x="301.6" y="437" class="strong">59%</text>
+    <line x1="295.6" x2="295.6" y1="22" y2="452" class="reference"/>
+    <text x="295.6" y="15" class="small" text-anchor="middle">미드 평균 64%</text>
+  </svg></div>
+  <figcaption>미드에서 기록이 충분한 40명 중 상위 5명, 하위 5명과 따라가고 있는 세 명(파란색).</figcaption>
+</figure>
+<p>지금까지 1위였던 이렐리아가 40명 중 가장 낮은 값이었습니다. 탑에서도 같은 집계를 하면 위에는 먼 곳에서 합류할 수 있는 쉔이, 아래에는 스플릿 푸시가 특기인 요릭이 옵니다. 게임 지식은 전혀 주지 않았으므로 이 참여율은 믿을 만해 보입니다.</p>
+<h3>왔을 때 강한가</h3>
+<p>한타의 처치 수 차이는 시작 전 골드 차이에 크게 좌우됩니다. 이미 앞서던 팀이 이기는 것은 당연하므로, 골드 차이로 예상되는 처치 수 차이를 회귀로 뺍니다. 나머지를 챔피언의 "강함"과 유형끼리의 "상성"으로 동시에 나눕니다. 따로 추정하면 강한 챔피언이 많은 유형이 상성까지 좋은 것처럼 보이기 때문입니다.</p>
+<div class="formula"><span class="terms"><math displaystyle="true"><mtext>남은 킬 차이</mtext><mo>≈</mo><mo>∑</mo><mtext>블루의 강함</mtext></math> <math displaystyle="true"><mo form="infix">−</mo><mo>∑</mo><mtext>레드의 강함</mtext></math> <math displaystyle="true"><mo form="infix">+</mo><mtext>블루의 상성</mtext></math> <math displaystyle="true"><mo form="infix">−</mo><mtext>레드의 상성</mtext></math></span><div class="note-inline">릿지 회귀</div></div>
+<p>세 명의 결과는 다음과 같습니다.</p>
+<div class="scroll"><table class="matrix">
+    <tr><th></th><th>한타의 강함</th><th>참여율</th><th>노틸러스와의 상성</th></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Ahri.jpg" alt="" width="28" height="28">아리</span></td><td>+5.2</td><td>65%</td><td>0</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Viktor.jpg" alt="" width="28" height="28">빅토르</span></td><td>+3.2</td><td>67%</td><td>−0.3</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="28" height="28">이렐리아</span></td><td>−6.9</td><td>59%</td><td>0</td></tr>
+  </table></div>
+<p>빅토르는 강함도 참여율도 평균보다 높습니다. 도주기가 없어 노틸러스가 이니시를 걸기 쉬운 만큼 조금 감점됩니다. 이렐리아는 강함도 참여율도 낮아 제드에 대한 유리함으로는 메울 수 없습니다. 아리는 강함에서는 세 명 중 가장 높지만, 강함은 순위에 조금만 반영합니다. 그 이유를 다음에 설명합니다.</p>
+<h3>그 수치는 다른 게임에서도 들어맞는가</h3>
+<p>한 번의 집계에서 그럴듯한 값이 나와도 우연일 수 있습니다. 그래서 게임을 반으로 나누어 따로 집계하고 같은 값이 나오는지 확인했습니다(약 9,000판 시점). 잘 일치한 것일수록 순위에서 무겁게 씁니다.</p>
+<div class="scroll"><table>
+    <tr><th>지표</th><th>반쪽끼리의 상관 등</th><th>판단</th></tr>
+    <tr><td>참여율</td><td>0.5(정글) ~ 0.8(탑)</td><td>채택. 순위를 매길 때 가장 무겁게 본다</td></tr>
+    <tr><td>한타의 강함</td><td>0.5(약 4,000판에서는 0.3)</td><td>채택. 단, 약하게 반영한다</td></tr>
+    <tr><td>유형 간 상성</td><td>이전 게임과 최근 게임에서 같은 방향이 나온 4쌍</td><td>그 4쌍만 채택. 효과는 작다</td></tr>
+    <tr><td>팀의 CC 수, 앞라인 유무</td><td>한타 결과와 관계가 보이지 않음</td><td>"한타" 중시에서는 채택하지 않음</td></tr>
+  </table></div>
+<p>남은 4쌍은 "아군을 지키는 챔피언 + 지속 피해", "이니시에이터 + 광역 피해", "지키는 챔피언 대 돌진 챔피언", "이니시에이터 대 도주기가 없는 챔피언"입니다. 모든 쌍을 시험하면 우연히 좋아 보이는 쌍이 더 나옵니다. 그것을 채택하면 다른 게임에서는 맞지 않게 됩니다.</p>
+<p>"한타"를 고르면 제드 이외와의 상성이 이 점수들로 바뀝니다. 순위가 크게 움직였습니다.</p>
+<div class="progress">
+  <div class="progress-label">여기까지<span>"한타" 중시 순위</span></div>
+  <div class="progress-item"><img class="face" src="../images/champions/Ahri.jpg" alt="" width="44" height="44"><div><span>아리</span><b>24위</b><small>참여율 65%</small></div></div>
+  <div class="progress-item best"><img class="face" src="../images/champions/Viktor.jpg" alt="" width="44" height="44"><div><span>빅토르</span><b>4위</b><small>참여율 67%</small></div></div>
+  <div class="progress-item"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="44" height="44"><div><span>이렐리아</span><b>32위</b><small>참여율 59%</small></div></div>
+</div>
+</section>
+
+<section id="result">
+<h2>결과. 무엇을 중시하느냐에 따라 답이 달라진다</h2>
+<p>여섯 단계를 마치고 세 명의 순위가 모두 나왔습니다.</p>
+<div class="scroll"><table class="matrix">
+    <tr><th></th><th>승률</th><th>라인전</th><th>한타</th></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Ahri.jpg" alt="" width="28" height="28">아리</span></td><td>39위</td><td>43위</td><td>24위</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Viktor.jpg" alt="" width="28" height="28">빅토르</span></td><td>6위</td><td>9위</td><td><strong>4위</strong></td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="28" height="28">이렐리아</span></td><td><strong>1위</strong></td><td><strong>1위</strong></td><td>32위</td></tr>
+  </table></div>
+<p>라인전을 중시한다면 제드에게 강한 이렐리아가 가장 유력합니다. 한타를 중시한다면 세 명 중에서는 빅토르가 어울립니다. 아리는 자주 쓰이는 챔피언이지만, 이 장면에서는 어느 기준으로도 상위에 들지 못했습니다. 무엇을 중시할지는 데이터만으로 정할 수 없으므로, 앱에서는 "중시"를 바꿀 수 있게 했습니다.</p>
+<figure class="screen">
+  <div class="screen-crop"><img src="../images/ko/champion.png" alt="픽 추천 화면"></div>
+  <figcaption>실제 화면(다른 드래프트의 예). 후보 아래에 늘어선 "vs", "아군" 숫자가 4단계에서 더한 항목입니다.</figcaption>
+</figure>
+</section>
+
+<section id="build">
+<h2>고른 뒤. 룬과 소환사 주문</h2>
+<p>그 챔피언과 역할에서 선택률이 10% 이상인 조합 중, 승률을 50%에 가깝게 보정한 값(30판 분량)이 높은 순서로 최대 3개를 보여 줍니다. 선택률로 추리는 이유는 드문 조합이 우연히 높은 승률을 내도 위에 오지 않게 하기 위해서입니다. 라인 상대에 대한 핵심 룬별 성적이 15판 이상 있으면 가장 승률이 높은 핵심 룬도 표시하고, "중시"가 "라인전"이면 그 룬을 우선합니다.</p>
+</section>
+
+<section id="ban">
+<h2>픽하기 전. 같은 생각으로 밴을 고른다</h2>
+<p>시간을 되돌려 보면 밴에도 같은 부품을 쓸 수 있습니다. 강한 챔피언이라도 맞상대로 오지 않는다면 밴하는 의미가 적습니다. 그래서 "밴하면 내 승률이 얼마나 오르는가"를 기댓값으로 추정합니다.</p>
+<div class="formula"><span class="terms"><math displaystyle="true"><mtext>이득</mtext><mo>=</mo><mi>P</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mtext>라인 상대로 만남</mtext><mo lspace="0" rspace="0">)</mo></mrow></math> <math displaystyle="true"><mo form="infix">×</mo><mo form="prefix" stretchy="false">(</mo><mtext>강함</mtext></math> <math displaystyle="true"><mo form="infix">−</mo><mtext>챔피언 폭의 상성</mtext></math> <math displaystyle="true"><mo form="infix">−</mo><mtext>내 전적의 차이</mtext><mo form="postfix" stretchy="false">)</mo></math></span></div>
+<p>주의할 것은 P입니다. 자주 밴되는 챔피언은 쓸 수 있는 게임이 적어 픽률이 낮게 나옵니다. 그대로 쓰면 "모두가 밴하니 밴하지 않아도 된다"는 반대 결론이 나오므로, 밴되지 않았을 때의 픽률로 바꿉니다.</p>
+<div class="formula"><math display="block"><mi>P</mi><mo>=</mo><mfrac><mrow><mtext>픽률</mtext></mrow><mrow><mn>1</mn><mo>−</mo><mi>min</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mtext>밴율</mtext><mo>,</mo><mn>0.9</mn><mo lspace="0" rspace="0">)</mo></mrow></mrow></mfrac></math></div>
+<p>내 전적도 통계에서 나온 예상에 20판 분량만큼 가깝게 보정해서 씁니다. 쓰라린 1패 때문에 밴을 쓰지 않게 하기 위해서입니다.</p>
+</section>
+
+<section id="aggregation">
+<h2>뒷이야기. 작은 기기에서 집계하기</h2>
+<p>2단계에서 "미리 만들어 둔다"고 한 수치는 상시 가동하는 Raspberry Pi 3가 모으고 있습니다. 메모리가 적어서 속도보다 사용량을 우선해 구성했습니다.</p>
+<ul>
+  <li><strong>API는 일정한 간격으로 호출한다.</strong> 한도는 2분에 100회. 몰아서 호출하고 기다리는 대신 1.25초마다 호출해 한도 바로 아래를 유지한다. 혼잡하거나 통신 오류가 나면 간격을 두고 다시 시도한다.</li>
+  <li><strong>추가만 하는 파일에 저장한다.</strong> 한 게임을 JSON 한 줄로 덧붙인다. 쓰는 도중에 멈춰도 깨진 줄은 읽을 때 건너뛰면 된다.</li>
+  <li><strong>전부 메모리에 올리지 않는다.</strong> 라인전 집계는 첫 번째 읽기에서 가중치를 학습하고, 두 번째 읽기에서 각 게임을 채점한다.</li>
+  <li><strong>단계마다 프로세스를 나눈다.</strong> 끝날 때마다 사용한 메모리가 확실히 OS로 돌아간다.</li>
+  <li><strong>원본 데이터를 배포하지 않는다.</strong> 앱에 전달되는 것은 집계된 수치뿐이며 플레이어 정보는 들어 있지 않다.</li>
+</ul>
+<p>30만 판의 집계 결과는 전체 티어 기준으로 10MB가 조금 안 됩니다. 앱은 데이터가 갱신되었을 때만 다시 읽고, 그 밖에는 메모리에서 계산합니다. 개발용 PC의 로그에서는 데이터를 읽은 뒤의 픽 추천이 한 번에 20밀리초 이내였습니다.</p>
+</section>
+
+<section id="limits">
+<h2>알려진 한계</h2>
+<ul>
+  <li><strong>예상 승률은 보정하지 않았습니다.</strong> 가중치는 경험적으로 정했으며, 빅토르의 "54%"가 실제로 54% 이기는지까지는 확인하지 않았습니다. 순위를 매기기 위한 점수입니다.</li>
+  <li><strong>라인 상대가 아닌 상성은 재현성이 낮다.</strong> 바텀 듀오를 빼면 챔피언 간 상성 차이는 다른 게임에서 거의 재현되지 않았다. "승률" 중시에서는 가중치를 낮춰 지금도 사용한다.</li>
+  <li><strong>가법 모델은 셋 이상의 조합을 표현하지 못한다.</strong> 야스오와 공중에 띄우는 챔피언이 여럿인 조합의 가치는 둘씩 짝지은 합으로만 들어간다.</li>
+  <li><strong>관측 데이터이므로 사용자의 편향이 남는다.</strong> 숙련된 사람만 고르는 챔피언은 처음 쓰는 사람의 승률보다 높게 나온다.</li>
+  <li><strong>한타에 "있었는지"는 처치에 관여해야만 알 수 있다.</strong> 압박만 하던 사람은 참여로 세지 않는다.</li>
+</ul>
+</section>
+
+<section id="pc">
+<h2>PC에서 하는 일</h2>
+<div class="rows"><table>
+    <tr><th>읽는 정보</th><td>LoL 클라이언트가 같은 PC 안에 공개하는 정보(챔피언 선택 상황, 챔피언 숙련도, 솔로 랭크 티어, 대전 기록 등)만 읽습니다. 게임 화면이나 메모리는 읽지 않습니다.</td></tr>
+    <tr><th>클라이언트 조작</th><td>버튼을 눌렀을 때만 합니다. "선택"은 챔피언을 선택하는 것까지, "적용"은 룬과 소환사 주문 설정입니다. 픽이나 밴을 확정하지는 않습니다.</td></tr>
+    <tr><th>보내는 데이터</th><td>직접 의견을 보낼 때만 작성한 내용과 첨부하기로 선택한 로그, 스크린샷을 개발자에게 보냅니다. 그 밖의 통신은 추천 데이터와 게임 이미지 등의 다운로드, 새 버전 확인 및 다운로드뿐입니다.</td></tr>
+    <tr><th>저장 위치</th><td>설정, 다운로드한 데이터, 내 전적은 <code>%LocalAppData%\LoLDraftAssistance</code>에, 로그는 <code>%AppData%\LoLDraftAssistance</code>에 저장합니다. 설치 버전의 앱은 <code>%LocalAppData%\Programs\LoLDraftAssistance</code>에 설치됩니다.</td></tr>
+    <tr><th>오프라인일 때</th><td>마지막으로 다운로드한 데이터로 작동합니다. 처음 실행할 때만 인터넷 연결이 필요합니다.</td></tr>
+  </table></div>
+</section>
+</article>
+</div>
 
 <footer>
   <div class="wrap">

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>仕組み | LoL Draft Assistance</title>
+<title>ゼドの対面には誰を選ぶか | LoL Draft Assistance</title>
 <meta name="description" content="LoL のチャンピオン選択中に、BAN・ピック・ルーン・サモナースペルのおすすめをクライアントの横に表示する Windows 用ツール">
 <link rel="alternate" hreflang="ja" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/how-it-works.html">
 <link rel="alternate" hreflang="en" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/en/how-it-works.html">
@@ -31,104 +31,1012 @@
   </div>
 </header>
 
-<section class="page-hero">
-  <h1>仕組み</h1>
-</section>
-
-<section class="band">
+<section class="article-hero">
   <div class="wrap">
-    <h2 class="band-title">全体の流れ</h2>
-    <ol class="flow">
-      <li><b>試合データの集計</b>日本サーバーのランク戦の結果を集めて、ランク帯ごとに、組み合わせごとの勝率を計算します。</li>
-      <li><b>推薦データの配布</b>集計結果だけを1日に数回配布します。アプリは1時間ごとに更新を確認します。</li>
-      <li><b>あなたの PC で計算</b>チャンピオン選択の状況をクライアントから読み取り、手元でおすすめを計算します。</li>
+    <div>
+      <h1>ゼドの対面には誰を選ぶか</h1>
+      <p>LoL Draft Assistance は、チャンピオン選択中のおすすめを手元の PC で計算するアプリです。この記事では、1つのドラフトを最初から最後まで追いながら、画面に順位が出るまでの計算を順番に説明します。</p>
+      <p class="article-meta">v0.6.1 時点の実装 ・ 数値はパッチ 16.24 の集計（概数）</p>
+    </div>
+    <img src="icon.svg" alt="">
+  </div>
+</section>
+
+<div class="wrap article-layout">
+<aside class="contents">
+  <nav aria-label="目次">
+    <b>目次</b>
+    <ol>
+      <li><a href="#draft">この記事で扱う場面</a></li>
+      <li><a href="#roles"><span>ステップ1</span>　<span>対面は誰か</span></a></li>
+      <li><a href="#winrate"><span>ステップ2</span>　<span>ゼドとの勝率を見る</span></a></li>
+      <li><a href="#matchup"><span>ステップ3</span>　<span>もとの強さと偶然を取り除く</span></a></li>
+      <li><a href="#score"><span>ステップ4</span>　<span>味方と、ほかの敵を足す</span></a></li>
+      <li><a href="#lane"><span>ステップ5</span>　<span>レーン戦で選び直す</span></a></li>
+      <li><a href="#teamfight"><span>ステップ6</span>　<span>集団戦で選び直す</span></a></li>
+      <li><a href="#result"><span>結果</span>　<span>何を重く見るかで、答えは変わる</span></a></li>
+      <li><a href="#build"><span>選んだ後</span>　<span>ルーンとサモナースペル</span></a></li>
+      <li><a href="#ban"><span>ピックの前</span>　<span>同じ考え方で BAN を選ぶ</span></a></li>
+      <li><a href="#aggregation"><span>裏側</span>　<span>小さなマシンで集計する</span></a></li>
+      <li><a href="#limits">分かっている限界</a></li>
+      <li><a href="#pc">PC の中で行うこと</a></li>
     </ol>
-  </div>
+  </nav>
+</aside>
+
+<article class="article">
+<section id="draft">
+<h2>この記事で扱う場面</h2>
+<p>この記事では、ミッドのピックを想定します。<br>ピックは ADC、ジャングル、サポート、ミッド、トップの順に進むことが多いため、味方はケイトリン、リー・シン、ルル、敵はジンクス、ヴィエゴ、ノーチラス、ゼドまでピックが完了した場合を考えます。<br>候補は45体いますが、ここではアーリ、ビクター、イレリアの3体を例に計算を追います。</p>
+<div class="board">
+  <div><h3>味方</h3><div class="seats"><div class="seat"><img class="face" src="images/champions/Caitlyn.jpg" alt="" width="56" height="56"><b>ケイトリン</b><small>ボット</small></div><div class="seat"><img class="face" src="images/champions/LeeSin.jpg" alt="" width="56" height="56"><b>リー・シン</b><small>ジャングル</small></div><div class="seat"><img class="face" src="images/champions/Lulu.jpg" alt="" width="56" height="56"><b>ルル</b><small>サポート</small></div><div class="seat you"><i aria-hidden="true">?</i><b>これから選ぶ</b><small>ミッド</small></div><div class="seat "><i aria-hidden="true"></i><b>未定</b><small>トップ</small></div></div></div>
+  <div><h3>敵</h3><div class="seats"><div class="seat"><img class="face" src="images/champions/Jinx.jpg" alt="" width="56" height="56"><b>ジンクス</b><small>ロール不明</small></div><div class="seat"><img class="face" src="images/champions/Viego.jpg" alt="" width="56" height="56"><b>ヴィエゴ</b><small>ロール不明</small></div><div class="seat"><img class="face" src="images/champions/Nautilus.jpg" alt="" width="56" height="56"><b>ノーチラス</b><small>ロール不明</small></div><div class="seat"><img class="face" src="images/champions/Zed.jpg" alt="" width="56" height="56"><b>ゼド</b><small>ロール不明</small></div><div class="seat "><i aria-hidden="true"></i><b>未定</b><small>この後</small></div></div></div>
+</div>
+<p>手がかりになるのは、日本サーバーのランク戦 約30万試合の記録です。<br>「ゼドに一番勝っているチャンピオン」を選ぶだけでもよさそうですが、それだけでは次の点が足りません。</p>
+<ul>
+  <li>試合数が少ない勝率は、偶然の可能性があります。</li>
+  <li>味方と、ゼド以外の敵が考慮されていません。</li>
+  <li>試合に勝つことと、レーン戦や集団戦に勝つことは別です。</li>
+</ul>
+<p>これらを、次の6つのステップで順に解決していきます。</p>
+<ul class="route">
+  <li><a href="#roles"><span>ステップ1</span>　<span>対面は誰か</span></a></li>
+  <li><a href="#winrate"><span>ステップ2</span>　<span>ゼドとの勝率を見る</span></a></li>
+  <li><a href="#matchup"><span>ステップ3</span>　<span>もとの強さと偶然を取り除く</span></a></li>
+  <li><a href="#score"><span>ステップ4</span>　<span>味方と、ほかの敵を足す</span></a></li>
+  <li><a href="#lane"><span>ステップ5</span>　<span>レーン戦で選び直す</span></a></li>
+  <li><a href="#teamfight"><span>ステップ6</span>　<span>集団戦で選び直す</span></a></li>
+</ul>
 </section>
 
-<section class="band light" id="score">
-  <div class="wrap narrow">
-    <h2 class="band-title">おすすめの決め方</h2>
-    <p class="band-lead">候補ごとに「この状況で出したときの予想勝率」を計算し、高い順に並べます。勝率は掛け算・割り算が扱いにくいので、計算はすべてロジット（対数オッズ）の上で足し算として行います。</p>
-
-    <div class="formula">logit(p) = ln( p / (1 − p) )<br>σ(x) = 1 / (1 + e<sup>−x</sup>)　<span class="note-inline">logit の逆</span></div>
-
-    <ol class="calc-steps">
-      <li>
-        <h3>候補を絞る</h3>
-        <p>そのロールでの採用率が 0.5% 未満のチャンピオン（オフロール）、バン・ピック済みのチャンピオン、あなたが使えないチャンピオンを除きます。</p>
-      </li>
-      <li>
-        <h3>基準の勝率</h3>
-        <p>そのロールでの勝率を、試合数が少ないほど 50% に寄せます（ベイズ平均）。200 試合ぶんの「50% の試合」を足したのと同じです。</p>
-        <div class="formula">p̂ = (勝ち数 + 0.5 × 200) / (試合数 + 200)</div>
-      </li>
-      <li>
-        <h3>組み合わせの「ずれ」</h3>
-        <p>強いチャンピオン同士・弱いチャンピオン同士の組み合わせは、相性に関係なく勝率が偏ります。そこで、まず両者の基準の勝率から「相性がなければこのくらい」という期待勝率 e を出し、実際の勝率がそこからどれだけずれているかだけを相性として使います。</p>
-        <div class="formula"><span class="note-inline">対面・敵</span><br>e = σ( logit(p̂<sub>自分</sub>) − logit(p̂<sub>敵</sub>) )<br><span class="note-inline">味方</span><br>e = σ( logit(p̂<sub>自分</sub>) + logit(p̂<sub>味方</sub>) )</div>
-        <p>実際の勝率は、試合数が少ないほど期待勝率 e に寄せます（40 試合ぶん）。こうすると、数試合しかない組み合わせのたまたまの勝ち負けは、ほとんど影響しません。</p>
-        <div class="formula">p̃ = (勝ち数 + e × 40) / (試合数 + 40)<br>ずれ δ = logit(p̃) − logit(e)</div>
-      </li>
-      <li>
-        <h3>重みを付けて足す</h3>
-        <p>相手との関わりの強さに応じて、ずれ δ に重みを掛けます。重みは、アプリの「重視」のボタンで変わります。</p>
-        <table class="compact weights">
-          <tr><th></th><th>レーン戦</th><th>バランス</th><th>集団戦</th></tr>
-          <tr><th>対面（同じロールの敵）</th><td>1.5</td><td>1.0</td><td>0.6</td></tr>
-          <tr><th>そのほかの敵</th><td>0.2</td><td>0.35</td><td>0.6</td></tr>
-          <tr><th>ボットレーンの相方（ADC とサポート）</th><td>1.1</td><td>0.8</td><td>0.8</td></tr>
-          <tr><th>そのほかの味方</th><td>0.25</td><td>0.4</td><td>0.7</td></tr>
-          <tr><th>チーム構成（次の項目）</th><td>0.5</td><td>1.0</td><td>1.5</td></tr>
-          <tr><th>先出しのリスク（その次の項目）</th><td>0.75</td><td>0.5</td><td>0.3</td></tr>
-        </table>
-      </li>
-      <li>
-        <h3>チーム構成</h3>
-        <p>味方の構成の問題点をペナルティとして数値にし、候補を入れる前と後の差を加点・減点にします。まだ決まっていない味方は、そのロールの平均的なチャンピオンとして扱います。</p>
-        <table class="compact">
-          <tr><th>ダメージの偏り</th><td>AP の割合が 25〜65% の外にはみ出した分 × 2.0</td></tr>
-          <tr><th>CC の不足</th><td>ハードCCを持つ味方の人数（見込み）が 2.5 人に届かない分 × 0.15</td></tr>
-          <tr><th>前衛がいない</th><td>0.15 × 決まった人数 / 5（Riot のタグで Tank のチャンピオンを前衛とみなす）</td></tr>
-        </table>
-        <p>チャンピオンごとのダメージ量と AP の割合は試合データから集計し、試合数が少ないときはロールの平均に寄せます（10 試合ぶん）。ハードCCは、スタン・スネア・打ち上げ・ノックバック・恐怖・魅了などです。スロウや沈黙は数えません。</p>
-      </li>
-      <li>
-        <h3>先出しのリスク</h3>
-        <p>敵の対面がまだ決まっていないときは、相性で勝率が大きく変わるチャンピオンほど減点します。相性への依存度（MAE）は、そのチャンピオンの対面ごとの勝率が平均からどれだけ離れているかを、試合数で重み付けして平均したものです。</p>
-        <div class="formula">減点 = 重み × 4 × MAE<br><span class="note-inline">4 は 50% 付近での logit の傾き。勝率の差をロジットの差に直す係数</span></div>
-      </li>
-      <li>
-        <h3>予想勝率</h3>
-        <div class="formula">S = logit(p̂) + Σ 重み × δ<br>　　+ 構成の差 − 先出しリスク<br>予想勝率 = σ(S)</div>
-        <p>予想勝率の高い順に5体を表示します。得意プールは、熟練度の上位3体を同じ方法で計算したものです。</p>
-      </li>
-      <li>
-        <h3>理由の表示</h3>
-        <p>上の各項（対面・敵・味方・構成・先出し）を、それぞれ「予想勝率を何ポイント動かしたか」に直して表示します。50% 付近では勝率 1 ポイント ≒ ロジット 0.04 なので、ロジットを 25 倍したものを目安のポイントとしています。1 ポイント以上動かした項目だけを、大きい順に3つまで出します。</p>
-      </li>
-    </ol>
-
-    <h3 class="sub-heading">BAN</h3>
-    <p class="sub">「そのチャンピオンをBANすると、自分のチームの勝率がどれだけ上がるか」を見積もります。あなたの対面に来る確率に、チャンピオンの強さ・得意プールとの相性の悪さ・あなた自身の戦績を足したものを掛けます。対面に来る確率と強さは、あなたのランク帯と全ランクのデータを合わせて求め、ランクが低いほど全ランクのデータも重く見ます。</p>
-
-    <h3 class="sub-heading">ルーン・サモナースペル</h3>
-    <p class="sub">そのチャンピオン・ロールで採用率 10% 以上の組み合わせの中から、勝率を 50% に寄せた値（30 試合ぶん）が高い順に3つまで出します。採用率で絞るのは、少数派の構成がたまたま高い勝率を出していても上に来ないようにするためです。対面とのキーストーン別の成績が 15 試合以上あるときは、対面に一番勝っているキーストーンも表示し、「重視」が「レーン戦」ならそのルーンを優先します。</p>
-  </div>
+<section id="roles">
+<h2><span>ステップ1</span>　<span>対面は誰か</span></h2>
+<p>最初に、ゼドが本当にミッドに来るのかを確かめます。<br>クライアントは敵のロールを教えてくれないので、過去にどのロールで使われたかから推定します。</p>
+<div class="scroll"><table class="matrix">
+    <tr><th></th><th>トップ</th><th>ジャングル</th><th>ミッド</th><th>ボット</th><th>サポート</th></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Jinx.jpg" alt="" width="28" height="28">ジンクス</span></td><td>0%</td><td>0%</td><td>0%</td><td><strong>100%</strong></td><td>0%</td></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Viego.jpg" alt="" width="28" height="28">ヴィエゴ</span></td><td>1%</td><td><strong>97%</strong></td><td>2%</td><td>0%</td><td>0%</td></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Nautilus.jpg" alt="" width="28" height="28">ノーチラス</span></td><td>0%</td><td>1%</td><td>0%</td><td>0%</td><td><strong>99%</strong></td></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Zed.jpg" alt="" width="28" height="28">ゼド</span></td><td>4%</td><td>17%</td><td><strong>76%</strong></td><td>2%</td><td>1%</td></tr>
+  </table></div>
+<p>この4体なら、それぞれの一番多いロールを選ぶだけで決まります。<br>ただ、いつもこれほど簡単とは限りません。</p>
+<h3>5体ともトップに見えるとき</h3>
+<p>別の例として、敵がガレン、ボリベア、イレリア、ティーモ、シェンだった場合を考えます。<br>定番から外れたピックが混ざっていて、5体ともトップに見えます。</p>
+<div class="board">
+  <div><h3>敵</h3><div class="seats"><div class="seat"><img class="face" src="images/champions/Garen.jpg" alt="" width="56" height="56"><b>ガレン</b><small>ロール不明</small></div><div class="seat"><img class="face" src="images/champions/Volibear.jpg" alt="" width="56" height="56"><b>ボリベア</b><small>ロール不明</small></div><div class="seat"><img class="face" src="images/champions/Irelia.jpg" alt="" width="56" height="56"><b>イレリア</b><small>ロール不明</small></div><div class="seat"><img class="face" src="images/champions/Teemo.jpg" alt="" width="56" height="56"><b>ティーモ</b><small>ロール不明</small></div><div class="seat"><img class="face" src="images/champions/Shen.jpg" alt="" width="56" height="56"><b>シェン</b><small>ロール不明</small></div></div></div>
+</div>
+<div class="scroll"><table class="matrix">
+    <tr><th></th><th>トップ</th><th>ジャングル</th><th>ミッド</th><th>ボット</th><th>サポート</th></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Garen.jpg" alt="" width="28" height="28">ガレン</span></td><td><strong>86%</strong></td><td>2%</td><td>11%</td><td>1%</td><td>0%</td></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Volibear.jpg" alt="" width="28" height="28">ボリベア</span></td><td><strong>66%</strong></td><td>29%</td><td>4%</td><td>0%</td><td>1%</td></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Irelia.jpg" alt="" width="28" height="28">イレリア</span></td><td><strong>51%</strong></td><td>0%</td><td>47%</td><td>2%</td><td>0%</td></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Teemo.jpg" alt="" width="28" height="28">ティーモ</span></td><td><strong>61%</strong></td><td>17%</td><td>3%</td><td>5%</td><td>14%</td></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Shen.jpg" alt="" width="28" height="28">シェン</span></td><td><strong>61%</strong></td><td>16%</td><td>1%</td><td>0%</td><td>22%</td></tr>
+  </table></div>
+<p>実際、5体とも一番多いロールはトップです。<br>1体ずつ決めていくとトップが5体になり、ミッドの対面が決まりません。<br>そこで、5体の割り当て方を丸ごと比べます。<br>比べるのは、それぞれがそのロールで使われた割合を掛け合わせた値です。<br>上位の3つを並べます。</p>
+<div class="scroll"><table class="matrix">
+    <tr><th>トップ</th><th>ジャングル</th><th>ミッド</th><th>ボット</th><th>サポート</th><th>掛け合わせた値</th></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Garen.jpg" alt="" width="28" height="28">ガレン</span></td><td><span class="who"><img class="face" src="images/champions/Volibear.jpg" alt="" width="28" height="28">ボリベア</span></td><td><span class="who"><img class="face" src="images/champions/Irelia.jpg" alt="" width="28" height="28">イレリア</span></td><td><span class="who"><img class="face" src="images/champions/Teemo.jpg" alt="" width="28" height="28">ティーモ</span></td><td><span class="who"><img class="face" src="images/champions/Shen.jpg" alt="" width="28" height="28">シェン</span></td><td><strong>0.119%</strong></td></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Irelia.jpg" alt="" width="28" height="28">イレリア</span></td><td><span class="who"><img class="face" src="images/champions/Volibear.jpg" alt="" width="28" height="28">ボリベア</span></td><td><span class="who"><img class="face" src="images/champions/Garen.jpg" alt="" width="28" height="28">ガレン</span></td><td><span class="who"><img class="face" src="images/champions/Teemo.jpg" alt="" width="28" height="28">ティーモ</span></td><td><span class="who"><img class="face" src="images/champions/Shen.jpg" alt="" width="28" height="28">シェン</span></td><td>0.016%</td></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Teemo.jpg" alt="" width="28" height="28">ティーモ</span></td><td><span class="who"><img class="face" src="images/champions/Volibear.jpg" alt="" width="28" height="28">ボリベア</span></td><td><span class="who"><img class="face" src="images/champions/Irelia.jpg" alt="" width="28" height="28">イレリア</span></td><td><span class="who"><img class="face" src="images/champions/Garen.jpg" alt="" width="28" height="28">ガレン</span></td><td><span class="who"><img class="face" src="images/champions/Shen.jpg" alt="" width="28" height="28">シェン</span></td><td>0.010%</td></tr>
+  </table></div>
+<p>5つの割合を掛けるので値は小さくなりますが、見るのは大小だけです。<br>1行目は2行目の約7倍あるので、ミッドの対面はイレリアと推定します。<br>イレリアだけを見ればトップのほうが少し多いのですが、ほかの4体がミッドで使われる割合は、一番多いガレンでも 11% です。<br>全員をまとめて見ると、ミッドに来るのはイレリアと考えるのが一番自然です。</p>
+<h3>式で書くと</h3>
+<p>いまの「掛け合わせた値が一番大きい割り当てを選ぶ」を式にすると、こうなります。</p>
+<div class="formula"><math display="block"><mover accent="true"><mpadded height="0.68em"><mi>π</mi></mpadded><mo stretchy="false">ˆ</mo></mover><mo>=</mo><munder><mrow><mi>arg</mi><mspace width="0.17em"/><mi>max</mi></mrow><mi>π</mi></munder><munder><mo movablelimits="false">∑</mo><mi>c</mi></munder><mi>log</mi><mspace width="0.2em"/><mfrac><mrow><msub><mi>n</mi><mrow><mi>c</mi><mo>,</mo><mi>π</mi><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo></mrow></msub><mo>+</mo><mn>0.5</mn></mrow><mrow><msub><mi>N</mi><mrow><mi>c</mi></mrow></msub><mo>+</mo><mn>2.5</mn></mrow></mfrac></math></div>
+<div class="rows symbols"><table>
+    <tr><th><math><mi>arg</mi><mspace width="0.17em"/><mi>max</mi></math></th><td>「アーグマックス」と読みます。arg は argument（引数）の略です。max が「一番大きい値」を表すのに対し、arg max は「その値になるときの選び方」を表します。上の表なら、max は 0.119%、arg max は1行目の割り当てです。</td></tr>
+    <tr><th><math><mi>π</mi></math></th><td>ロールの割り当て方です（円周率ではありません）。π(c) は、チャンピオン c に割り当てたロールです。左辺のように ^ が付いたものは、選ばれた割り当てを指します。</td></tr>
+    <tr><th><math><msub><mi>n</mi><mrow><mi>c</mi><mo>,</mo><mi>π</mi><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo></mrow></msub></math></th><td>チャンピオン c が、そのロールで使われた試合数です。</td></tr>
+    <tr><th><math><msub><mi>N</mi><mrow><mi>c</mi></mrow></msub></math></th><td>チャンピオン c の、全ロールの合計試合数です。</td></tr>
+  </table></div>
+<p>分数の部分が「そのロールで使われた割合」です。<br>掛け算の代わりに log の足し算にしているのは、小さい数を何度も掛けるより計算が安定するためで、選ばれる割り当ては変わりません。<br>0.5 と、5ロールぶんの 2.5 は、一度も使われていないロールの割合が 0 になり、log が計算できなくなるのを防ぐために足しています。</p>
+<p>もとの場面に戻ると、ボットがジンクス、ジャングルがヴィエゴ、サポートがノーチラス、ミッドがゼドという結果になります。<br>推定が外れたときは、画面で対面を指定すると、残りをその条件で計算し直します。</p>
+<h3>ハンガリアン法を使わない理由</h3>
+<p>このように、人と仕事を1対1で組み合わせて合計点を最大にする問題は「割り当て問題」と呼ばれます。<br>代表的な解き方がハンガリアン法です。<br>すべての組み合わせを試さなくても、最もよい割り当てを必ず見つけられます。</p>
+<p>組み合わせの数は、人数が増えると爆発的に増えます。<br>10人なら約360万通りですが、ハンガリアン法の計算量は人数の3乗程度で済みます。<br>一方、ドラフトは最大でも5人なので、5! = 120 通りしかありません。<br>この規模なら全部試しても一瞬で終わり、コードも短くなるため、アプリでは総当たりにしています。</p>
 </section>
 
-<section class="band">
-  <div class="wrap narrow">
-    <h2 class="band-title">PC の中で行うこと</h2>
-    <table>
-      <tr><th>読み取る情報</th><td>LoL クライアントが同じ PC 内に公開している情報（チャンピオン選択の状況、チャンピオン熟練度、ソロランクのランク、試合履歴など）だけを読み取ります。ゲーム中の画面やメモリは読みません。</td></tr>
-      <tr><th>クライアントへの操作</th><td>あなたがボタンを押したときにだけ行います。「選択」はチャンピオンを選ぶところまで、「適用」はルーンとサモナースペルの設定です。ロックインやBANの確定はしません。</td></tr>
-      <tr><th>送信するデータ</th><td>あなたがフィードバックを送ったときだけ、書いた内容と、添付を選んだログ・スクリーンショットを開発者に送ります。それ以外の通信は、推薦データとゲームの画像などのダウンロードと、新しいバージョンの確認・ダウンロードだけです。</td></tr>
-      <tr><th>保存する場所</th><td>設定・ダウンロードしたデータ・あなたの戦績は <code>%LocalAppData%\LoLDraftAssistance</code>、ログは <code>%AppData%\LoLDraftAssistance</code> に保存します。インストーラー版のアプリ本体は <code>%LocalAppData%\Programs\LoLDraftAssistance</code> に入ります。</td></tr>
-      <tr><th>オフラインのとき</th><td>前回ダウンロードしたデータで動きます。初回起動時だけは通信が必要です。</td></tr>
-    </table>
+<section id="winrate">
+<h2><span>ステップ2</span>　<span>ゼドとの勝率を見る</span></h2>
+<p>対面が決まったので、3体がゼドと当たった試合の勝率を調べます。<br>チャンピオン選択中に集計していては間に合わないので、数字はあらかじめ作っておきます。</p>
+<figure>
+  <div class="system">
+    <div><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="20" cy="9" rx="13" ry="5"/><path d="M7 9v22c0 3 6 5 13 5s13-2 13-5V9M7 20c0 3 6 5 13 5s13-2 13-5"/></svg><b>収集</b>Riot API から日本サーバーのランク戦を取得します。試合結果に加え、一部の試合はタイムラインも読みます。<br><code>Go</code></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 35h30M10 35V22M18 35V12M26 35V17M34 35V6"/></svg><b>集計</b>ロール・組み合わせごとの勝敗と、レーン戦・集団戦のモデルを作ります。6時間ごとに更新します。<br><code>Go</code></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div><img src="icon.svg" alt=""><b>推論</b>LoL クライアントのローカル API からドラフトを1秒ごとに読み、候補を採点します。<br><code>C#</code> <code>WPF</code></div>
   </div>
+</figure>
+<p>アプリは集計済みの数値だけを受け取り、そこから先の計算をすべてユーザーの PC で行います。<br>ドラフトの内容が自動で外へ送られることはありません。<br>記録は3種類あり、このあとのステップで使い分けます。</p>
+<div class="scroll"><table>
+    <tr><th>データ</th><th>使いみち</th></tr>
+    <tr><td>試合結果</td><td>基準の勝率、対面・味方との相性、ルーン、スペル</td></tr>
+    <tr><td>レーン戦の記録</td><td>10分・15分時点のゴールドや経験値の差</td></tr>
+    <tr><td>集団戦の記録</td><td>集団戦の参加率、強さ、役割どうしの相性</td></tr>
+  </table></div>
+<p>では、ゼドとの勝率を並べてみます。</p>
+<div class="progress">
+  <div class="progress-label">ここまで<span>対 ゼド</span></div>
+  <div class="progress-item"><img class="face" src="images/champions/Ahri.jpg" alt="" width="44" height="44"><div><span>アーリ</span><b>46%</b><small>約1,000試合</small></div></div>
+  <div class="progress-item"><img class="face" src="images/champions/Viktor.jpg" alt="" width="44" height="44"><div><span>ビクター</span><b>55%</b><small>約570試合</small></div></div>
+  <div class="progress-item best"><img class="face" src="images/champions/Irelia.jpg" alt="" width="44" height="44"><div><span>イレリア</span><b>61%</b><small>約270試合</small></div></div>
+</div>
+<p>イレリアが一番に見えます。<br>ただし、試合数はアーリの4分の1ほどです。<br>この 61% を、アーリの 46% と同じように信じてよいのでしょうか。</p>
 </section>
+
+<section id="matchup">
+<h2><span>ステップ3</span>　<span>もとの強さと偶然を取り除く</span></h2>
+<p>ゼドとの勝率には、ゼドとの相性のほかに、チャンピオン自体の強さと偶然が混ざっています。<br>相性だけを取り出すために、この2つを順番に取り除きます。</p>
+<h3>もとの強さを引く</h3>
+<p>イレリアは、相手がゼドでなくても、ミッドで約 52% 勝っています。<br>ゼドは約 50% です。<br>それなら相性が何も無くても、ゼドには 50% より少し多く勝つはずです。<br>この「相性が無ければこうなるはず」という勝率を、期待勝率 e と呼ぶことにします。</p>
+<h3>勝率を足し引きするための logit</h3>
+<p>e を求めるには、2体の強さの差を計算します。<br>ただし、勝率はそのままでは足し引きに向きません。<br>+10 ポイントを何度も足すと、いつか 100% を超えてしまうからです。<br>そこで、勝率を logit（ロジット、対数オッズ）に変換します。<br>「勝つ確率は負ける確率の何倍か」の対数で、五分五分なら 0、有利ならプラス、不利ならマイナスになります。<br>σ（シグモイド関数）は、logit を勝率に戻す逆の変換です。</p>
+<div class="formula"><math display="block"><mi>logit</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mi>p</mi><mo lspace="0" rspace="0">)</mo></mrow><mo>=</mo><mi>ln</mi><mspace width="0.2em"/><mfrac><mrow><mi>p</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow></mfrac></math><math display="block"><mi>σ</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mi>x</mi><mo lspace="0" rspace="0">)</mo></mrow><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1</mn><mo>+</mo><mi>exp</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mo form="prefix">−</mo><mi>x</mi><mo lspace="0" rspace="0">)</mo></mrow></mrow></mfrac><mspace width="1.5em"/><mtext class="math-note">logit の逆</mtext></math></div>
+<div class="scroll"><table class="numbers">
+    <tr><th>勝率</th><td>20%</td><td>40%</td><td>50%</td><td>60%</td><td>80%</td></tr>
+    <tr><th>logit</th><td>−1.39</td><td>−0.41</td><td>0</td><td>+0.41</td><td>+1.39</td></tr>
+  </table></div>
+<p>これで、強さの差は引き算で書けます。</p>
+<div class="formula"><math display="block"><mi>e</mi><mo>=</mo><mi>σ</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mi>logit</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><msub><mover accent="true"><mpadded height="0.68em"><mi>p</mi></mpadded><mo stretchy="false">ˆ</mo></mover><mrow><mtext>自分</mtext></mrow></msub><mo lspace="0" rspace="0">)</mo></mrow><mo>−</mo><mi>logit</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><msub><mover accent="true"><mpadded height="0.68em"><mi>p</mi></mpadded><mo stretchy="false">ˆ</mo></mover><mrow><mtext>敵</mtext></mrow></msub><mo lspace="0" rspace="0">)</mo></mrow><mo lspace="0" rspace="0">)</mo></mrow></math></div>
+<p>イレリア対ゼドを計算すると、e は約 52% です。<br>実際の 61% との差、約9ポイントが「相性か偶然」ということになります。<br>なお、<math><mover accent="true"><mpadded height="0.68em"><mi>p</mi></mpadded><mo stretchy="false">ˆ</mo></mover></math> は全試合での勝率で、これ自体も 50% の結果を 200 試合ぶん混ぜて安定させています。<br>式の形は、対戦成績から強さを推定する Bradley–Terry モデルと同じです。</p>
+<h3>偶然を割り引く</h3>
+<p>残った差のうち、どこまでが偶然かは試合数で判断します。<br>試合数が少ないほど、勝率を e の近くまで戻します。<br>具体的には、e どおりの結果だった試合を 40 試合ぶん混ぜます。<br>ベイズ統計でいえば、Beta(40e, 40(1−e)) を事前分布にした事後平均です。</p>
+<div class="formula"><math display="block"><mover accent="true"><mpadded height="0.68em"><mi>p</mi></mpadded><mo stretchy="false">˜</mo></mover><mo>=</mo><mfrac><mrow><mtext>勝ち数</mtext><mo>+</mo><mn>40</mn><mi>e</mi></mrow><mrow><mtext>試合数</mtext><mo>+</mo><mn>40</mn></mrow></mfrac></math><math display="block"><mi>δ</mi><mo>=</mo><mi>logit</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mover accent="true"><mpadded height="0.68em"><mi>p</mi></mpadded><mo stretchy="false">˜</mo></mover><mo lspace="0" rspace="0">)</mo></mrow><mo>−</mo><mi>logit</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mi>e</mi><mo lspace="0" rspace="0">)</mo></mrow></math></div>
+<p>δ が、求めたかった「相性だけ」の値です。<br>3体に当てはめた結果がこちらです。<br>比べるために、ゼドとの試合が少ないタロンも並べました。</p>
+<div class="scroll"><table class="matrix">
+    <tr><th>対 ゼド</th><th>試合数</th><th>実際の勝率</th><th>期待 e</th><th>割引後</th><th>相性 δ × 25</th></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Ahri.jpg" alt="" width="28" height="28">アーリ</span></td><td>約1,000試合</td><td>46%</td><td>48%</td><td>46%</td><td>−2.5</td></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Viktor.jpg" alt="" width="28" height="28">ビクター</span></td><td>約570試合</td><td>55%</td><td>50%</td><td>54%</td><td>+4.2</td></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Irelia.jpg" alt="" width="28" height="28">イレリア</span></td><td>約270試合</td><td>61%</td><td>52%</td><td>60%</td><td>+8.1</td></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Talon.jpg" alt="" width="28" height="28">タロン</span></td><td>約70試合</td><td>33%</td><td>51%</td><td>40%</td><td>−11.2</td></tr>
+  </table></div>
+<p>δ を 25 倍しているのは、読みやすくするためです。<br>勝率 50% の近くでは、logit の 0.04 がおよそ1ポイントにあたります。<br>以下の点数も、すべてこの単位です。</p>
+<p>約70試合しかないタロンの 33% は、40% まで戻されました。<br>一方、約270試合あるイレリアの 61% は 60% になっただけです。<br>ステップ2の疑問の答えは「ほぼ信じてよい」でした。</p>
+<figure>
+  <div class="figure-title">試合数が少ないほど、大きく割り引く</div>
+  <div class="legend"><span><i class="series-1"></i>実際の勝率</span><span><i class="series-2"></i>割引後</span></div>
+  <div class="plot wide"><svg viewBox="0 0 740 378" role="img" aria-label="試合数が少ないほど、大きく割り引く">
+    <line x1="152" x2="152" y1="34" y2="326" class="grid"/>
+    <text x="152" y="346" class="small" text-anchor="middle">−30</text>
+    <line x1="238" x2="238" y1="34" y2="326" class="grid"/>
+    <text x="238" y="346" class="small" text-anchor="middle">−20</text>
+    <line x1="324" x2="324" y1="34" y2="326" class="grid"/>
+    <text x="324" y="346" class="small" text-anchor="middle">−10</text>
+    <line x1="410" x2="410" y1="34" y2="326" class="axis"/>
+    <text x="410" y="346" class="small" text-anchor="middle">0</text>
+    <line x1="496" x2="496" y1="34" y2="326" class="grid"/>
+    <text x="496" y="346" class="small" text-anchor="middle">+10</text>
+    <line x1="582" x2="582" y1="34" y2="326" class="grid"/>
+    <text x="582" y="346" class="small" text-anchor="middle">+20</text>
+    <line x1="668" x2="668" y1="34" y2="326" class="grid"/>
+    <text x="668" y="346" class="small" text-anchor="middle">+30</text>
+    <text x="104" y="22" class="small" text-anchor="end">対面の試合数</text>
+    <text x="104" y="66" text-anchor="end">1–9</text>
+    <rect x="132.2" y="44" width="555.6" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="1–9 / 実際の勝率: ±32"/>
+    <rect x="370.4" y="62" width="79.1" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="1–9 / 割引後: ±5"/>
+    <text x="695.8" y="56" class="small">±32</text>
+    <text x="104" y="113" text-anchor="end">10–29</text>
+    <rect x="229.4" y="91" width="361.2" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="10–29 / 実際の勝率: ±21"/>
+    <rect x="360.1" y="109" width="99.8" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="10–29 / 割引後: ±6"/>
+    <text x="598.6" y="103" class="small">±21</text>
+    <text x="104" y="160" text-anchor="end">30–99</text>
+    <rect x="308.5" y="138" width="203.0" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="30–99 / 実際の勝率: ±12"/>
+    <rect x="354.1" y="156" width="111.8" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="30–99 / 割引後: ±6"/>
+    <text x="519.5" y="150" class="small">±12</text>
+    <text x="104" y="207" text-anchor="end">100–299</text>
+    <rect x="351.5" y="185" width="117.0" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="100–299 / 実際の勝率: ±7"/>
+    <rect x="363.6" y="203" width="92.9" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="100–299 / 割引後: ±5"/>
+    <text x="476.5" y="197" class="small">±7</text>
+    <text x="104" y="254" text-anchor="end">300–999</text>
+    <rect x="370.4" y="232" width="79.1" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="300–999 / 実際の勝率: ±5"/>
+    <rect x="374.7" y="250" width="70.5" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="300–999 / 割引後: ±4"/>
+    <text x="457.6" y="244" class="small">±5</text>
+    <text x="104" y="301" text-anchor="end">1,000–</text>
+    <rect x="384.2" y="279" width="51.6" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="1,000– / 実際の勝率: ±3"/>
+    <rect x="384.2" y="297" width="51.6" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="1,000– / 割引後: ±3"/>
+    <text x="443.8" y="291" class="small">±3</text>
+    <text x="410" y="368" class="small" text-anchor="middle">期待勝率 e からのずれ（ポイント）</text>
+  </svg></div>
+  <div class="plot narrow"><svg viewBox="0 0 360 352" role="img" aria-label="試合数が少ないほど、大きく割り引く">
+    <line x1="83" x2="83" y1="34" y2="326" class="grid"/>
+    <text x="83" y="346" class="small" text-anchor="middle">−30</text>
+    <line x1="141.5" x2="141.5" y1="34" y2="326" class="grid"/>
+    <text x="141.5" y="346" class="small" text-anchor="middle">−15</text>
+    <line x1="200" x2="200" y1="34" y2="326" class="axis"/>
+    <text x="200" y="346" class="small" text-anchor="middle">0</text>
+    <line x1="258.5" x2="258.5" y1="34" y2="326" class="grid"/>
+    <text x="258.5" y="346" class="small" text-anchor="middle">+15</text>
+    <line x1="317" x2="317" y1="34" y2="326" class="grid"/>
+    <text x="317" y="346" class="small" text-anchor="middle">+30</text>
+    <text x="0" y="20" class="small">対面の試合数</text>
+    <text x="62" y="66" text-anchor="end">1–9</text>
+    <rect x="74.0" y="44" width="251.9" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="1–9 / 実際の勝率: ±32"/>
+    <rect x="182.1" y="62" width="35.9" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="1–9 / 割引後: ±5"/>
+    <text x="331" y="56" class="small">±32</text>
+    <text x="62" y="113" text-anchor="end">10–29</text>
+    <rect x="118.1" y="91" width="163.8" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="10–29 / 実際の勝率: ±21"/>
+    <rect x="177.4" y="109" width="45.2" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="10–29 / 割引後: ±6"/>
+    <text x="286.9" y="103" class="small">±21</text>
+    <text x="62" y="160" text-anchor="end">30–99</text>
+    <rect x="154.0" y="138" width="92.0" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="30–99 / 実際の勝率: ±12"/>
+    <rect x="174.7" y="156" width="50.7" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="30–99 / 割引後: ±6"/>
+    <text x="251" y="150" class="small">±12</text>
+    <text x="62" y="207" text-anchor="end">100–299</text>
+    <rect x="173.5" y="185" width="53.0" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="100–299 / 実際の勝率: ±7"/>
+    <rect x="178.9" y="203" width="42.1" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="100–299 / 割引後: ±5"/>
+    <text x="231.5" y="197" class="small">±7</text>
+    <text x="62" y="254" text-anchor="end">300–999</text>
+    <rect x="182.1" y="232" width="35.9" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="300–999 / 実際の勝率: ±5"/>
+    <rect x="184.0" y="250" width="32.0" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="300–999 / 割引後: ±4"/>
+    <text x="222.9" y="244" class="small">±5</text>
+    <text x="62" y="301" text-anchor="end">1,000–</text>
+    <rect x="188.3" y="279" width="23.4" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="1,000– / 実際の勝率: ±3"/>
+    <rect x="188.3" y="297" width="23.4" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="1,000– / 割引後: ±3"/>
+    <text x="216.7" y="291" class="small">±3</text>
+  </svg><div class="plot-text">期待勝率 e からのずれ（ポイント）</div></div>
+  <figcaption>ゼドに限らず、全ロールの対面 約3万通りについて、期待勝率とのずれの 5〜95 パーセンタイルを示しています。両側から数えるので、左右対称になります。</figcaption>
+  <details><summary>数値を表で見る</summary><div class="scroll"><table>
+    <tr><th>対面の試合数</th><th>実際の勝率</th><th>割引後</th></tr>
+    <tr><td>1–9</td><td>±32</td><td>±5</td></tr>
+    <tr><td>10–29</td><td>±21</td><td>±6</td></tr>
+    <tr><td>30–99</td><td>±12</td><td>±6</td></tr>
+    <tr><td>100–299</td><td>±7</td><td>±5</td></tr>
+    <tr><td>300–999</td><td>±5</td><td>±4</td></tr>
+    <tr><td>1,000–</td><td>±3</td><td>±3</td></tr>
+  </table></div></details>
+</figure>
+<p>「100試合未満は捨てる」のような足切りはしていません。<br>記録が少なければ δ が 0 に近づくだけなので、「データが無い」と「相性が普通」が自然につながります。<br>コードにすると数行です。</p>
+<pre><code><i>// 1組の相性。観測が無ければ actual == expected となり、0 を返す</i>
+<b>double</b> MatchupError(<b>int</b> wins, <b>int</b> games, <b>double</b> expected)
+{
+    <b>const double</b> PRIOR_GAMES = 40;
+    <b>double</b> actual = (wins + expected * PRIOR_GAMES) / (games + PRIOR_GAMES);
+    <b>return</b> Logit(actual) - Logit(expected);
+}</code></pre>
+<div class="progress">
+  <div class="progress-label">ここまで<span>ゼドとの相性</span></div>
+  <div class="progress-item"><img class="face" src="images/champions/Ahri.jpg" alt="" width="44" height="44"><div><span>アーリ</span><b>−2.5</b><small></small></div></div>
+  <div class="progress-item"><img class="face" src="images/champions/Viktor.jpg" alt="" width="44" height="44"><div><span>ビクター</span><b>+4.2</b><small></small></div></div>
+  <div class="progress-item best"><img class="face" src="images/champions/Irelia.jpg" alt="" width="44" height="44"><div><span>イレリア</span><b>+8.1</b><small></small></div></div>
+</div>
+</section>
+
+<section id="score">
+<h2><span>ステップ4</span>　<span>味方と、ほかの敵を足す</span></h2>
+<p>ゼドとの相性は分かりましたが、試合は1対1ではありません。<br>ケイトリンやヴィエゴなど、ほかの6体との相性も、ステップ3と同じ方法で求めます。<br>味方のときは、期待勝率の引き算が足し算に変わるだけです。</p>
+<div class="formula"><math display="block"><mi>e</mi><mo>=</mo><mi>σ</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mi>logit</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><msub><mover accent="true"><mpadded height="0.68em"><mi>p</mi></mpadded><mo stretchy="false">ˆ</mo></mover><mrow><mtext>自分</mtext></mrow></msub><mo lspace="0" rspace="0">)</mo></mrow><mo>+</mo><mi>logit</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><msub><mover accent="true"><mpadded height="0.68em"><mi>p</mi></mpadded><mo stretchy="false">ˆ</mo></mover><mrow><mtext>味方</mtext></mrow></msub><mo lspace="0" rspace="0">)</mo></mrow><mo lspace="0" rspace="0">)</mo></mrow></math></div>
+<p>すべて logit なので、あとは基準の勝率に足して、最後に勝率へ戻すだけです。</p>
+<div class="formula"><span class="terms"><math displaystyle="true"><mi>S</mi><mo>=</mo><mi>logit</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mover accent="true"><mpadded height="0.68em"><mi>p</mi></mpadded><mo stretchy="false">ˆ</mo></mover><mo lspace="0" rspace="0">)</mo></mrow></math> <math displaystyle="true"><mo form="infix">+</mo><munder><mo movablelimits="false">∑</mo><mi>i</mi></munder><msub><mi>w</mi><mrow><mi>i</mi></mrow></msub><msub><mi>δ</mi><mrow><mi>i</mi></mrow></msub></math> <math displaystyle="true"><mo form="infix">+</mo><msub><mi mathvariant="normal">Δ</mi><mrow><mtext>構成</mtext></mrow></msub></math> <math displaystyle="true"><mo form="infix">−</mo><mtext>先出しリスク</mtext></math></span><math display="block"><mtext>予想勝率</mtext><mo>=</mo><mi>σ</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mi>S</mi><mo lspace="0" rspace="0">)</mo></mrow></math></div>
+<p>重み w は関わりの深さで決めます。<br>対面は 1.0、ボットレーンの相方は 0.8、そのほかの味方は 0.4、そのほかの敵は 0.35 です。<br>9人ぶんの δ をすべて 1.0 で足すと、互いに独立でない効果を何度も数えてしまいます。</p>
+<figure>
+  <div class="figure-title">ビクターの予想勝率が約 54% になるまで</div>
+  <div class="legend"><span><i class="series-1"></i>加点</span><span><i class="series-2"></i>減点</span><span><i class="total"></i>合計</span></div>
+  <div class="plot wide"><svg viewBox="0 0 740 414" role="img" aria-label="ビクターの予想勝率が約 54% になるまで">
+    <line x1="190" x2="190" y1="14" y2="362" class="axis"/>
+    <text x="190" y="382" class="small" text-anchor="middle">0</text>
+    <line x1="252" x2="252" y1="14" y2="362" class="grid"/>
+    <text x="252" y="382" class="small" text-anchor="middle">1</text>
+    <line x1="314" x2="314" y1="14" y2="362" class="grid"/>
+    <text x="314" y="382" class="small" text-anchor="middle">2</text>
+    <line x1="376" x2="376" y1="14" y2="362" class="grid"/>
+    <text x="376" y="382" class="small" text-anchor="middle">3</text>
+    <line x1="438" x2="438" y1="14" y2="362" class="grid"/>
+    <text x="438" y="382" class="small" text-anchor="middle">4</text>
+    <line x1="500" x2="500" y1="14" y2="362" class="grid"/>
+    <text x="500" y="382" class="small" text-anchor="middle">5</text>
+    <line x1="562" x2="562" y1="14" y2="362" class="grid"/>
+    <text x="562" y="382" class="small" text-anchor="middle">6</text>
+    <line x1="624" x2="624" y1="14" y2="362" class="grid"/>
+    <text x="624" y="382" class="small" text-anchor="middle">7</text>
+    <image href="images/champions/Viktor.jpg" x="154" y="18" width="24" height="24"/>
+    <text x="144" y="35" text-anchor="end">基準の勝率</text>
+    <path d="M190 20h21.4q4 0 4 4v12q0 4 -4 4h-21.4z" class="mark series-1" tabindex="0" data-tip="基準の勝率: +0.4"/>
+    <text x="223.4" y="35">+0.4</text>
+    <line x1="215.4" x2="215.4" y1="40" y2="54" class="axis"/>
+    <image href="images/champions/Zed.jpg" x="154" y="52" width="24" height="24"/>
+    <text x="144" y="69" text-anchor="end">敵 ゼド</text>
+    <path d="M215.4 54h257.6q4 0 4 4v12q0 4 -4 4h-257.6z" class="mark series-1" tabindex="0" data-tip="敵 ゼド: +4.2"/>
+    <text x="485.1" y="69">+4.2</text>
+    <line x1="477.1" x2="477.1" y1="74" y2="88" class="axis"/>
+    <image href="images/champions/Viego.jpg" x="154" y="86" width="24" height="24"/>
+    <text x="144" y="103" text-anchor="end">敵 ヴィエゴ</text>
+    <path d="M477.1 88h18.3q4 0 4 4v12q0 4 -4 4h-18.3z" class="mark series-1" tabindex="0" data-tip="敵 ヴィエゴ: +0.4"/>
+    <text x="507.4" y="103">+0.4</text>
+    <line x1="499.4" x2="499.4" y1="108" y2="122" class="axis"/>
+    <image href="images/champions/Jinx.jpg" x="154" y="120" width="24" height="24"/>
+    <text x="144" y="137" text-anchor="end">敵 ジンクス</text>
+    <path d="M499.4 122h-15.2q-4 0 -4 4v12q0 4 4 4h15.2z" class="mark series-2" tabindex="0" data-tip="敵 ジンクス: −0.3"/>
+    <text x="507.4" y="137">−0.3</text>
+    <line x1="480.2" x2="480.2" y1="142" y2="156" class="axis"/>
+    <image href="images/champions/Nautilus.jpg" x="154" y="154" width="24" height="24"/>
+    <text x="144" y="171" text-anchor="end">敵 ノーチラス</text>
+    <path d="M480.2 156h17.1q4 0 4 4v12q0 4 -4 4h-17.1z" class="mark series-1" tabindex="0" data-tip="敵 ノーチラス: +0.3"/>
+    <text x="509.2" y="171">+0.3</text>
+    <line x1="501.2" x2="501.2" y1="176" y2="190" class="axis"/>
+    <image href="images/champions/Caitlyn.jpg" x="154" y="188" width="24" height="24"/>
+    <text x="144" y="205" text-anchor="end">味方 ケイトリン</text>
+    <path d="M501.2 190h15.8q4 0 4 4v12q0 4 -4 4h-15.8z" class="mark series-1" tabindex="0" data-tip="味方 ケイトリン: +0.3"/>
+    <text x="529.1" y="205">+0.3</text>
+    <line x1="521.1" x2="521.1" y1="210" y2="224" class="axis"/>
+    <image href="images/champions/LeeSin.jpg" x="154" y="222" width="24" height="24"/>
+    <text x="144" y="239" text-anchor="end">味方 リー・シン</text>
+    <path d="M521.1 224h38.8q4 0 4 4v12q0 4 -4 4h-38.8z" class="mark series-1" tabindex="0" data-tip="味方 リー・シン: +0.7"/>
+    <text x="571.9" y="239">+0.7</text>
+    <line x1="563.9" x2="563.9" y1="244" y2="258" class="axis"/>
+    <image href="images/champions/Lulu.jpg" x="154" y="256" width="24" height="24"/>
+    <text x="144" y="273" text-anchor="end">味方 ルル</text>
+    <path d="M563.9 258h-57.4q-4 0 -4 4v12q0 4 4 4h57.4z" class="mark series-2" tabindex="0" data-tip="味方 ルル: −1.0"/>
+    <text x="571.9" y="273">−1.0</text>
+    <line x1="502.5" x2="502.5" y1="278" y2="292" class="axis"/>
+    <text x="178" y="307" text-anchor="end">チーム構成</text>
+    <path d="M502.5 292h-42.5q-4 0 -4 4v12q0 4 4 4h42.5z" class="mark series-2" tabindex="0" data-tip="チーム構成: −0.8"/>
+    <text x="510.5" y="307">−0.8</text>
+    <line x1="456.0" x2="456.0" y1="312" y2="326" class="axis"/>
+    <text x="178" y="341" class="strong" text-anchor="end">合計</text>
+    <path d="M190 326h262.0q4 0 4 4v12q0 4 -4 4h-262.0z" class="mark total" tabindex="0" data-tip="+4.3 → 予想勝率 約54%"/>
+    <text x="464" y="341" class="strong">+4.3 → 予想勝率 約54%</text>
+    <text x="407" y="404" class="small" text-anchor="middle">ロジット × 25（50% 付近でのおよそのポイント）</text>
+  </svg></div>
+  <div class="plot narrow"><svg viewBox="0 0 360 404" role="img" aria-label="ビクターの予想勝率が約 54% になるまで">
+    <line x1="164" x2="164" y1="14" y2="378" class="axis"/>
+    <text x="164" y="398" class="small" text-anchor="middle">0</text>
+    <line x1="189.5" x2="189.5" y1="14" y2="378" class="grid"/>
+    <text x="189.5" y="398" class="small" text-anchor="middle">1</text>
+    <line x1="215" x2="215" y1="14" y2="378" class="grid"/>
+    <text x="215" y="398" class="small" text-anchor="middle">2</text>
+    <line x1="240.5" x2="240.5" y1="14" y2="378" class="grid"/>
+    <text x="240.5" y="398" class="small" text-anchor="middle">3</text>
+    <line x1="266" x2="266" y1="14" y2="378" class="grid"/>
+    <text x="266" y="398" class="small" text-anchor="middle">4</text>
+    <line x1="291.5" x2="291.5" y1="14" y2="378" class="grid"/>
+    <text x="291.5" y="398" class="small" text-anchor="middle">5</text>
+    <line x1="317" x2="317" y1="14" y2="378" class="grid"/>
+    <text x="317" y="398" class="small" text-anchor="middle">6</text>
+    <image href="images/champions/Viktor.jpg" x="132" y="18" width="24" height="24"/>
+    <text x="126" y="35" class="small label" text-anchor="end">基準の勝率</text>
+    <path d="M164 20h6.5q4 0 4 4v12q0 4 -4 4h-6.5z" class="mark series-1" tabindex="0" data-tip="基準の勝率: +0.4"/>
+    <text x="180.5" y="35" class="small label">+0.4</text>
+    <line x1="174.5" x2="174.5" y1="40" y2="54" class="axis"/>
+    <image href="images/champions/Zed.jpg" x="132" y="52" width="24" height="24"/>
+    <text x="126" y="69" class="small label" text-anchor="end">敵 ゼド</text>
+    <path d="M174.5 54h103.6q4 0 4 4v12q0 4 -4 4h-103.6z" class="mark series-1" tabindex="0" data-tip="敵 ゼド: +4.2"/>
+    <text x="288.1" y="69" class="small label">+4.2</text>
+    <line x1="282.1" x2="282.1" y1="74" y2="88" class="axis"/>
+    <image href="images/champions/Viego.jpg" x="132" y="86" width="24" height="24"/>
+    <text x="126" y="103" class="small label" text-anchor="end">敵 ヴィエゴ</text>
+    <path d="M282.1 88h5.2q4 0 4 4v12q0 4 -4 4h-5.2z" class="mark series-1" tabindex="0" data-tip="敵 ヴィエゴ: +0.4"/>
+    <text x="297.2" y="103" class="small label">+0.4</text>
+    <line x1="291.2" x2="291.2" y1="108" y2="122" class="axis"/>
+    <image href="images/champions/Jinx.jpg" x="132" y="120" width="24" height="24"/>
+    <text x="126" y="137" class="small label" text-anchor="end">敵 ジンクス</text>
+    <path d="M291.2 122h-4.0q-3.9525 0 -3.9525 3.9525v12.095q0 3.9525 3.9525 3.9525h4.0z" class="mark series-2" tabindex="0" data-tip="敵 ジンクス: −0.3"/>
+    <text x="297.2" y="137" class="small label">−0.3</text>
+    <line x1="283.3" x2="283.3" y1="142" y2="156" class="axis"/>
+    <image href="images/champions/Nautilus.jpg" x="132" y="154" width="24" height="24"/>
+    <text x="126" y="171" class="small label" text-anchor="end">敵 ノーチラス</text>
+    <path d="M283.3 156h4.7q4 0 4 4v12q0 4 -4 4h-4.7z" class="mark series-1" tabindex="0" data-tip="敵 ノーチラス: +0.3"/>
+    <text x="298" y="171" class="small label">+0.3</text>
+    <line x1="292.0" x2="292.0" y1="176" y2="190" class="axis"/>
+    <image href="images/champions/Caitlyn.jpg" x="132" y="188" width="24" height="24"/>
+    <text x="126" y="205" class="small label" text-anchor="end">味方 ケイトリン</text>
+    <path d="M292 190h4.2q4 0 4 4v12q0 4 -4 4h-4.2z" class="mark series-1" tabindex="0" data-tip="味方 ケイトリン: +0.3"/>
+    <text x="306.2" y="205" class="small label">+0.3</text>
+    <line x1="300.2" x2="300.2" y1="210" y2="224" class="axis"/>
+    <image href="images/champions/LeeSin.jpg" x="132" y="222" width="24" height="24"/>
+    <text x="126" y="239" class="small label" text-anchor="end">味方 リー・シン</text>
+    <path d="M300.2 224h13.6q4 0 4 4v12q0 4 -4 4h-13.6z" class="mark series-1" tabindex="0" data-tip="味方 リー・シン: +0.7"/>
+    <text x="323.8" y="239" class="small label">+0.7</text>
+    <line x1="317.8" x2="317.8" y1="244" y2="258" class="axis"/>
+    <image href="images/champions/Lulu.jpg" x="132" y="256" width="24" height="24"/>
+    <text x="126" y="273" class="small label" text-anchor="end">味方 ルル</text>
+    <path d="M317.8 258h-21.2q-4 0 -4 4v12q0 4 4 4h21.2z" class="mark series-2" tabindex="0" data-tip="味方 ルル: −1.0"/>
+    <text x="323.8" y="273" class="small label">−1.0</text>
+    <line x1="292.5" x2="292.5" y1="278" y2="292" class="axis"/>
+    <text x="156" y="307" class="small label" text-anchor="end">チーム構成</text>
+    <path d="M292.5 292h-15.1q-4 0 -4 4v12q0 4 4 4h15.1z" class="mark series-2" tabindex="0" data-tip="チーム構成: −0.8"/>
+    <text x="298.5" y="307" class="small label">−0.8</text>
+    <line x1="273.4" x2="273.4" y1="312" y2="326" class="axis"/>
+    <text x="156" y="341" class="strong" text-anchor="end">合計</text>
+    <path d="M164 326h105.4q4 0 4 4v12q0 4 -4 4h-105.4z" class="mark total" tabindex="0" data-tip="+4.3 → 予想勝率 約54%"/>
+    <text x="168" y="365" class="strong">+4.3 → 予想勝率 約54%</text>
+  </svg><div class="plot-text">ロジット × 25（50% 付近でのおよそのポイント）</div></div>
+  <figcaption>全ランクのデータ、「勝率」重視で計算しています。四捨五入のため、各項の和は合計と少しずれることがあります。</figcaption>
+</figure>
+<p>同じ足し算を3体で並べると、差がどこで付いたかが見えます。<br>画面に出る「おすすめの理由」も、この表の大きい項目をそのまま出したものです。</p>
+<div class="scroll"><table class="matrix trio">
+    <tr><th></th><th><span class="who"><img class="face" src="images/champions/Ahri.jpg" alt="" width="28" height="28">アーリ</span></th><th><span class="who"><img class="face" src="images/champions/Viktor.jpg" alt="" width="28" height="28">ビクター</span></th><th><span class="who"><img class="face" src="images/champions/Irelia.jpg" alt="" width="28" height="28">イレリア</span></th></tr>
+    <tr><td>基準の勝率</td><td>−1.6</td><td>+0.4</td><td>+2.1</td></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Zed.jpg" alt="" width="24" height="24">敵 ゼド</span></td><td>−2.5</td><td>+4.2</td><td><strong>+8.1</strong></td></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Viego.jpg" alt="" width="24" height="24">敵 ヴィエゴ</span></td><td>0.0</td><td>+0.4</td><td>−0.3</td></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Jinx.jpg" alt="" width="24" height="24">敵 ジンクス</span></td><td>−0.2</td><td>−0.3</td><td>−0.2</td></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Nautilus.jpg" alt="" width="24" height="24">敵 ノーチラス</span></td><td>−0.8</td><td>+0.3</td><td>0.0</td></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Caitlyn.jpg" alt="" width="24" height="24">味方 ケイトリン</span></td><td>−0.1</td><td>+0.3</td><td>+0.7</td></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/LeeSin.jpg" alt="" width="24" height="24">味方 リー・シン</span></td><td>+0.3</td><td>+0.7</td><td>+0.2</td></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Lulu.jpg" alt="" width="24" height="24">味方 ルル</span></td><td>−0.1</td><td>−1.0</td><td>+1.7</td></tr>
+    <tr><td>チーム構成</td><td>−0.8</td><td>−0.8</td><td>−1.8</td></tr>
+    <tr><td><strong>予想勝率</strong></td><td><strong>44%</strong></td><td><strong>54%</strong></td><td><strong>60%</strong></td></tr>
+  </table></div>
+<p>イレリアには構成の減点もありますが、ゼドへの有利が大きく、ルルとの相性も良いため、45体中の1位になりました。<br>ビクターは6位です。<br>アーリは、もとの勝率とゼドとの相性の両方で点を落とし、39位でした。</p>
+<h3>チーム構成</h3>
+<p>味方の構成の問題点をペナルティとして数値にし、候補を入れる前と後の差を加点・減点にします。<br>まだ決まっていない味方は、そのロールの平均的なチャンピオンとして扱います。</p>
+<div class="rows"><table>
+    <tr><th>ダメージの偏り</th><td>AP の割合が 25〜65% の外にはみ出した分 × 2.0</td></tr>
+    <tr><th>CC の不足</th><td>ハードCCを持つ味方の人数（見込み）が 2.5 人に届かない分 × 0.15</td></tr>
+    <tr><th>前衛がいない</th><td>0.15 × 決まった人数 / 5（Riot のタグで Tank のチャンピオンを前衛とみなす）</td></tr>
+  </table></div>
+<p>チャンピオンごとのダメージ量と AP の割合は試合データから集計し、試合数が少ないときはロールの平均に寄せます（10 試合ぶん）。<br>ハードCCは、スタン・スネア・打ち上げ・ノックバック・恐怖・魅了などです。<br>スロウや沈黙は数えません。</p>
+<p>この場面の味方は、ケイトリンとリー・シンが物理ダメージ中心です。<br>ここに同じ物理ダメージ中心のイレリアを加えると AP が不足するため、1.0 の減点になります。<br>また、3体とも前衛ではないので、それぞれ 0.8 の減点が付きます。<br>表の「チーム構成」は、この合計です。</p>
+<h3>ゼドがまだ見えていなかったら</h3>
+<p>先にピックする順番なら、ゼドとの δ は計算できません。<br>その場合は代わりに、相手によって勝率がどれだけ揺れるチャンピオンかを減点に使います。<br>揺れは、対面ごとの勝率の平均絶対偏差（MAE）を試合数で重み付けしたものです。</p>
+<div class="formula"><math display="block"><mtext>先出しリスク</mtext><mo>=</mo><mi>w</mi><mo>×</mo><mn>4</mn><mo>×</mo><mi>MAE</mi></math></div>
+<div class="progress">
+  <div class="progress-label">ここまで<span>「勝率」重視の順位</span></div>
+  <div class="progress-item"><img class="face" src="images/champions/Ahri.jpg" alt="" width="44" height="44"><div><span>アーリ</span><b>39位</b><small>予想勝率 44%</small></div></div>
+  <div class="progress-item"><img class="face" src="images/champions/Viktor.jpg" alt="" width="44" height="44"><div><span>ビクター</span><b>6位</b><small>予想勝率 54%</small></div></div>
+  <div class="progress-item best"><img class="face" src="images/champions/Irelia.jpg" alt="" width="44" height="44"><div><span>イレリア</span><b>1位</b><small>予想勝率 60%</small></div></div>
+</div>
+</section>
+
+<section id="lane">
+<h2><span>ステップ5</span>　<span>レーン戦で選び直す</span></h2>
+<p>ステップ4の順位は「試合に勝つか」で付けたものです。<br>レーン戦を重視する場合も、同じ答えでよいのでしょうか。<br>ゼドとの対面を、試合の勝率とレーン戦の両方で比べてみます。</p>
+<figure>
+  <div class="figure-title">ビクターは試合では有利、レーン戦では不利</div>
+  <div class="legend"><span><i class="series-1"></i>試合の勝率</span><span><i class="series-2"></i>レーン戦</span></div>
+  <div class="plot wide"><svg viewBox="0 0 740 250" role="img" aria-label="ビクターは試合では有利、レーン戦では不利">
+    <line x1="210" x2="210" y1="8" y2="196" class="grid"/>
+    <text x="210" y="216" class="small" text-anchor="middle">−10</text>
+    <line x1="320" x2="320" y1="8" y2="196" class="grid"/>
+    <text x="320" y="216" class="small" text-anchor="middle">−5</text>
+    <line x1="430" x2="430" y1="8" y2="196" class="axis"/>
+    <text x="430" y="216" class="small" text-anchor="middle">0</text>
+    <line x1="540" x2="540" y1="8" y2="196" class="grid"/>
+    <text x="540" y="216" class="small" text-anchor="middle">+5</text>
+    <line x1="650" x2="650" y1="8" y2="196" class="grid"/>
+    <text x="650" y="216" class="small" text-anchor="middle">+10</text>
+    <image href="images/champions/Ahri.jpg" x="20" y="20" width="36" height="36"/>
+    <text x="68" y="43" class="strong">アーリ</text>
+    <path d="M430 20h-92.8q-4 0 -4 4v9q0 4 4 4h92.8z" class="mark series-1" tabindex="0" data-tip="アーリ / 試合の勝率: −4.4"/>
+    <text x="325.2" y="33" class="small" text-anchor="end">−4</text>
+    <path d="M430 39h-178.6q-4 0 -4 4v9q0 4 4 4h178.6z" class="mark series-2" tabindex="0" data-tip="アーリ / レーン戦: −8.3"/>
+    <text x="239.4" y="52" class="small" text-anchor="end">−8</text>
+    <image href="images/champions/Viktor.jpg" x="20" y="80" width="36" height="36"/>
+    <text x="68" y="103" class="strong">ビクター</text>
+    <path d="M430 80h92.8q4 0 4 4v9q0 4 -4 4h-92.8z" class="mark series-1" tabindex="0" data-tip="ビクター / 試合の勝率: +4.4"/>
+    <text x="534.8" y="93" class="small">+4</text>
+    <path d="M430 99h-66.4q-4 0 -4 4v9q0 4 4 4h66.4z" class="mark series-2" tabindex="0" data-tip="ビクター / レーン戦: −3.2"/>
+    <text x="351.6" y="112" class="small" text-anchor="end">−3</text>
+    <image href="images/champions/Irelia.jpg" x="20" y="140" width="36" height="36"/>
+    <text x="68" y="163" class="strong">イレリア</text>
+    <path d="M430 140h213.8q4 0 4 4v9q0 4 -4 4h-213.8z" class="mark series-1" tabindex="0" data-tip="イレリア / 試合の勝率: +9.9"/>
+    <text x="655.8" y="153" class="small">+10</text>
+    <path d="M430 159h123.6q4 0 4 4v9q0 4 -4 4h-123.6z" class="mark series-2" tabindex="0" data-tip="イレリア / レーン戦: +5.8"/>
+    <text x="565.6" y="172" class="small">+6</text>
+    <text x="430" y="240" class="small" text-anchor="middle">ゼドとの有利・不利（およそのポイント）</text>
+  </svg></div>
+  <div class="plot narrow"><svg viewBox="0 0 360 222" role="img" aria-label="ビクターは試合では有利、レーン戦では不利">
+    <line x1="110" x2="110" y1="8" y2="196" class="grid"/>
+    <text x="110" y="216" class="small" text-anchor="middle">−10</text>
+    <line x1="165" x2="165" y1="8" y2="196" class="grid"/>
+    <text x="165" y="216" class="small" text-anchor="middle">−5</text>
+    <line x1="220" x2="220" y1="8" y2="196" class="axis"/>
+    <text x="220" y="216" class="small" text-anchor="middle">0</text>
+    <line x1="275" x2="275" y1="8" y2="196" class="grid"/>
+    <text x="275" y="216" class="small" text-anchor="middle">+5</text>
+    <line x1="330" x2="330" y1="8" y2="196" class="grid"/>
+    <text x="330" y="216" class="small" text-anchor="middle">+10</text>
+    <image href="images/champions/Ahri.jpg" x="0" y="22" width="32" height="32"/>
+    <text x="38" y="43" class="strong">アーリ</text>
+    <path d="M220 20h-44.4q-4 0 -4 4v9q0 4 4 4h44.4z" class="mark series-1" tabindex="0" data-tip="アーリ / 試合の勝率: −4.4"/>
+    <text x="165.6" y="33" class="small" text-anchor="end">−4</text>
+    <path d="M220 39h-87.3q-4 0 -4 4v9q0 4 4 4h87.3z" class="mark series-2" tabindex="0" data-tip="アーリ / レーン戦: −8.3"/>
+    <text x="122.7" y="52" class="small" text-anchor="end">−8</text>
+    <image href="images/champions/Viktor.jpg" x="0" y="82" width="32" height="32"/>
+    <text x="38" y="103" class="strong">ビクター</text>
+    <path d="M220 80h44.4q4 0 4 4v9q0 4 -4 4h-44.4z" class="mark series-1" tabindex="0" data-tip="ビクター / 試合の勝率: +4.4"/>
+    <text x="274.4" y="93" class="small">+4</text>
+    <path d="M220 99h-31.2q-4 0 -4 4v9q0 4 4 4h31.2z" class="mark series-2" tabindex="0" data-tip="ビクター / レーン戦: −3.2"/>
+    <text x="178.8" y="112" class="small" text-anchor="end">−3</text>
+    <image href="images/champions/Irelia.jpg" x="0" y="142" width="32" height="32"/>
+    <text x="38" y="163" class="strong">イレリア</text>
+    <path d="M220 140h104.9q4 0 4 4v9q0 4 -4 4h-104.9z" class="mark series-1" tabindex="0" data-tip="イレリア / 試合の勝率: +9.9"/>
+    <text x="334.9" y="153" class="small">+10</text>
+    <path d="M220 159h59.8q4 0 4 4v9q0 4 -4 4h-59.8z" class="mark series-2" tabindex="0" data-tip="イレリア / レーン戦: +5.8"/>
+    <text x="289.8" y="172" class="small">+6</text>
+  </svg><div class="plot-text">ゼドとの有利・不利（およそのポイント）</div></div>
+  <figcaption>どちらも 0 が五分五分で、もとの強さも含みます。レーン戦は、15分時点の差が勝率をどれだけ動かすかに直した値です。</figcaption>
+</figure>
+<p>ビクターはゼドに勝ち越しているのに、レーン戦では不利です。<br>レーンで負けた分を、その後で取り返していることになります。<br>勝率だけでは、この違いは見えません。<br>そこで、レーン戦だけの点数を別に作ります。</p>
+<h3>レーン戦の何が勝ちにつながるか</h3>
+<p>タイムラインから、10分と15分のゴールド・経験値・CS の差、そして15分までの対面キルの差を取り出します。<br>これらを説明変数、試合の勝敗を目的変数として、ロールごとにロジスティック回帰をかけます。<br>L2 正則化に加えて、係数は 0 以上に制約しました。<br>CS の多さが不利に働く、といった見かけの関係を拾わないためです。</p>
+<figure>
+  <div class="figure-title">残ったのは、ほぼ15分のゴールドと経験値だけ</div>
+  <div class="legend"><span><i class="series-1"></i>ゴールド差 1,000</span><span><i class="series-2"></i>経験値差 1,000</span></div>
+  <div class="plot wide"><svg viewBox="0 0 740 290" role="img" aria-label="残ったのは、ほぼ15分のゴールドと経験値だけ">
+    <line x1="120" x2="120" y1="8" y2="238" class="axis"/>
+    <text x="120" y="258" class="small" text-anchor="middle">0</text>
+    <line x1="224" x2="224" y1="8" y2="238" class="grid"/>
+    <text x="224" y="258" class="small" text-anchor="middle">2</text>
+    <line x1="328" x2="328" y1="8" y2="238" class="grid"/>
+    <text x="328" y="258" class="small" text-anchor="middle">4</text>
+    <line x1="432" x2="432" y1="8" y2="238" class="grid"/>
+    <text x="432" y="258" class="small" text-anchor="middle">6</text>
+    <line x1="536" x2="536" y1="8" y2="238" class="grid"/>
+    <text x="536" y="258" class="small" text-anchor="middle">8</text>
+    <line x1="640" x2="640" y1="8" y2="238" class="grid"/>
+    <text x="640" y="258" class="small" text-anchor="middle">10</text>
+    <text x="108" y="37" text-anchor="end">トップ</text>
+    <path d="M120 16h287.2q4 0 4 4v6q0 4 -4 4h-287.2z" class="mark series-1" tabindex="0" data-tip="トップ / ゴールド差 1,000: +5.6"/>
+    <text x="418.2" y="28" class="small">5.6</text>
+    <path d="M120 32h152.0q4 0 4 4v6q0 4 -4 4h-152.0z" class="mark series-2" tabindex="0" data-tip="トップ / 経験値差 1,000: +3.0"/>
+    <text x="283" y="44" class="small">3.0</text>
+    <text x="108" y="82" text-anchor="end">ジャングル</text>
+    <path d="M120 61h287.2q4 0 4 4v6q0 4 -4 4h-287.2z" class="mark series-1" tabindex="0" data-tip="ジャングル / ゴールド差 1,000: +5.6"/>
+    <text x="418.2" y="73" class="small">5.6</text>
+    <path d="M120 77h484.8q4 0 4 4v6q0 4 -4 4h-484.8z" class="mark series-2" tabindex="0" data-tip="ジャングル / 経験値差 1,000: +9.4"/>
+    <text x="615.8" y="89" class="small">9.4</text>
+    <text x="108" y="127" text-anchor="end">ミッド</text>
+    <path d="M120 106h427.6q4 0 4 4v6q0 4 -4 4h-427.6z" class="mark series-1" tabindex="0" data-tip="ミッド / ゴールド差 1,000: +8.3"/>
+    <text x="558.6" y="118" class="small">8.3</text>
+    <path d="M120 122h235.2q4 0 4 4v6q0 4 -4 4h-235.2z" class="mark series-2" tabindex="0" data-tip="ミッド / 経験値差 1,000: +4.6"/>
+    <text x="366.2" y="134" class="small">4.6</text>
+    <text x="108" y="172" text-anchor="end">ボット</text>
+    <path d="M120 151h417.2q4 0 4 4v6q0 4 -4 4h-417.2z" class="mark series-1" tabindex="0" data-tip="ボット / ゴールド差 1,000: +8.1"/>
+    <text x="548.2" y="163" class="small">8.1</text>
+    <path d="M120 167h443.2q4 0 4 4v6q0 4 -4 4h-443.2z" class="mark series-2" tabindex="0" data-tip="ボット / 経験値差 1,000: +8.6"/>
+    <text x="574.2" y="179" class="small">8.6</text>
+    <text x="108" y="217" text-anchor="end">サポート</text>
+    <path d="M120 196h334.0q4 0 4 4v6q0 4 -4 4h-334.0z" class="mark series-1" tabindex="0" data-tip="サポート / ゴールド差 1,000: +6.5"/>
+    <text x="465" y="208" class="small">6.5</text>
+    <path d="M120 212h245.6q4 0 4 4v6q0 4 -4 4h-245.6z" class="mark series-2" tabindex="0" data-tip="サポート / 経験値差 1,000: +4.8"/>
+    <text x="376.6" y="224" class="small">4.8</text>
+    <text x="380" y="280" class="small" text-anchor="middle">15分時点の差 1,000 あたりの勝率への影響（およそのポイント）</text>
+  </svg></div>
+  <div class="plot narrow"><svg viewBox="0 0 360 264" role="img" aria-label="残ったのは、ほぼ15分のゴールドと経験値だけ">
+    <line x1="82" x2="82" y1="8" y2="238" class="axis"/>
+    <text x="82" y="258" class="small" text-anchor="middle">0</text>
+    <line x1="130" x2="130" y1="8" y2="238" class="grid"/>
+    <text x="130" y="258" class="small" text-anchor="middle">2</text>
+    <line x1="178" x2="178" y1="8" y2="238" class="grid"/>
+    <text x="178" y="258" class="small" text-anchor="middle">4</text>
+    <line x1="226" x2="226" y1="8" y2="238" class="grid"/>
+    <text x="226" y="258" class="small" text-anchor="middle">6</text>
+    <line x1="274" x2="274" y1="8" y2="238" class="grid"/>
+    <text x="274" y="258" class="small" text-anchor="middle">8</text>
+    <line x1="322" x2="322" y1="8" y2="238" class="grid"/>
+    <text x="322" y="258" class="small" text-anchor="middle">10</text>
+    <text x="72" y="37" text-anchor="end">トップ</text>
+    <path d="M82 16h130.4q4 0 4 4v6q0 4 -4 4h-130.4z" class="mark series-1" tabindex="0" data-tip="トップ / ゴールド差 1,000: +5.6"/>
+    <text x="222.4" y="28" class="small">5.6</text>
+    <path d="M82 32h68.0q4 0 4 4v6q0 4 -4 4h-68.0z" class="mark series-2" tabindex="0" data-tip="トップ / 経験値差 1,000: +3.0"/>
+    <text x="160" y="44" class="small">3.0</text>
+    <text x="72" y="82" text-anchor="end">ジャングル</text>
+    <path d="M82 61h130.4q4 0 4 4v6q0 4 -4 4h-130.4z" class="mark series-1" tabindex="0" data-tip="ジャングル / ゴールド差 1,000: +5.6"/>
+    <text x="222.4" y="73" class="small">5.6</text>
+    <path d="M82 77h221.6q4 0 4 4v6q0 4 -4 4h-221.6z" class="mark series-2" tabindex="0" data-tip="ジャングル / 経験値差 1,000: +9.4"/>
+    <text x="313.6" y="89" class="small">9.4</text>
+    <text x="72" y="127" text-anchor="end">ミッド</text>
+    <path d="M82 106h195.2q4 0 4 4v6q0 4 -4 4h-195.2z" class="mark series-1" tabindex="0" data-tip="ミッド / ゴールド差 1,000: +8.3"/>
+    <text x="287.2" y="118" class="small">8.3</text>
+    <path d="M82 122h106.4q4 0 4 4v6q0 4 -4 4h-106.4z" class="mark series-2" tabindex="0" data-tip="ミッド / 経験値差 1,000: +4.6"/>
+    <text x="198.4" y="134" class="small">4.6</text>
+    <text x="72" y="172" text-anchor="end">ボット</text>
+    <path d="M82 151h190.4q4 0 4 4v6q0 4 -4 4h-190.4z" class="mark series-1" tabindex="0" data-tip="ボット / ゴールド差 1,000: +8.1"/>
+    <text x="282.4" y="163" class="small">8.1</text>
+    <path d="M82 167h202.4q4 0 4 4v6q0 4 -4 4h-202.4z" class="mark series-2" tabindex="0" data-tip="ボット / 経験値差 1,000: +8.6"/>
+    <text x="294.4" y="179" class="small">8.6</text>
+    <text x="72" y="217" text-anchor="end">サポート</text>
+    <path d="M82 196h152.0q4 0 4 4v6q0 4 -4 4h-152.0z" class="mark series-1" tabindex="0" data-tip="サポート / ゴールド差 1,000: +6.5"/>
+    <text x="244" y="208" class="small">6.5</text>
+    <path d="M82 212h111.2q4 0 4 4v6q0 4 -4 4h-111.2z" class="mark series-2" tabindex="0" data-tip="サポート / 経験値差 1,000: +4.8"/>
+    <text x="203.2" y="224" class="small">4.8</text>
+  </svg><div class="plot-text">15分時点の差 1,000 あたりの勝率への影響（およそのポイント）</div></div>
+  <figcaption>サポートは、ボットと合わせた2人ぶんの差で計算しています。10分時点の値と CS の係数は全ロールで 0 でした。キルはジャングルだけ、1つあたり2ポイントほどが残りました。</figcaption>
+  <details><summary>数値を表で見る</summary><div class="scroll"><table>
+    <tr><th>ロール</th><th>ゴールド差 1,000</th><th>経験値差 1,000</th></tr>
+    <tr><td>トップ</td><td>+5.6</td><td>+3.0</td></tr>
+    <tr><td>ジャングル</td><td>+5.6</td><td>+9.4</td></tr>
+    <tr><td>ミッド</td><td>+8.3</td><td>+4.6</td></tr>
+    <tr><td>ボット</td><td>+8.1</td><td>+8.6</td></tr>
+    <tr><td>サポート</td><td>+6.5</td><td>+4.8</td></tr>
+  </table></div></details>
+</figure>
+<p>CS の価値はゴールドと経験値にすでに含まれており、10分の差は15分の差に吸収されます。<br>手で重みを決めていたら、CS にも点を付けていたはずです。</p>
+<h3>対戦相手の強さを補正する</h3>
+<p>得られた点数は「自分の強さ − 相手の強さ + 組み合わせ固有の差」に分解します。<br>単純平均では、強い相手とばかり当たるチャンピオンが損をするためです。<br>記録が少ない項ほど 0 に寄せるのは、ステップ3と同じ考え方です。</p>
+<p>アプリで「レーン戦」を選ぶと、ゼドとの δ がこの点数に置き換わります。<br>表示するパーセントは学習した値のまま、順位を決めるときだけ 2 倍の重みで効かせています。<br>順位は次のように変わりました。</p>
+<div class="progress">
+  <div class="progress-label">ここまで<span>「レーン戦」重視の順位</span></div>
+  <div class="progress-item"><img class="face" src="images/champions/Ahri.jpg" alt="" width="44" height="44"><div><span>アーリ</span><b>43位</b><small>ゼドに −8.3</small></div></div>
+  <div class="progress-item"><img class="face" src="images/champions/Viktor.jpg" alt="" width="44" height="44"><div><span>ビクター</span><b>9位</b><small>ゼドに −3.2</small></div></div>
+  <div class="progress-item best"><img class="face" src="images/champions/Irelia.jpg" alt="" width="44" height="44"><div><span>イレリア</span><b>1位</b><small>ゼドに +5.8</small></div></div>
+</div>
+<p>レーン戦を重視しても、イレリアは1位のままです。<br>ここまでの結果では、イレリアが最も有力に見えます。</p>
+</section>
+
+<section id="teamfight">
+<h2><span>ステップ6</span>　<span>集団戦で選び直す</span></h2>
+<p>最後に、集団戦を重視する場合を考えます。<br>API には「集団戦」というイベントがなく、得られるのは時刻と座標の付いたキルの記録だけです。<br>そこで、まず近いキルをつないで戦いを復元します。</p>
+<figure>
+  <div class="figure-title">8つのキルの記録を、2つの集団戦にまとめる例</div>
+  <div class="plot wide"><svg viewBox="0 0 740 346" role="img" aria-label="8つのキルの記録を、2つの集団戦にまとめる例">
+    <text x="20" y="24" class="strong">API の記録：いつ、どこで</text>
+    <text x="460" y="24" class="strong">マップで見ると</text>
+    <circle cx="32" cy="54" r="10" class="series-1"/>
+    <text x="32" y="58.5" class="number" text-anchor="middle">1</text>
+    <text x="54" y="59">21:04</text>
+    <text x="108" y="59">川</text>
+    <circle cx="32" cy="85" r="10" class="series-1"/>
+    <text x="32" y="89.5" class="number" text-anchor="middle">2</text>
+    <text x="54" y="90">21:09</text>
+    <text x="108" y="90">川</text>
+    <circle cx="32" cy="116" r="10" class="total"/>
+    <text x="32" y="120.5" class="number" text-anchor="middle">3</text>
+    <text x="54" y="121">21:12</text>
+    <text x="108" y="121">ボット</text>
+    <circle cx="32" cy="147" r="10" class="series-1"/>
+    <text x="32" y="151.5" class="number" text-anchor="middle">4</text>
+    <text x="54" y="152">21:15</text>
+    <text x="108" y="152">川</text>
+    <circle cx="32" cy="178" r="10" class="series-1"/>
+    <text x="32" y="182.5" class="number" text-anchor="middle">5</text>
+    <text x="54" y="183">21:22</text>
+    <text x="108" y="183">川</text>
+    <circle cx="32" cy="209" r="10" class="series-2"/>
+    <text x="32" y="213.5" class="number" text-anchor="middle">6</text>
+    <text x="54" y="214">22:10</text>
+    <text x="108" y="214">ミッド</text>
+    <circle cx="32" cy="240" r="10" class="series-2"/>
+    <text x="32" y="244.5" class="number" text-anchor="middle">7</text>
+    <text x="54" y="245">22:16</text>
+    <text x="108" y="245">ミッド</text>
+    <circle cx="32" cy="271" r="10" class="series-2"/>
+    <text x="32" y="275.5" class="number" text-anchor="middle">8</text>
+    <text x="54" y="276">22:21</text>
+    <text x="108" y="276">ミッド</text>
+    <path d="M228 45h8V187h-8" class="bracket series-1"/>
+    <path d="M228 200h8V280h-8" class="bracket series-2"/>
+    <text x="248" y="111" class="strong">集団戦 A（1・2・4・5）</text>
+    <text x="248" y="130" class="small">15秒以内に、近くで続いた</text>
+    <text x="248" y="235" class="strong">集団戦 B（6・7・8）</text>
+    <text x="248" y="254" class="small">A から48秒あいたので別</text>
+    <rect x="460" y="38" width="250" height="250" rx="6" class="map"/>
+    <path d="M484 264V62H686M484 264H686V62M484 264L686 62" class="map-lane"/>
+    <path d="M484 62L686 264" class="map-river"/>
+    <ellipse cx="570" cy="117" rx="44" ry="42" class="fight-area series-1"/>
+    <ellipse cx="609" cy="189" rx="36" ry="33" class="fight-area series-2"/>
+    <circle cx="676" cy="262" r="19" class="fight-area total"/>
+    <circle cx="548" cy="112" r="10" class="series-1"/>
+    <text x="548" y="116.5" class="number" text-anchor="middle">1</text>
+    <circle cx="572" cy="92" r="10" class="series-1"/>
+    <text x="572" y="96.5" class="number" text-anchor="middle">2</text>
+    <circle cx="676" cy="262" r="10" class="total"/>
+    <text x="676" y="266.5" class="number" text-anchor="middle">3</text>
+    <circle cx="592" cy="124" r="10" class="series-1"/>
+    <text x="592" y="128.5" class="number" text-anchor="middle">4</text>
+    <circle cx="566" cy="142" r="10" class="series-1"/>
+    <text x="566" y="146.5" class="number" text-anchor="middle">5</text>
+    <circle cx="598" cy="172" r="10" class="series-2"/>
+    <text x="598" y="176.5" class="number" text-anchor="middle">6</text>
+    <circle cx="624" cy="188" r="10" class="series-2"/>
+    <text x="624" y="192.5" class="number" text-anchor="middle">7</text>
+    <circle cx="604" cy="204" r="10" class="series-2"/>
+    <text x="604" y="208.5" class="number" text-anchor="middle">8</text>
+    <text x="520" y="74" class="strong" text-anchor="middle">A</text>
+    <text x="655" y="194" class="strong" text-anchor="middle">B</text>
+    <circle cx="32" cy="324" r="10" class="total"/>
+    <text x="32" y="328.5" class="number" text-anchor="middle">3</text>
+    <text x="54" y="329" class="small">は A と同じ時間帯でも、場所が遠いので別の戦いです。1キルだけなので、集団戦には数えません。</text>
+  </svg></div>
+  <div class="plot narrow"><svg viewBox="0 0 360 574" role="img" aria-label="8つのキルの記録を、2つの集団戦にまとめる例">
+    <text x="0" y="20" class="strong">API の記録：いつ、どこで</text>
+    <circle cx="12" cy="50" r="10" class="series-1"/>
+    <text x="12" y="54.5" class="number" text-anchor="middle">1</text>
+    <text x="30" y="55">21:04</text>
+    <text x="78" y="55">川</text>
+    <circle cx="12" cy="81" r="10" class="series-1"/>
+    <text x="12" y="85.5" class="number" text-anchor="middle">2</text>
+    <text x="30" y="86">21:09</text>
+    <text x="78" y="86">川</text>
+    <circle cx="12" cy="112" r="10" class="total"/>
+    <text x="12" y="116.5" class="number" text-anchor="middle">3</text>
+    <text x="30" y="117">21:12</text>
+    <text x="78" y="117">ボット</text>
+    <circle cx="12" cy="143" r="10" class="series-1"/>
+    <text x="12" y="147.5" class="number" text-anchor="middle">4</text>
+    <text x="30" y="148">21:15</text>
+    <text x="78" y="148">川</text>
+    <circle cx="12" cy="174" r="10" class="series-1"/>
+    <text x="12" y="178.5" class="number" text-anchor="middle">5</text>
+    <text x="30" y="179">21:22</text>
+    <text x="78" y="179">川</text>
+    <circle cx="12" cy="205" r="10" class="series-2"/>
+    <text x="12" y="209.5" class="number" text-anchor="middle">6</text>
+    <text x="30" y="210">22:10</text>
+    <text x="78" y="210">ミッド</text>
+    <circle cx="12" cy="236" r="10" class="series-2"/>
+    <text x="12" y="240.5" class="number" text-anchor="middle">7</text>
+    <text x="30" y="241">22:16</text>
+    <text x="78" y="241">ミッド</text>
+    <circle cx="12" cy="267" r="10" class="series-2"/>
+    <text x="12" y="271.5" class="number" text-anchor="middle">8</text>
+    <text x="30" y="272">22:21</text>
+    <text x="78" y="272">ミッド</text>
+    <path d="M132 41h8V183h-8" class="bracket series-1"/>
+    <text x="150" y="107" class="strong">集団戦 A（1・2・4・5）</text>
+    <text x="150" y="126" class="small">15秒以内に、近くで続いた</text>
+    <path d="M132 196h8V276h-8" class="bracket series-2"/>
+    <text x="150" y="231" class="strong">集団戦 B（6・7・8）</text>
+    <text x="150" y="250" class="small">A から48秒あいたので別</text>
+    <text x="0" y="308" class="strong">マップで見ると</text>
+    <g transform="translate(-405 278)">
+    <rect x="460" y="42" width="250" height="250" rx="6" class="map"/>
+    <path d="M484 268V66H686M484 268H686V66M484 268L686 66" class="map-lane"/>
+    <path d="M484 66L686 268" class="map-river"/>
+    <ellipse cx="570" cy="117" rx="44" ry="42" class="fight-area series-1"/>
+    <ellipse cx="609" cy="189" rx="36" ry="33" class="fight-area series-2"/>
+    <circle cx="676" cy="262" r="19" class="fight-area total"/>
+    <circle cx="548" cy="112" r="10" class="series-1"/>
+    <text x="548" y="116.5" class="number" text-anchor="middle">1</text>
+    <circle cx="572" cy="92" r="10" class="series-1"/>
+    <text x="572" y="96.5" class="number" text-anchor="middle">2</text>
+    <circle cx="676" cy="262" r="10" class="total"/>
+    <text x="676" y="266.5" class="number" text-anchor="middle">3</text>
+    <circle cx="592" cy="124" r="10" class="series-1"/>
+    <text x="592" y="128.5" class="number" text-anchor="middle">4</text>
+    <circle cx="566" cy="142" r="10" class="series-1"/>
+    <text x="566" y="146.5" class="number" text-anchor="middle">5</text>
+    <circle cx="598" cy="172" r="10" class="series-2"/>
+    <text x="598" y="176.5" class="number" text-anchor="middle">6</text>
+    <circle cx="624" cy="188" r="10" class="series-2"/>
+    <text x="624" y="192.5" class="number" text-anchor="middle">7</text>
+    <circle cx="604" cy="204" r="10" class="series-2"/>
+    <text x="604" y="208.5" class="number" text-anchor="middle">8</text>
+    <text x="520" y="74" class="strong" text-anchor="middle">A</text>
+    <text x="655" y="194" class="strong" text-anchor="middle">B</text>
+    </g>
+  </svg><div class="plot-text"><span class="kill-number">3</span>は A と同じ時間帯でも、場所が遠いので別の戦いです。1キルだけなので、集団戦には数えません。</div></div>
+  <figcaption>説明用の例です。丸がキル1つで、左右の同じ番号は同じキルです。前のキルから 15 秒以内で、距離が 4,000 以内なら同じ戦いとみなします（マップの端から端まではおよそ 15,000）。</figcaption>
+</figure>
+<pre><code><i>// 新しい戦いから順に見て、続きになるものを探す</i>
+<b>for</b> i := len(fights) - 1; i &gt;= 0; i-- {
+    last := fights[i].lastKill
+    <b>if</b> distance(kill, last) &lt;= 4000 &amp;&amp; kill.Time-last.Time &lt;= 15*time.Second {
+        <b>return</b> fights[i]
+    }
+}
+<b>return</b> nil <i>// 新しい戦いの始まり</i></code></pre>
+<p>このうち、14分以降に始まり、両チームとも3人以上がキル・アシスト・デスのどれかで関わったものを集団戦と数えます。<br>この記録から、「集団戦に来るか」と「来たときに強いか」の2つを調べます。</p>
+<h3>集団戦に来るか</h3>
+<p>単純に「集団戦のうち、本人がいた割合」を参加率にすると、どのチャンピオンも高く出てしまいます。<br>「3人以上」という条件を本人が満たしているので、参加した戦いほど記録に残りやすいのです。</p>
+<p>そこで、<strong>本人を除いても</strong>味方が2人以上、敵が3人以上いた戦いだけを分母にしました。<br>本人が来ても来なくても標本に入る戦いだけを見るわけです。</p>
+<figure>
+  <div class="figure-title">イレリアは、ミッドで最も集団戦に来ない</div>
+  <div class="plot wide"><svg viewBox="0 0 740 482" role="img" aria-label="イレリアは、ミッドで最も集団戦に来ない">
+    <line x1="210" x2="210" y1="26" y2="452" class="axis"/>
+    <text x="210" y="472" class="small" text-anchor="middle">0%</text>
+    <line x1="330" x2="330" y1="26" y2="452" class="grid"/>
+    <text x="330" y="472" class="small" text-anchor="middle">20%</text>
+    <line x1="450" x2="450" y1="26" y2="452" class="grid"/>
+    <text x="450" y="472" class="small" text-anchor="middle">40%</text>
+    <line x1="570" x2="570" y1="26" y2="452" class="grid"/>
+    <text x="570" y="472" class="small" text-anchor="middle">60%</text>
+    <line x1="690" x2="690" y1="26" y2="452" class="grid"/>
+    <text x="690" y="472" class="small" text-anchor="middle">80%</text>
+    <image href="images/champions/Galio.jpg" x="172" y="30" width="24" height="24"/>
+    <text x="162" y="47" text-anchor="end">ガリオ</text>
+    <path d="M210 32h432.2q4 0 4 4v12q0 4 -4 4h-432.2z" class="mark total" tabindex="0" data-tip="ガリオ: 73%"/>
+    <text x="654.2" y="47">73%</text>
+    <image href="images/champions/Aurora.jpg" x="172" y="60" width="24" height="24"/>
+    <text x="162" y="77" text-anchor="end">オーロラ</text>
+    <path d="M210 62h407.0q4 0 4 4v12q0 4 -4 4h-407.0z" class="mark total" tabindex="0" data-tip="オーロラ: 68%"/>
+    <text x="629" y="77">68%</text>
+    <image href="images/champions/Xerath.jpg" x="172" y="90" width="24" height="24"/>
+    <text x="162" y="107" text-anchor="end">ゼラス</text>
+    <path d="M210 92h404.0q4 0 4 4v12q0 4 -4 4h-404.0z" class="mark total" tabindex="0" data-tip="ゼラス: 68%"/>
+    <text x="626" y="107">68%</text>
+    <image href="images/champions/Lissandra.jpg" x="172" y="120" width="24" height="24"/>
+    <text x="162" y="137" text-anchor="end">リサンドラ</text>
+    <path d="M210 122h404.0q4 0 4 4v12q0 4 -4 4h-404.0z" class="mark total" tabindex="0" data-tip="リサンドラ: 68%"/>
+    <text x="626" y="137">68%</text>
+    <image href="images/champions/TwistedFate.jpg" x="172" y="150" width="24" height="24"/>
+    <text x="162" y="167" text-anchor="end">ツイステッド・フェイト</text>
+    <path d="M210 152h400.4q4 0 4 4v12q0 4 -4 4h-400.4z" class="mark total" tabindex="0" data-tip="ツイステッド・フェイト: 67%"/>
+    <text x="622.4" y="167">67%</text>
+    <image href="images/champions/Viktor.jpg" x="172" y="180" width="24" height="24"/>
+    <text x="162" y="197" class="strong" text-anchor="end">ビクター</text>
+    <path d="M210 182h397.4q4 0 4 4v12q0 4 -4 4h-397.4z" class="mark series-1" tabindex="0" data-tip="ビクター: 67%"/>
+    <text x="619.4" y="197" class="strong">67%</text>
+    <text x="184" y="226" class="small" text-anchor="middle">⋮</text>
+    <image href="images/champions/Ahri.jpg" x="172" y="240" width="24" height="24"/>
+    <text x="162" y="257" class="strong" text-anchor="end">アーリ</text>
+    <path d="M210 242h384.2q4 0 4 4v12q0 4 -4 4h-384.2z" class="mark series-1" tabindex="0" data-tip="アーリ: 65%"/>
+    <text x="606.2" y="257" class="strong">65%</text>
+    <text x="184" y="286" class="small" text-anchor="middle">⋮</text>
+    <image href="images/champions/Vladimir.jpg" x="172" y="300" width="24" height="24"/>
+    <text x="162" y="317" text-anchor="end">ブラッドミア</text>
+    <path d="M210 302h363.2q4 0 4 4v12q0 4 -4 4h-363.2z" class="mark total" tabindex="0" data-tip="ブラッドミア: 61%"/>
+    <text x="603.2" y="317">61%</text>
+    <image href="images/champions/Sion.jpg" x="172" y="330" width="24" height="24"/>
+    <text x="162" y="347" text-anchor="end">サイオン</text>
+    <path d="M210 332h359.0q4 0 4 4v12q0 4 -4 4h-359.0z" class="mark total" tabindex="0" data-tip="サイオン: 60%"/>
+    <text x="603.2" y="347">60%</text>
+    <image href="images/champions/Yone.jpg" x="172" y="360" width="24" height="24"/>
+    <text x="162" y="377" text-anchor="end">ヨネ</text>
+    <path d="M210 362h353.0q4 0 4 4v12q0 4 -4 4h-353.0z" class="mark total" tabindex="0" data-tip="ヨネ: 60%"/>
+    <text x="603.2" y="377">60%</text>
+    <image href="images/champions/Yasuo.jpg" x="172" y="390" width="24" height="24"/>
+    <text x="162" y="407" text-anchor="end">ヤスオ</text>
+    <path d="M210 392h351.8q4 0 4 4v12q0 4 -4 4h-351.8z" class="mark total" tabindex="0" data-tip="ヤスオ: 59%"/>
+    <text x="603.2" y="407">59%</text>
+    <image href="images/champions/Irelia.jpg" x="172" y="420" width="24" height="24"/>
+    <text x="162" y="437" class="strong" text-anchor="end">イレリア</text>
+    <path d="M210 422h348.2q4 0 4 4v12q0 4 -4 4h-348.2z" class="mark series-1" tabindex="0" data-tip="イレリア: 59%"/>
+    <text x="603.2" y="437" class="strong">59%</text>
+    <line x1="595.2" x2="595.2" y1="22" y2="452" class="reference"/>
+    <text x="595.2" y="15" class="small" text-anchor="middle">ミッドの平均 64%</text>
+  </svg></div>
+  <div class="plot narrow"><svg viewBox="0 0 360 478" role="img" aria-label="イレリアは、ミッドで最も集団戦に来ない">
+    <line x1="180" x2="180" y1="26" y2="452" class="axis"/>
+    <text x="180" y="472" class="small" text-anchor="middle">0%</text>
+    <line x1="252" x2="252" y1="26" y2="452" class="grid"/>
+    <text x="252" y="472" class="small" text-anchor="middle">40%</text>
+    <line x1="324" x2="324" y1="26" y2="452" class="grid"/>
+    <text x="324" y="472" class="small" text-anchor="middle">80%</text>
+    <image href="images/champions/Galio.jpg" x="148" y="30" width="24" height="24"/>
+    <text x="142" y="47" class="label" text-anchor="end">ガリオ</text>
+    <path d="M180 32h126.9q4 0 4 4v12q0 4 -4 4h-126.9z" class="mark total" tabindex="0" data-tip="ガリオ: 73%"/>
+    <text x="316.9" y="47">73%</text>
+    <image href="images/champions/Aurora.jpg" x="148" y="60" width="24" height="24"/>
+    <text x="142" y="77" class="label" text-anchor="end">オーロラ</text>
+    <path d="M180 62h119.3q4 0 4 4v12q0 4 -4 4h-119.3z" class="mark total" tabindex="0" data-tip="オーロラ: 68%"/>
+    <text x="309.3" y="77">68%</text>
+    <image href="images/champions/Xerath.jpg" x="148" y="90" width="24" height="24"/>
+    <text x="142" y="107" class="label" text-anchor="end">ゼラス</text>
+    <path d="M180 92h118.4q4 0 4 4v12q0 4 -4 4h-118.4z" class="mark total" tabindex="0" data-tip="ゼラス: 68%"/>
+    <text x="308.4" y="107">68%</text>
+    <image href="images/champions/Lissandra.jpg" x="148" y="120" width="24" height="24"/>
+    <text x="142" y="137" class="label" text-anchor="end">リサンドラ</text>
+    <path d="M180 122h118.4q4 0 4 4v12q0 4 -4 4h-118.4z" class="mark total" tabindex="0" data-tip="リサンドラ: 68%"/>
+    <text x="308.4" y="137">68%</text>
+    <image href="images/champions/TwistedFate.jpg" x="148" y="150" width="24" height="24"/>
+    <text x="142" y="167" class="label" text-anchor="end">ツイステッド・フェイト</text>
+    <path d="M180 152h117.3q4 0 4 4v12q0 4 -4 4h-117.3z" class="mark total" tabindex="0" data-tip="ツイステッド・フェイト: 67%"/>
+    <text x="307.3" y="167">67%</text>
+    <image href="images/champions/Viktor.jpg" x="148" y="180" width="24" height="24"/>
+    <text x="142" y="197" class="strong label" text-anchor="end">ビクター</text>
+    <path d="M180 182h116.4q4 0 4 4v12q0 4 -4 4h-116.4z" class="mark series-1" tabindex="0" data-tip="ビクター: 67%"/>
+    <text x="306.4" y="197" class="strong">67%</text>
+    <text x="160" y="226" class="small" text-anchor="middle">⋮</text>
+    <image href="images/champions/Ahri.jpg" x="148" y="240" width="24" height="24"/>
+    <text x="142" y="257" class="strong label" text-anchor="end">アーリ</text>
+    <path d="M180 242h112.5q4 0 4 4v12q0 4 -4 4h-112.5z" class="mark series-1" tabindex="0" data-tip="アーリ: 65%"/>
+    <text x="302.5" y="257" class="strong">65%</text>
+    <text x="160" y="286" class="small" text-anchor="middle">⋮</text>
+    <image href="images/champions/Vladimir.jpg" x="148" y="300" width="24" height="24"/>
+    <text x="142" y="317" class="label" text-anchor="end">ブラッドミア</text>
+    <path d="M180 302h106.2q4 0 4 4v12q0 4 -4 4h-106.2z" class="mark total" tabindex="0" data-tip="ブラッドミア: 61%"/>
+    <text x="301.6" y="317">61%</text>
+    <image href="images/champions/Sion.jpg" x="148" y="330" width="24" height="24"/>
+    <text x="142" y="347" class="label" text-anchor="end">サイオン</text>
+    <path d="M180 332h104.9q4 0 4 4v12q0 4 -4 4h-104.9z" class="mark total" tabindex="0" data-tip="サイオン: 60%"/>
+    <text x="301.6" y="347">60%</text>
+    <image href="images/champions/Yone.jpg" x="148" y="360" width="24" height="24"/>
+    <text x="142" y="377" class="label" text-anchor="end">ヨネ</text>
+    <path d="M180 362h103.1q4 0 4 4v12q0 4 -4 4h-103.1z" class="mark total" tabindex="0" data-tip="ヨネ: 60%"/>
+    <text x="301.6" y="377">60%</text>
+    <image href="images/champions/Yasuo.jpg" x="148" y="390" width="24" height="24"/>
+    <text x="142" y="407" class="label" text-anchor="end">ヤスオ</text>
+    <path d="M180 392h102.7q4 0 4 4v12q0 4 -4 4h-102.7z" class="mark total" tabindex="0" data-tip="ヤスオ: 59%"/>
+    <text x="301.6" y="407">59%</text>
+    <image href="images/champions/Irelia.jpg" x="148" y="420" width="24" height="24"/>
+    <text x="142" y="437" class="strong label" text-anchor="end">イレリア</text>
+    <path d="M180 422h101.7q4 0 4 4v12q0 4 -4 4h-101.7z" class="mark series-1" tabindex="0" data-tip="イレリア: 59%"/>
+    <text x="301.6" y="437" class="strong">59%</text>
+    <line x1="295.6" x2="295.6" y1="22" y2="452" class="reference"/>
+    <text x="295.6" y="15" class="small" text-anchor="middle">ミッドの平均 64%</text>
+  </svg></div>
+  <figcaption>ミッドで十分な記録がある40体のうち、上位5体、下位5体と、例に挙げた3体（青）です。</figcaption>
+</figure>
+<p>ここまで1位だったイレリアが、40体の中で最も低い値でした。<br>トップでも同じ集計をすると、上には離れた場所から合流できるシェンが、下にはスプリットプッシュが得意なヨリックが来ます。<br>ゲームの知識は何も与えていないので、この参加率は信用できそうです。</p>
+<h3>来たときに強いか</h3>
+<p>集団戦のキル差は、始まる前のゴールド差に大きく左右されます。<br>もともと有利なチームは勝ちやすいので、ゴールド差から予想されるキル差を回帰で引きます。<br>残りを、チャンピオンの「強さ」と、役割どうしの「相性」に同時に分解します。<br>別々に推定すると、強いチャンピオンの多い役割が、相性まで良いように見えてしまうためです。</p>
+<div class="formula"><span class="terms"><math displaystyle="true"><mtext>キル差の残り</mtext><mo>≈</mo><mo>∑</mo><mtext>青の強さ</mtext></math> <math displaystyle="true"><mo form="infix">−</mo><mo>∑</mo><mtext>赤の強さ</mtext></math> <math displaystyle="true"><mo form="infix">+</mo><mtext>青の相性</mtext></math> <math displaystyle="true"><mo form="infix">−</mo><mtext>赤の相性</mtext></math></span><div class="note-inline">リッジ回帰</div></div>
+<p>3体の結果はこうなりました。</p>
+<div class="scroll"><table class="matrix">
+    <tr><th></th><th>集団戦の強さ</th><th>参加率</th><th>ノーチラスとの相性</th></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Ahri.jpg" alt="" width="28" height="28">アーリ</span></td><td>+5.2</td><td>65%</td><td>0</td></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Viktor.jpg" alt="" width="28" height="28">ビクター</span></td><td>+3.2</td><td>67%</td><td>−0.3</td></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Irelia.jpg" alt="" width="28" height="28">イレリア</span></td><td>−6.9</td><td>59%</td><td>0</td></tr>
+  </table></div>
+<p>ビクターは、強さも参加率も平均より上です。<br>逃げるスキルが無いので、ノーチラスに仕掛けられやすいぶんだけ少し減点されます。<br>イレリアは強さも参加率も低く、ゼドへの有利では補えません。<br>アーリは強さでは3体の中で一番ですが、強さは順位に控えめにしか効かせていません。<br>その理由を次に説明します。</p>
+<h3>その数字は、別の試合でも当てはまるか</h3>
+<p>一度の集計でもっともらしい値が出ても、偶然かもしれません。<br>そこで、試合を半分に分けて別々に集計し、同じ値になるかを確かめました（約9,000試合の時点）。<br>よく一致したものほど、順位付けで重く使っています。</p>
+<div class="scroll"><table>
+    <tr><th>指標</th><th>半分どうしの相関など</th><th>判断</th></tr>
+    <tr><td>参加率</td><td>0.5（ジャングル）〜 0.8（トップ）</td><td>採用。順位付けで最も重く見る</td></tr>
+    <tr><td>集団戦の強さ</td><td>0.5（約4,000試合では 0.3）</td><td>採用。ただし控えめに効かせる</td></tr>
+    <tr><td>役割どうしの相性</td><td>古い試合と新しい試合で同じ向きになった4組</td><td>その4組だけ採用。効果は小さい</td></tr>
+    <tr><td>チーム内の CC の数、前衛の有無</td><td>集団戦の結果と関係が見られない</td><td>「集団戦」重視では不採用</td></tr>
+  </table></div>
+<p>残った4組は「味方を守る役 + 継続ダメージ役」「仕掛け役 + 範囲攻撃役」「守る役 対 飛び込み役」「仕掛け役 対 逃げるスキルの無い役」です。<br>すべての組を試せば、偶然よく見える組がもっと見つかります。<br>それを採ると、別の試合では当たらなくなります。</p>
+<p>「集団戦」を選ぶと、ゼド以外との相性がこれらの点数に置き換わります。<br>順位は大きく動きました。</p>
+<div class="progress">
+  <div class="progress-label">ここまで<span>「集団戦」重視の順位</span></div>
+  <div class="progress-item"><img class="face" src="images/champions/Ahri.jpg" alt="" width="44" height="44"><div><span>アーリ</span><b>24位</b><small>参加率 65%</small></div></div>
+  <div class="progress-item best"><img class="face" src="images/champions/Viktor.jpg" alt="" width="44" height="44"><div><span>ビクター</span><b>4位</b><small>参加率 67%</small></div></div>
+  <div class="progress-item"><img class="face" src="images/champions/Irelia.jpg" alt="" width="44" height="44"><div><span>イレリア</span><b>32位</b><small>参加率 59%</small></div></div>
+</div>
+</section>
+
+<section id="result">
+<h2><span>結果</span>　<span>何を重く見るかで、答えは変わる</span></h2>
+<p>6つのステップを終えて、3体の順位がそろいました。</p>
+<div class="scroll"><table class="matrix">
+    <tr><th></th><th>勝率</th><th>レーン戦</th><th>集団戦</th></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Ahri.jpg" alt="" width="28" height="28">アーリ</span></td><td>39位</td><td>43位</td><td>24位</td></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Viktor.jpg" alt="" width="28" height="28">ビクター</span></td><td>6位</td><td>9位</td><td><strong>4位</strong></td></tr>
+    <tr><td><span class="who"><img class="face" src="images/champions/Irelia.jpg" alt="" width="28" height="28">イレリア</span></td><td><strong>1位</strong></td><td><strong>1位</strong></td><td>32位</td></tr>
+  </table></div>
+<p>レーン戦を重視するなら、ゼドに強いイレリアが最も有力です。<br>集団戦を重視するなら、3体の中ではビクターが合っています。<br>アーリはよく使われるチャンピオンですが、この場面ではどの見方でも上位に入りませんでした。<br>何を重く見るかはデータだけでは決められないため、アプリでは「重視」を切り替えられるようにしています。</p>
+<figure class="screen">
+  <div class="screen-crop"><img src="images/ja/champion.png" alt="Pick候補の画面"></div>
+  <figcaption>実際の画面（別のドラフトの例）。候補の下に並ぶ「vs」「味方」の数字が、ステップ4で足した項目です。</figcaption>
+</figure>
+</section>
+
+<section id="build">
+<h2><span>選んだ後</span>　<span>ルーンとサモナースペル</span></h2>
+<p>そのチャンピオン・ロールで採用率 10% 以上の組み合わせの中から、勝率を 50% に寄せた値（30 試合ぶん）が高い順に3つまで出します。<br>採用率で絞るのは、少数派の構成がたまたま高い勝率を出していても上に来ないようにするためです。<br>対面とのキーストーン別の成績が 15 試合以上あるときは、対面に一番勝っているキーストーンも表示し、「重視」が「レーン戦」ならそのルーンを優先します。</p>
+</section>
+
+<section id="ban">
+<h2><span>ピックの前</span>　<span>同じ考え方で BAN を選ぶ</span></h2>
+<p>時間は戻りますが、BAN にも同じ部品を使えます。<br>強いチャンピオンでも、対面に来なければ BAN する意味は薄くなります。<br>そこで「BAN したら自分の勝率がどれだけ上がるか」を期待値で見積もります。</p>
+<div class="formula"><span class="terms"><math displaystyle="true"><mtext>利得</mtext><mo>=</mo><mi>P</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mtext>対面に来る</mtext><mo lspace="0" rspace="0">)</mo></mrow></math> <math displaystyle="true"><mo form="infix">×</mo><mo form="prefix" stretchy="false">(</mo><mtext>強さ</mtext></math> <math displaystyle="true"><mo form="infix">−</mo><mtext>得意プールの相性</mtext></math> <math displaystyle="true"><mo form="infix">−</mo><mtext>自分の戦績のずれ</mtext><mo form="postfix" stretchy="false">)</mo></math></span></div>
+<p>注意が必要なのは P です。<br>よく BAN されるチャンピオンは、使える試合が少ないぶんピック率が低く出ます。<br>そのまま使うと「みんなが BAN するので、BAN しなくてよい」という逆の結論になるため、BAN されなかった場合のピック率に直します。</p>
+<div class="formula"><math display="block"><mi>P</mi><mo>=</mo><mfrac><mrow><mtext>ピック率</mtext></mrow><mrow><mn>1</mn><mo>−</mo><mi>min</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mtext>BAN率</mtext><mo>,</mo><mn>0.9</mn><mo lspace="0" rspace="0">)</mo></mrow></mrow></mfrac></math></div>
+<p>自分の戦績も、統計からの予想に 20 試合ぶん寄せてから使います。<br>苦い1敗で BAN 枠を使わせないためです。</p>
+</section>
+
+<section id="aggregation">
+<h2><span>裏側</span>　<span>小さなマシンで集計する</span></h2>
+<p>ステップ2で「あらかじめ作っておく」と書いた数字は、常時稼働の Raspberry Pi 3 が集めています。<br>メモリが少ないため、構成は速さよりも消費量を優先しました。</p>
+<ul>
+  <li><strong>API は一定の間隔で呼びます。</strong>上限は2分間に100回です。まとめて呼んで待つのではなく、1.25 秒おきに呼んで上限の手前に保ちます。混雑や通信エラーのときは、間をあけて再試行します。</li>
+  <li><strong>追記だけのファイルに貯めます。</strong>1試合を1行の JSON として書き足します。書き込みの途中で止まっても、壊れた行は読むときに飛ばせます。</li>
+  <li><strong>全件をメモリに載せません。</strong>レーン戦の集計は、1回目の走査で重みを学習し、2回目で各試合を採点します。</li>
+  <li><strong>段階ごとにプロセスを分けます。</strong>終わるたびに、使ったメモリが確実に OS へ返ります。</li>
+  <li><strong>生データは配りません。</strong>アプリに渡るのは集計後の数値だけで、プレイヤーの情報は含みません。</li>
+</ul>
+<p>30万試合の集計結果は、全ランクのもので10 MB 弱に収まりました。<br>アプリはデータが更新されたときだけこれを読み直し、あとはメモリ上で計算します。<br>開発機のログでは、読み込み後のピックの推薦は1回 20 ミリ秒以内でした。</p>
+</section>
+
+<section id="limits">
+<h2>分かっている限界</h2>
+<ul>
+  <li><strong>予想勝率は校正していません。</strong>重みは経験的に決めており、ビクターの「54%」が実際に 54% 勝つことまでは確かめていません。順位を付けるための点数です。</li>
+  <li><strong>対面以外の相性は再現性が低めです。</strong>ボットレーンの2人を除くと、チャンピオンどうしの相性の差は別の試合ではほとんど再現しませんでした。「勝率」重視では、重みを下げたうえで使っています。</li>
+  <li><strong>加法モデルは3体以上の噛み合いを表せません。</strong>ヤスオと打ち上げ役が複数いるような構成の価値は、2体ずつの和でしか入りません。</li>
+  <li><strong>観測データなので、使い手の偏りが残ります。</strong>使い込んだ人だけが出すチャンピオンは、初めて使う場合の勝率より高く出ます。</li>
+  <li><strong>集団戦に「いたこと」は、キルに関わらないと分かりません。</strong>圧力をかけていただけの場合は、参加に数えられません。</li>
+</ul>
+</section>
+
+<section id="pc">
+<h2>PC の中で行うこと</h2>
+<div class="rows"><table>
+    <tr><th>読み取る情報</th><td>LoL クライアントが同じ PC 内に公開している情報（チャンピオン選択の状況、チャンピオン熟練度、ソロランクのランク、試合履歴など）だけを読み取ります。ゲーム中の画面やメモリは読みません。</td></tr>
+    <tr><th>クライアントへの操作</th><td>ユーザーがボタンを押したときにだけ行います。「選択」はチャンピオンを選ぶところまで、「適用」はルーンとサモナースペルの設定です。ロックインやBANの確定はしません。</td></tr>
+    <tr><th>送信するデータ</th><td>ユーザーがフィードバックを送ったときだけ、書いた内容と、添付を選んだログ・スクリーンショットを開発者に送ります。それ以外の通信は、推薦データとゲームの画像などのダウンロードと、新しいバージョンの確認・ダウンロードだけです。</td></tr>
+    <tr><th>保存する場所</th><td>設定・ダウンロードしたデータ・ユーザーの戦績は <code>%LocalAppData%\LoLDraftAssistance</code>、ログは <code>%AppData%\LoLDraftAssistance</code> に保存します。インストーラー版のアプリ本体は <code>%LocalAppData%\Programs\LoLDraftAssistance</code> に入ります。</td></tr>
+    <tr><th>オフラインのとき</th><td>前回ダウンロードしたデータで動きます。初回起動時だけは通信が必要です。</td></tr>
+  </table></div>
+</section>
+</article>
+</div>
 
 <footer>
   <div class="wrap">

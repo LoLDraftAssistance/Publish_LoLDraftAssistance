@@ -172,18 +172,7 @@ ul.status-list { list-style: none; margin: 6px 0 0; padding: 0; }
 ul.status-list li { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
 ul.status-list b { color: var(--text); min-width: 3em; }
 
-/* しくみ：流れ（番号の丸を3つ横に） */
-.flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin: 36px 0 0; padding: 0; list-style: none; counter-reset: flow; }
-.flow li { counter-increment: flow; text-align: center; color: var(--sub); font-size: 15px; }
-.flow li::before {
-  content: counter(flow); display: flex; align-items: center; justify-content: center;
-  width: 44px; height: 44px; margin: 0 auto 14px; border-radius: 50%;
-  border: 2px solid var(--gold); color: var(--gold); font-weight: 700; font-size: 18px;
-}
-.flow b { display: block; color: var(--text); font-size: 17px; margin-bottom: 4px; }
-@media (max-width: 760px) { .flow { grid-template-columns: 1fr; } }
-
-/* しくみ：計算の説明 */
+/* 計算式 */
 .formula {
   margin: 8px 0 14px; padding: 10px 18px; overflow-x: auto;
   background: var(--band-1); border-radius: 4px;
@@ -191,22 +180,185 @@ ul.status-list b { color: var(--text); min-width: 3em; }
   white-space: nowrap;   /* 式の途中では折り返さない（入りきらないときは横にスクロール） */
 }
 .formula .note-inline { font-family: "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; font-size: 14px; color: var(--sub); white-space: normal; }
-ol.calc-steps { margin: 0; padding-left: 1.4em; }
-ol.calc-steps > li { margin-bottom: 30px; }
-ol.calc-steps > li::marker { color: var(--gold); font-weight: 700; font-size: 18px; }
-ol.calc-steps h3 { margin: 0 0 6px; font-size: 18px; }
-ol.calc-steps p, .sub { color: var(--sub); font-size: 15px; }
-.sub-heading { margin: 40px 0 8px; font-size: 20px; }
+.sub { color: var(--sub); font-size: 15px; }
 table { width: 100%; border-collapse: collapse; font-size: 15px; }
 th, td { text-align: left; padding: 14px 10px 14px 0; border-top: 1px solid var(--line); vertical-align: top; }
 tr:first-child th, tr:first-child td { border-top: 0; }
 th { white-space: nowrap; width: 11em; }
 td { color: var(--sub); }
-table.compact { width: auto; margin: 6px 0 12px; }
-table.compact th, table.compact td { padding: 6px 28px 6px 0; }
-table.compact th { width: auto; font-weight: 400; color: var(--text); }
-table.weights th:not(:first-child), table.weights td { text-align: center; }
 ul.paths { margin: 8px 0 0; padding-left: 1.4em; color: var(--sub); }
+
+/* 仕組み：記事の見出し帯（左に題、右にロゴ） */
+.article-hero { background: var(--band-1); }
+.article-hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 56px; align-items: center; padding-top: 60px; padding-bottom: 56px; }
+.article-hero h1 { margin: 0 0 18px; max-width: 15em; font-size: 40px; line-height: 1.35; text-wrap: balance; }
+.article-hero p { margin: 0; max-width: 42em; color: var(--sub); }
+.article-hero .article-meta { margin-top: 20px; font-size: 14px; }
+.article-hero img { width: 100%; }
+
+/* 仕組み：本文と目次（広い画面では、目次を右に固定する） */
+.article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 56px; padding-top: 56px; padding-bottom: 88px; }
+.contents { order: 2; }
+.contents nav { position: sticky; top: 28px; font-size: 14px; line-height: 1.6; }
+.contents ol { margin: 10px 0 0; padding: 0; list-style: none; border-left: 1px solid var(--line); }
+.contents a { display: block; margin-left: -1px; padding: 5px 0 5px 16px; border-left: 2px solid transparent; color: var(--sub); text-decoration: none; }
+.contents a:hover, .contents a[aria-current] { color: var(--text); }
+.contents a[aria-current] { border-left-color: var(--gold); }
+.article { --series-1: #3987e5; --series-2: #c98500; --total: #8a94a6; font-size: 17px; }
+.article section { scroll-margin-top: 24px; }
+.article section + section { margin-top: 80px; }
+.article h2 { margin: 0 0 20px; font-size: 28px; line-height: 1.45; text-wrap: balance; }
+.article h3 { margin: 42px 0 10px; font-size: 20px; line-height: 1.5; }
+.article p { margin-bottom: 18px; }
+.article li { margin-bottom: 6px; }
+.article .formula { margin: 20px 0; padding: 14px 22px; font-size: 18px; }
+.article .formula .note-inline { margin-top: 4px; }
+/* 数式（MathML）。言葉の部分だけ、本文と同じ書体にする */
+math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Noto Sans Math", math; }
+.formula math { width: max-content; margin: 0; padding: 6px 0; font-size: 1.15em; }
+math mtext { font-family: "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; font-size: 0.82em; }
+:lang(en) math mtext { font-family: "Segoe UI", system-ui, sans-serif; }
+:lang(ko) math mtext { font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif; }
+.formula .terms { display: block; padding-left: 1.4em; text-indent: -1.4em; white-space: normal; }
+.formula .terms math { display: inline-math; text-indent: 0; }
+math .math-note { color: var(--sub); }
+.article .symbols { margin: 18px 0 26px; }
+.article .symbols th { width: 120px; font-size: 1.1em; font-weight: 400; white-space: nowrap; }
+
+.article pre { margin: 22px 0; padding: 18px 20px; overflow-x: auto; background: var(--band-1); border-radius: 6px; font-size: 15px; line-height: 1.7; }
+.article pre code { padding: 0; background: none; font-size: 1em; overflow-wrap: normal; }
+.article pre b { color: var(--gold); font-weight: 400; }
+.article pre i { color: #8f9bb0; font-style: normal; }
+.article .scroll { margin: 18px 0 26px; overflow-x: auto; }
+.article th { width: auto; }
+.article td:last-child { padding-right: 0; }
+.article .numbers { width: auto; }
+.article .numbers th, .article .numbers td { padding-right: 34px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 仕組み：図 */
+.article figure { margin: 34px 0; }
+.article figcaption, .article .legend, .article details { color: var(--sub); font-size: 14px; line-height: 1.7; }
+.figure-title { font-weight: 700; line-height: 1.6; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 4px 0 8px; }
+.legend i { display: inline-block; width: 12px; height: 12px; margin-right: 7px; border-radius: 3px; vertical-align: -1px; }
+.legend .series-1 { background: var(--series-1); }
+.legend .series-2 { background: var(--series-2); }
+.legend .total { background: var(--total); }
+.article details { margin-top: 10px; }
+.article summary { cursor: pointer; }
+.article details table { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.article details th, .article details td { padding: 8px 16px 8px 0; }
+.plot { overflow-x: auto; }
+.plot svg { display: block; width: 100%; height: auto; }
+.plot.wide svg { min-width: 600px; }
+.plot.narrow { display: none; max-width: 440px; }   /* スマホ用の縦長の図 */
+.plot-text { margin: 6px 0 10px; color: var(--sub); font-size: 13px; line-height: 1.6; }
+.kill-number { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: var(--total); color: #0d1520; font-size: 13px; font-weight: 700; }
+.plot text { fill: var(--text); font-size: 14px; }
+.plot .small { fill: var(--sub); font-size: 13px; }
+.plot .strong { font-weight: 700; }
+.plot .series-1 { fill: var(--series-1); stroke: var(--series-1); }
+.plot .series-2 { fill: var(--series-2); }
+.plot .total { fill: var(--total); stroke: var(--total); }
+.plot .mark { stroke: none; }
+.plot .mark:hover, .plot .mark:focus-visible { filter: brightness(1.2); }
+.plot .number { fill: #0d1520; font-size: 13px; font-weight: 700; pointer-events: none; }
+.plot .bracket { fill: none; stroke-width: 2; }
+.plot .bracket.series-2, .plot .fight-area.series-2 { stroke: var(--series-2); }
+.plot .fight-area { fill-opacity: 0.16; stroke-width: 1.5; stroke-dasharray: 5 4; }
+.plot .map { fill: var(--band-1); stroke: var(--line); }
+.plot .map-lane { fill: none; stroke: #2f3d52; stroke-width: 7; stroke-linejoin: round; }
+.plot .map-river { fill: none; stroke: #1d3a55; stroke-width: 12; }
+.plot .grid { stroke: #243044; }
+.plot .axis { fill: none; stroke: #4a5870; }
+.plot .reference { fill: none; stroke: var(--sub); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.chart-tip { position: fixed; z-index: 20; max-width: 300px; padding: 6px 11px; pointer-events: none; background: #0a1018; border: 1px solid #4a5870; border-radius: 6px; font-size: 13px; line-height: 1.5; }
+/* 仕組みの流れ：3つの箱を矢印でつなぐ */
+.system { display: grid; grid-template-columns: 1fr 34px 1fr 34px 1fr; margin-top: 14px; }
+.system > div:not(.arrow) { padding: 22px 20px; background: var(--band-3); border-radius: 8px; color: var(--sub); font-size: 14px; line-height: 1.7; }
+.system svg, .system img { display: block; width: 38px; height: 38px; margin-bottom: 12px; color: var(--gold); }
+.system b { display: block; color: var(--text); font-size: 17px; }
+.system .arrow { display: flex; align-items: center; justify-content: center; color: var(--gold); font-size: 22px; }
+/* アプリの画面（上のボタンと、途中から下は見せない） */
+.screen { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 32px; align-items: center; }
+.screen-crop { height: 330px; overflow: hidden; border-radius: 8px; }
+.screen-crop img { display: block; width: 300px; margin-top: -66px; }
+/* チャンピオンのアイコンと名前 */
+.face { display: inline-block; flex: none; border-radius: 5px; vertical-align: middle; }
+.who { display: inline-flex; vertical-align: middle; gap: 10px; align-items: center; white-space: nowrap; }
+.article .matrix { font-variant-numeric: tabular-nums; }
+.article .matrix th, .article .matrix td { vertical-align: middle; }
+.article .matrix td:first-child { color: var(--text); white-space: nowrap; }
+.article .matrix strong { color: var(--text); }
+/* はじめに見せるドラフト */
+.board { display: grid; gap: 2px; margin: 24px 0; border-radius: 8px; overflow: hidden; }
+.board > div { padding: 16px 20px 18px; background: var(--band-3); }
+.article .board h3 { margin: 0 0 12px; color: var(--sub); font-size: 14px; }
+.seats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.seat { font-size: 14px; line-height: 1.5; }
+.seat b, .seat small { display: block; }
+.seat b { margin-top: 8px; }
+.seat small { color: var(--sub); font-size: 13px; }
+.seat i { display: grid; place-items: center; width: 56px; height: 56px; border: 2px dashed #4a5870; border-radius: 5px; font-size: 24px; font-style: normal; }
+.seat.you i { border-color: var(--gold); color: var(--gold); }
+.article .route { padding-left: 0; list-style: none; }
+/* 章の終わりに出す、3体のここまでの結果 */
+.progress { display: grid; grid-template-columns: 1.15fr repeat(3, 1fr); gap: 2px; margin: 30px 0; border-radius: 8px; overflow: hidden; }
+.progress > div { padding: 16px 16px; background: var(--band-3); }
+.progress-label { font-weight: 700; line-height: 1.5; }
+.progress-label span { display: block; color: var(--sub); font-size: 13px; font-weight: 400; }
+.progress-item { display: flex; gap: 12px; align-items: center; color: var(--sub); font-size: 13px; line-height: 1.4; }
+.progress-item span, .progress-item b, .progress-item small { display: block; }
+.progress-item b { color: var(--text); font-size: 23px; line-height: 1.35; }
+.progress-item small { font-size: 12px; }
+.progress-item.best b { color: var(--gold); }
+@media (max-width: 960px) {
+  .article-layout { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+  .contents { order: 0; }
+  .contents nav { position: static; }
+}
+@media (max-width: 680px) {
+  .article-hero .wrap { grid-template-columns: minmax(0, 1fr); padding-top: 40px; padding-bottom: 40px; }
+  .article-hero img { display: none; }
+  .article-hero h1 { font-size: 29px; }
+  .article-layout { padding-top: 36px; padding-bottom: 60px; }
+  .article { font-size: 16px; }
+  .article section + section { margin-top: 60px; }
+  .article h2 { font-size: 23px; }
+  .article h1, .article h2, .article h3, .article-hero h1 { word-break: auto-phrase; }   /* 言葉の途中で折り返さない */
+  .article .formula { padding: 12px 14px; font-size: 15px; }
+  .article h2 span { display: inline-block; }   /* 「ステップ1」と題の間で先に折り返す */
+  .article pre { padding: 14px 14px; font-size: 13px; }
+  .plot.wide { display: none; }
+  .plot.narrow { display: block; }
+  .plot .label { font-size: 13px; }
+  .system, .screen { grid-template-columns: minmax(0, 1fr); }
+  .progress { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .progress-label { grid-column: 1 / -1; }
+  .progress > div { padding: 12px 10px; }
+  .progress-item { display: block; }
+  .progress-item span { margin-top: 6px; }
+  .progress-item b { font-size: 20px; }
+  .system .arrow { height: 36px; transform: rotate(90deg); }
+  .screen-crop { width: 300px; max-width: 100%; }
+  .article .scroll table { display: table; width: 100%; }
+  .article .scroll tbody { display: table-row-group; }
+  .article .scroll tr { display: table-row; }
+  .article .scroll th, .article .scroll td { display: table-cell; padding: 11px 14px 11px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .article .scroll .who { gap: 7px; }
+  /* 数値の表は、アイコンの下に名前を置いて幅を節約する */
+  .article .scroll .matrix th, .article .scroll .matrix td { padding: 10px 6px 10px 0; font-size: 13px; }
+  .article .scroll .matrix th { font-size: 12px; line-height: 1.5; }
+  .article .scroll .matrix .who { flex-direction: column; align-items: flex-start; gap: 3px; font-size: 12px; }
+  .article .scroll .trio td:first-child .who { flex-direction: row; align-items: center; gap: 6px; }
+  .article .scroll .numbers th, .article .scroll .numbers td { padding-right: 12px; }
+  .article .symbols th { width: auto; }
+  .board > div { padding: 14px 12px 16px; }
+  .seats { gap: 6px; }
+  .seat { font-size: 12px; }
+  .seat small { font-size: 11px; }
+  .seat .face, .seat i { width: 46px; height: 46px; }
+}
 
 /* 画像の拡大表示 */
 .lightbox { padding: 0; border: 0; background: transparent; max-width: 96vw; max-height: 96vh; }
@@ -215,7 +367,7 @@ ul.paths { margin: 8px 0 0; padding-left: 1.4em; color: var(--sub); }
 .lightbox img { display: block; max-width: 96vw; max-height: 96vh; cursor: zoom-out; }
 
 /* スマホ幅 */
-@media (max-width: 640px) {
+@media (max-width: 680px) {
   .wrap { padding: 0 18px; }
   .topbar .wrap { gap: 18px; height: 54px; }
   .topbar .brand { font-size: 15px; gap: 8px; }
@@ -237,21 +389,12 @@ ul.paths { margin: 8px 0 0; padding-left: 1.4em; color: var(--sub); }
   .split + .split { margin-top: 52px; }
   .split h2 { font-size: 22px; }
   .formula { font-size: 14px; padding: 10px 14px; }
-  ol.calc-steps { padding-left: 1.2em; }
   /* 表は見出しの下に説明を置く（横に並べると説明が画面からはみ出す） */
   table, tbody, tr, th, td { display: block; width: auto; }
   th { white-space: normal; padding: 14px 0 2px; }
   td { padding: 0 0 14px; border-top: 0; }
-  table.compact th, table.compact td { padding: 0; }
-  table.compact tr { padding: 6px 0; }
-  table.compact th { color: var(--sub); }
-  table.compact td { color: var(--text); }
-  /* 重みの表は4列なので、表のまま縮める */
-  table.weights { display: table; width: 100%; font-size: 13px; }
-  table.weights tbody { display: table-row-group; }
-  table.weights tr { display: table-row; }
-  table.weights th, table.weights td { display: table-cell; padding: 6px 6px 6px 0; }
-  .note { margin-top: 32px; }
+          /* 重みの表は4列なので、表のまま縮める */
+          .note { margin-top: 32px; }
 }
 
 /* フッター（列） */

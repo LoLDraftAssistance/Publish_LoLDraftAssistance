@@ -7,7 +7,7 @@ $ErrorActionPreference = "Stop"
 $siteUrl = "https://loldraftassistance.github.io/Publish_LoLDraftAssistance/"
 $defaultLanguageCode = "ja"   # docs の直下に置く言語
 $pageNameList = @("index", "usage", "how-it-works")
-$titleKeyByPageName = @{ "index" = $null; "usage" = "Nav.Usage"; "how-it-works" = "Nav.HowItWorks" }
+$titleKeyByPageName = @{ "index" = $null; "usage" = "Nav.Usage"; "how-it-works" = "How.Title" }
 $docsDir = Join-Path (Split-Path $PSScriptRoot -Parent) "docs"
 $utf8 = New-Object Text.UTF8Encoding $false   # BOM なし
 

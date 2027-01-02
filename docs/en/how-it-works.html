@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How it works | LoL Draft Assistance</title>
+<title>Choosing a mid laner into Zed | LoL Draft Assistance</title>
 <meta name="description" content="A Windows tool that shows ban, pick, rune, and summoner spell suggestions next to the LoL client during champion select">
 <link rel="alternate" hreflang="ja" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/how-it-works.html">
 <link rel="alternate" hreflang="en" href="https://loldraftassistance.github.io/Publish_LoLDraftAssistance/en/how-it-works.html">
@@ -31,104 +31,1012 @@
   </div>
 </header>
 
-<section class="page-hero">
-  <h1>How it works</h1>
-</section>
-
-<section class="band">
+<section class="article-hero">
   <div class="wrap">
-    <h2 class="band-title">Overview</h2>
-    <ol class="flow">
-      <li><b>Collecting matches</b>Ranked match results from the Japan server are collected, and win rates for each combination are calculated per rank.</li>
-      <li><b>Distributing the data</b>Only the aggregated results are published, several times a day. The app checks for updates every hour.</li>
-      <li><b>Calculating on your PC</b>The app reads champion select from the client and works out the suggestions locally.</li>
+    <div>
+      <h1>Choosing a mid laner into Zed</h1>
+      <p>LoL Draft Assistance is an app that works out champion select suggestions on your own PC. This article follows a single draft from start to finish and explains, in order, the calculations that lead to the ranking on screen.</p>
+      <p class="article-meta">Implementation as of v0.6.1 · Figures are rounded, from patch 16.24</p>
+    </div>
+    <img src="../icon.svg" alt="">
+  </div>
+</section>
+
+<div class="wrap article-layout">
+<aside class="contents">
+  <nav aria-label="Contents">
+    <b>Contents</b>
+    <ol>
+      <li><a href="#draft">The draft used in this article</a></li>
+      <li><a href="#roles">Step 1. Who is the lane opponent?</a></li>
+      <li><a href="#winrate">Step 2. Look up win rates against Zed</a></li>
+      <li><a href="#matchup">Step 3. Remove base strength and luck</a></li>
+      <li><a href="#score">Step 4. Add allies and the other enemies</a></li>
+      <li><a href="#lane">Step 5. Choose again for lane</a></li>
+      <li><a href="#teamfight">Step 6. Choose again for teamfights</a></li>
+      <li><a href="#result">Result. The answer depends on your focus</a></li>
+      <li><a href="#build">After the pick: runes and summoner spells</a></li>
+      <li><a href="#ban">Before the pick: bans, with the same idea</a></li>
+      <li><a href="#aggregation">Behind the scenes: aggregating on a small machine</a></li>
+      <li><a href="#limits">Known limits</a></li>
+      <li><a href="#pc">What it does on your PC</a></li>
     </ol>
-  </div>
+  </nav>
+</aside>
+
+<article class="article">
+<section id="draft">
+<h2>The draft used in this article</h2>
+<p>This article looks at a mid lane pick. Picks usually go in the order ADC, jungle, support, mid, top, so we assume that the allies Caitlyn, Lee Sin, and Lulu and the enemies Jinx, Viego, Nautilus, and Zed are already locked in. There are 45 candidates; we follow the calculation for three of them, Ahri, Viktor, and Irelia.</p>
+<div class="board">
+  <div><h3>Your team</h3><div class="seats"><div class="seat"><img class="face" src="../images/champions/Caitlyn.jpg" alt="" width="56" height="56"><b>Caitlyn</b><small>Bot</small></div><div class="seat"><img class="face" src="../images/champions/LeeSin.jpg" alt="" width="56" height="56"><b>Lee Sin</b><small>Jungle</small></div><div class="seat"><img class="face" src="../images/champions/Lulu.jpg" alt="" width="56" height="56"><b>Lulu</b><small>Support</small></div><div class="seat you"><i aria-hidden="true">?</i><b>To be picked</b><small>Mid</small></div><div class="seat "><i aria-hidden="true"></i><b>Not picked yet</b><small>Top</small></div></div></div>
+  <div><h3>Enemy team</h3><div class="seats"><div class="seat"><img class="face" src="../images/champions/Jinx.jpg" alt="" width="56" height="56"><b>Jinx</b><small>role unknown</small></div><div class="seat"><img class="face" src="../images/champions/Viego.jpg" alt="" width="56" height="56"><b>Viego</b><small>role unknown</small></div><div class="seat"><img class="face" src="../images/champions/Nautilus.jpg" alt="" width="56" height="56"><b>Nautilus</b><small>role unknown</small></div><div class="seat"><img class="face" src="../images/champions/Zed.jpg" alt="" width="56" height="56"><b>Zed</b><small>role unknown</small></div><div class="seat "><i aria-hidden="true"></i><b>Not picked yet</b><small>Later</small></div></div></div>
+</div>
+<p>Our evidence is about 300,000 ranked matches from the Japan server. It may seem enough to pick “whoever beats Zed most often,” but that leaves three problems.</p>
+<ul>
+  <li>A win rate from few games may just be luck.</li>
+  <li>It ignores your allies and every enemy except Zed.</li>
+  <li>Winning the game is not the same as winning lane or winning teamfights.</li>
+</ul>
+<p>The next six steps address these in order.</p>
+<ul class="route">
+  <li><a href="#roles">Step 1. Who is the lane opponent?</a></li>
+  <li><a href="#winrate">Step 2. Look up win rates against Zed</a></li>
+  <li><a href="#matchup">Step 3. Remove base strength and luck</a></li>
+  <li><a href="#score">Step 4. Add allies and the other enemies</a></li>
+  <li><a href="#lane">Step 5. Choose again for lane</a></li>
+  <li><a href="#teamfight">Step 6. Choose again for teamfights</a></li>
+</ul>
 </section>
 
-<section class="band light" id="score">
-  <div class="wrap narrow">
-    <h2 class="band-title">How suggestions are scored</h2>
-    <p class="band-lead">For each candidate the app estimates its win rate in the current draft and sorts from high to low. Win rates are awkward to combine directly, so everything is added up as logits (log odds).</p>
-
-    <div class="formula">logit(p) = ln( p / (1 − p) )<br>σ(x) = 1 / (1 + e<sup>−x</sup>)　<span class="note-inline">inverse of logit</span></div>
-
-    <ol class="calc-steps">
-      <li>
-        <h3>Narrow down the candidates</h3>
-        <p>Champions with a pick rate below 0.5% in the role (off-role picks), champions already banned or picked, and champions you cannot use are removed.</p>
-      </li>
-      <li>
-        <h3>Base win rate</h3>
-        <p>The win rate in the role is pulled toward 50% when there are few games (a Bayesian average). It is the same as adding 200 games played at 50%.</p>
-        <div class="formula">p̂ = (wins + 0.5 × 200) / (games + 200)</div>
-      </li>
-      <li>
-        <h3>Matchup and synergy offsets</h3>
-        <p>Two strong or two weak champions together skew the win rate whether or not they fit each other. So the app first works out the expected win rate e from both base win rates, and counts only how far the actual win rate differs from it.</p>
-        <div class="formula"><span class="note-inline">Lane opponent and other enemies</span><br>e = σ( logit(p̂<sub>me</sub>) − logit(p̂<sub>enemy</sub>) )<br><span class="note-inline">Allies</span><br>e = σ( logit(p̂<sub>me</sub>) + logit(p̂<sub>ally</sub>) )</div>
-        <p>With few games, the actual win rate is pulled toward e (by 40 games). That way, lucky or unlucky results from a handful of games hardly matter.</p>
-        <div class="formula">p̃ = (wins + e × 40) / (games + 40)<br>offset δ = logit(p̃) − logit(e)</div>
-      </li>
-      <li>
-        <h3>Add them up with weights</h3>
-        <p>Each offset δ is multiplied by a weight for how much that player affects you. The weights depend on the Focus buttons in the app.</p>
-        <table class="compact weights">
-          <tr><th></th><th>Lane</th><th>Balanced</th><th>Teamfight</th></tr>
-          <tr><th>Lane opponent</th><td>1.5</td><td>1.0</td><td>0.6</td></tr>
-          <tr><th>Other enemies</th><td>0.2</td><td>0.35</td><td>0.6</td></tr>
-          <tr><th>Bot lane partner (ADC and support)</th><td>1.1</td><td>0.8</td><td>0.8</td></tr>
-          <tr><th>Other allies</th><td>0.25</td><td>0.4</td><td>0.7</td></tr>
-          <tr><th>Team composition (next step)</th><td>0.5</td><td>1.0</td><td>1.5</td></tr>
-          <tr><th>Blind pick risk (the step after)</th><td>0.75</td><td>0.5</td><td>0.3</td></tr>
-        </table>
-      </li>
-      <li>
-        <h3>Team composition</h3>
-        <p>Problems with your team composition are turned into penalties, and the difference before and after adding the candidate is added to its score. Teammates who have not picked yet count as an average champion in their role.</p>
-        <table class="compact">
-          <tr><th>One-sided damage</th><td>How far the AP share falls outside 25–65% × 2.0</td></tr>
-          <tr><th>Not enough CC</th><td>How far the expected number of allies with hard CC falls short of 2.5 × 0.15</td></tr>
-          <tr><th>No frontline</th><td>0.15 × champions picked / 5 (champions Riot tags as Tank count as frontline)</td></tr>
-        </table>
-        <p>Damage and AP share per champion come from match data and are pulled toward the role average when there are few games (by 10 games). Hard CC means stuns, roots, knock-ups, knockbacks, fears, charms, and so on. Slows and silences do not count.</p>
-      </li>
-      <li>
-        <h3>Blind pick risk</h3>
-        <p>While your lane opponent is unknown, champions whose win rate swings a lot by matchup lose points. That dependence (MAE) is the average distance of their win rate in each matchup from their mean, weighted by games.</p>
-        <div class="formula">penalty = weight × 4 × MAE<br><span class="note-inline">4 is the slope of logit near 50%; it converts a win rate difference into a logit difference</span></div>
-      </li>
-      <li>
-        <h3>Estimated win rate</h3>
-        <div class="formula">S = logit(p̂) + Σ weight × δ<br>　　+ composition difference − blind pick risk<br>estimated win rate = σ(S)</div>
-        <p>The five champions with the highest estimate are shown. Your champion pool is your top three champions by mastery, scored the same way.</p>
-      </li>
-      <li>
-        <h3>Showing the reasons</h3>
-        <p>Each term above (opponent, enemies, allies, composition, blind pick) is shown as how many points it moves the estimate. Near 50%, one point of win rate is about 0.04 in logits, so the logit is multiplied by 25. Only terms that move it by at least 1 point are shown, up to three, largest first.</p>
-      </li>
-    </ol>
-
-    <h3 class="sub-heading">Bans</h3>
-    <p class="sub">The app estimates how much banning a champion would raise your team's win rate: the chance of facing it in lane, multiplied by the sum of its strength, how badly your pool does against it, and your own record. The chance and strength combine data from your rank and from all ranks; the lower your rank, the more the all-rank data counts.</p>
-
-    <h3 class="sub-heading">Runes and summoner spells</h3>
-    <p class="sub">From combinations with a pick rate of at least 10% on that champion and role, up to three are shown in order of win rate, pulled toward 50% (by 30 games). The pick rate limit keeps rare setups with lucky win rates off the top. When a keystone has at least 15 games against your opponent, the one that wins most is also shown, and it is given priority when Focus is set to Lane.</p>
-  </div>
+<section id="roles">
+<h2>Step 1. Who is the lane opponent?</h2>
+<p>First, is Zed really going mid? The client does not tell us enemy roles, so we estimate them from where each champion has been played in the past.</p>
+<div class="scroll"><table class="matrix">
+    <tr><th></th><th>Top</th><th>Jungle</th><th>Mid</th><th>Bot</th><th>Support</th></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Jinx.jpg" alt="" width="28" height="28">Jinx</span></td><td>0%</td><td>0%</td><td>0%</td><td><strong>100%</strong></td><td>0%</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Viego.jpg" alt="" width="28" height="28">Viego</span></td><td>1%</td><td><strong>97%</strong></td><td>2%</td><td>0%</td><td>0%</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Nautilus.jpg" alt="" width="28" height="28">Nautilus</span></td><td>0%</td><td>1%</td><td>0%</td><td>0%</td><td><strong>99%</strong></td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Zed.jpg" alt="" width="28" height="28">Zed</span></td><td>4%</td><td>17%</td><td><strong>76%</strong></td><td>2%</td><td>1%</td></tr>
+  </table></div>
+<p>With these four, picking each champion’s most common role is enough. It is not always this easy, though.</p>
+<h3>When all five look like top laners</h3>
+<p>As another example, suppose the enemies are Garen, Volibear, Irelia, Teemo and Shen. Some of these must be off-meta picks, because all five look like top laners.</p>
+<div class="board">
+  <div><h3>Enemy team</h3><div class="seats"><div class="seat"><img class="face" src="../images/champions/Garen.jpg" alt="" width="56" height="56"><b>Garen</b><small>role unknown</small></div><div class="seat"><img class="face" src="../images/champions/Volibear.jpg" alt="" width="56" height="56"><b>Volibear</b><small>role unknown</small></div><div class="seat"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="56" height="56"><b>Irelia</b><small>role unknown</small></div><div class="seat"><img class="face" src="../images/champions/Teemo.jpg" alt="" width="56" height="56"><b>Teemo</b><small>role unknown</small></div><div class="seat"><img class="face" src="../images/champions/Shen.jpg" alt="" width="56" height="56"><b>Shen</b><small>role unknown</small></div></div></div>
+</div>
+<div class="scroll"><table class="matrix">
+    <tr><th></th><th>Top</th><th>Jungle</th><th>Mid</th><th>Bot</th><th>Support</th></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Garen.jpg" alt="" width="28" height="28">Garen</span></td><td><strong>86%</strong></td><td>2%</td><td>11%</td><td>1%</td><td>0%</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Volibear.jpg" alt="" width="28" height="28">Volibear</span></td><td><strong>66%</strong></td><td>29%</td><td>4%</td><td>0%</td><td>1%</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="28" height="28">Irelia</span></td><td><strong>51%</strong></td><td>0%</td><td>47%</td><td>2%</td><td>0%</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Teemo.jpg" alt="" width="28" height="28">Teemo</span></td><td><strong>61%</strong></td><td>17%</td><td>3%</td><td>5%</td><td>14%</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Shen.jpg" alt="" width="28" height="28">Shen</span></td><td><strong>61%</strong></td><td>16%</td><td>1%</td><td>0%</td><td>22%</td></tr>
+  </table></div>
+<p>Indeed, all five are played most often in the top lane. Deciding one champion at a time would give five top laners and no mid opponent. So we compare whole assignments instead, by multiplying together how often each champion is played in its assigned role. Here are the best three.</p>
+<div class="scroll"><table class="matrix">
+    <tr><th>Top</th><th>Jungle</th><th>Mid</th><th>Bot</th><th>Support</th><th>Product</th></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Garen.jpg" alt="" width="28" height="28">Garen</span></td><td><span class="who"><img class="face" src="../images/champions/Volibear.jpg" alt="" width="28" height="28">Volibear</span></td><td><span class="who"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="28" height="28">Irelia</span></td><td><span class="who"><img class="face" src="../images/champions/Teemo.jpg" alt="" width="28" height="28">Teemo</span></td><td><span class="who"><img class="face" src="../images/champions/Shen.jpg" alt="" width="28" height="28">Shen</span></td><td><strong>0.119%</strong></td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="28" height="28">Irelia</span></td><td><span class="who"><img class="face" src="../images/champions/Volibear.jpg" alt="" width="28" height="28">Volibear</span></td><td><span class="who"><img class="face" src="../images/champions/Garen.jpg" alt="" width="28" height="28">Garen</span></td><td><span class="who"><img class="face" src="../images/champions/Teemo.jpg" alt="" width="28" height="28">Teemo</span></td><td><span class="who"><img class="face" src="../images/champions/Shen.jpg" alt="" width="28" height="28">Shen</span></td><td>0.016%</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Teemo.jpg" alt="" width="28" height="28">Teemo</span></td><td><span class="who"><img class="face" src="../images/champions/Volibear.jpg" alt="" width="28" height="28">Volibear</span></td><td><span class="who"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="28" height="28">Irelia</span></td><td><span class="who"><img class="face" src="../images/champions/Garen.jpg" alt="" width="28" height="28">Garen</span></td><td><span class="who"><img class="face" src="../images/champions/Shen.jpg" alt="" width="28" height="28">Shen</span></td><td>0.010%</td></tr>
+  </table></div>
+<p>Multiplying five fractions gives small values, but only their order matters. The first row is about seven times the second, so we take Irelia as the mid opponent. On her own, she is played slightly more in the top lane, but among the other four even Garen, the most frequent in mid, is there only 11% of the time. Looking at everyone together, Irelia is the most natural mid laner.</p>
+<h3>As a formula</h3>
+<p>Here is “choose the assignment with the largest product” written as a formula.</p>
+<div class="formula"><math display="block"><mover accent="true"><mpadded height="0.68em"><mi>π</mi></mpadded><mo stretchy="false">ˆ</mo></mover><mo>=</mo><munder><mrow><mi>arg</mi><mspace width="0.17em"/><mi>max</mi></mrow><mi>π</mi></munder><munder><mo movablelimits="false">∑</mo><mi>c</mi></munder><mi>log</mi><mspace width="0.2em"/><mfrac><mrow><msub><mi>n</mi><mrow><mi>c</mi><mo>,</mo><mi>π</mi><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo></mrow></msub><mo>+</mo><mn>0.5</mn></mrow><mrow><msub><mi>N</mi><mrow><mi>c</mi></mrow></msub><mo>+</mo><mn>2.5</mn></mrow></mfrac></math></div>
+<div class="rows symbols"><table>
+    <tr><th><math><mi>arg</mi><mspace width="0.17em"/><mi>max</mi></math></th><td>Short for “argument of the maximum”. While max is the largest value itself, arg max is the choice that gives that value. In the table above, max is 0.119% and arg max is the assignment in the first row.</td></tr>
+    <tr><th><math><mi>π</mi></math></th><td>An assignment of roles (not the circle constant). π(c) is the role given to champion c. With a hat (^), as on the left side, it is the assignment we choose.</td></tr>
+    <tr><th><math><msub><mi>n</mi><mrow><mi>c</mi><mo>,</mo><mi>π</mi><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo></mrow></msub></math></th><td>How many games champion c was played in that role.</td></tr>
+    <tr><th><math><msub><mi>N</mi><mrow><mi>c</mi></mrow></msub></math></th><td>The total games of champion c over all roles.</td></tr>
+  </table></div>
+<p>The fraction is “how often the champion is played in that role”. We add logs instead of multiplying because that is more stable than multiplying small numbers again and again, and it selects the same assignment. The 0.5, and the 2.5 that covers all five roles, keep the fraction from being 0 for a role the champion has never played, where the log would be undefined.</p>
+<p>Back in our draft, the result is Jinx bot, Viego jungle, Nautilus support, and Zed mid. If the guess is wrong, the lane opponent can be set on screen, and the rest is worked out again around it.</p>
+<h3>Why not the Hungarian algorithm?</h3>
+<p>Pairing people with jobs one to one so that the total score is highest is known as the assignment problem. The classic solution is the Hungarian algorithm, which always finds the best assignment without trying every combination.</p>
+<p>The number of combinations explodes as the group grows. Ten people already give about 3.6 million, while the work of the Hungarian algorithm grows only with roughly the cube of the number of people. A draft, however, has at most five champions, so there are only 5! = 120 combinations. At this size, trying them all is instant and the code is shorter, so that is what the app does.</p>
 </section>
 
-<section class="band">
-  <div class="wrap narrow">
-    <h2 class="band-title">What it does on your PC</h2>
-    <table>
-      <tr><th>What it reads</th><td>Only information the LoL client makes available on the same PC, such as champion select, champion mastery, your solo queue rank, and match history. It does not read the game screen or memory.</td></tr>
-      <tr><th>What it changes</th><td>Only what you ask for with a button. Select selects a champion, and Apply sets runes or summoner spells. The app never locks in or confirms a ban.</td></tr>
-      <tr><th>What it sends</th><td>Only when you submit feedback: your message, plus the log and screenshot if you choose to attach them, are sent to the developer. All other traffic is downloading suggestion data and game images, and checking for and downloading new versions.</td></tr>
-      <tr><th>Where it stores files</th><td>Settings, downloaded data, and your match record are in <code>%LocalAppData%\LoLDraftAssistance</code>, and logs are in <code>%AppData%\LoLDraftAssistance</code>. The installer puts the app itself in <code>%LocalAppData%\Programs\LoLDraftAssistance</code>.</td></tr>
-      <tr><th>When offline</th><td>It uses the data from the last download. Only the first start needs a connection.</td></tr>
-    </table>
+<section id="winrate">
+<h2>Step 2. Look up win rates against Zed</h2>
+<p>Now that we know the opponent, we look up how our three candidates have done against Zed. Counting matches during champion select would be far too slow, so the numbers are prepared in advance.</p>
+<figure>
+  <div class="system">
+    <div><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="20" cy="9" rx="13" ry="5"/><path d="M7 9v22c0 3 6 5 13 5s13-2 13-5V9M7 20c0 3 6 5 13 5s13-2 13-5"/></svg><b>Collect</b>Fetches ranked matches on the Japan server from the Riot API. For some matches it also reads the timeline.<br><code>Go</code></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 35h30M10 35V22M18 35V12M26 35V17M34 35V6"/></svg><b>Aggregate</b>Counts results per role and combination, and fits the laning and teamfight models. Updated every 6 hours.<br><code>Go</code></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div><img src="../icon.svg" alt=""><b>Infer</b>Reads the draft every second from the LoL client’s local API and scores the candidates.<br><code>C#</code> <code>WPF</code></div>
   </div>
+</figure>
+<p>The app receives only the finished numbers and does everything after that on your PC. Your draft is never sent anywhere automatically. There are three kinds of records, and the steps below use each in turn.</p>
+<div class="scroll"><table>
+    <tr><th>Data</th><th>Used for</th></tr>
+    <tr><td>Match results</td><td>Base win rates, matchups, pairings with allies, runes, spells</td></tr>
+    <tr><td>Laning records</td><td>Gold and XP differences at 10 and 15 minutes</td></tr>
+    <tr><td>Teamfight records</td><td>Teamfight participation, strength, and how champion types combine</td></tr>
+  </table></div>
+<p>Here are the win rates against Zed.</p>
+<div class="progress">
+  <div class="progress-label">So far<span>vs. Zed</span></div>
+  <div class="progress-item"><img class="face" src="../images/champions/Ahri.jpg" alt="" width="44" height="44"><div><span>Ahri</span><b>46%</b><small>~1,000 games</small></div></div>
+  <div class="progress-item"><img class="face" src="../images/champions/Viktor.jpg" alt="" width="44" height="44"><div><span>Viktor</span><b>55%</b><small>~570 games</small></div></div>
+  <div class="progress-item best"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="44" height="44"><div><span>Irelia</span><b>61%</b><small>~270 games</small></div></div>
+</div>
+<p>Irelia looks like the winner. But she has only about a quarter as many games as Ahri. Can we trust her 61% as much as Ahri’s 46%?</p>
 </section>
+
+<section id="matchup">
+<h2>Step 3. Remove base strength and luck</h2>
+<p>A win rate against Zed mixes the matchup itself with the champion’s overall strength and with luck. To isolate the matchup, we remove those two in turn.</p>
+<h3>Subtract base strength</h3>
+<p>Irelia wins about 52% of her mid games no matter who she faces, and Zed wins about 50%. So even with no matchup effect at all, she should beat Zed slightly more than half the time. We call this “what should happen without a matchup effect” the expected win rate, e.</p>
+<h3>Logits: win rates you can add and subtract</h3>
+<p>To get e, we need the difference in strength between the two champions. Raw win rates do not add and subtract well: keep adding 10 points and you eventually pass 100%. So we convert them to logits (log odds), the logarithm of how many times more likely a win is than a loss. An even game is 0, an advantage is positive, and a disadvantage is negative. σ (the sigmoid function) is the inverse and turns a logit back into a win rate.</p>
+<div class="formula"><math display="block"><mi>logit</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mi>p</mi><mo lspace="0" rspace="0">)</mo></mrow><mo>=</mo><mi>ln</mi><mspace width="0.2em"/><mfrac><mrow><mi>p</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow></mfrac></math><math display="block"><mi>σ</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mi>x</mi><mo lspace="0" rspace="0">)</mo></mrow><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1</mn><mo>+</mo><mi>exp</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mo form="prefix">−</mo><mi>x</mi><mo lspace="0" rspace="0">)</mo></mrow></mrow></mfrac><mspace width="1.5em"/><mtext class="math-note">inverse of logit</mtext></math></div>
+<div class="scroll"><table class="numbers">
+    <tr><th>Win rate</th><td>20%</td><td>40%</td><td>50%</td><td>60%</td><td>80%</td></tr>
+    <tr><th>logit</th><td>−1.39</td><td>−0.41</td><td>0</td><td>+0.41</td><td>+1.39</td></tr>
+  </table></div>
+<p>The difference in strength is now a plain subtraction.</p>
+<div class="formula"><math display="block"><mi>e</mi><mo>=</mo><mi>σ</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mi>logit</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><msub><mover accent="true"><mpadded height="0.68em"><mi>p</mi></mpadded><mo stretchy="false">ˆ</mo></mover><mrow><mtext>me</mtext></mrow></msub><mo lspace="0" rspace="0">)</mo></mrow><mo>−</mo><mi>logit</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><msub><mover accent="true"><mpadded height="0.68em"><mi>p</mi></mpadded><mo stretchy="false">ˆ</mo></mover><mrow><mtext>enemy</mtext></mrow></msub><mo lspace="0" rspace="0">)</mo></mrow><mo lspace="0" rspace="0">)</mo></mrow></math></div>
+<p>For Irelia against Zed, e comes to about 52%. The gap of roughly 9 points to the actual 61% is “matchup or luck.” Here <math><mover accent="true"><mpadded height="0.68em"><mi>p</mi></mpadded><mo stretchy="false">ˆ</mo></mover></math> is the win rate over all games, itself steadied by mixing in 200 games’ worth of 50% results. The formula has the same form as the Bradley–Terry model, which estimates strength from head-to-head results.</p>
+<h3>Discount luck</h3>
+<p>How much of the remaining gap is luck depends on the number of games. The fewer there are, the closer we pull the win rate back to e. Concretely, we mix in 40 games that went exactly as e predicts. In Bayesian terms, this is the posterior mean under a Beta(40e, 40(1−e)) prior.</p>
+<div class="formula"><math display="block"><mover accent="true"><mpadded height="0.68em"><mi>p</mi></mpadded><mo stretchy="false">˜</mo></mover><mo>=</mo><mfrac><mrow><mtext>wins</mtext><mo>+</mo><mn>40</mn><mi>e</mi></mrow><mrow><mtext>games</mtext><mo>+</mo><mn>40</mn></mrow></mfrac></math><math display="block"><mi>δ</mi><mo>=</mo><mi>logit</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mover accent="true"><mpadded height="0.68em"><mi>p</mi></mpadded><mo stretchy="false">˜</mo></mover><mo lspace="0" rspace="0">)</mo></mrow><mo>−</mo><mi>logit</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mi>e</mi><mo lspace="0" rspace="0">)</mo></mrow></math></div>
+<p>δ is what we were after: the matchup alone. Here it is for our three candidates, with Talon added for comparison because he has few games against Zed.</p>
+<div class="scroll"><table class="matrix">
+    <tr><th>vs. Zed</th><th>Games</th><th>Actual</th><th>Expected e</th><th>Adjusted</th><th>Matchup δ × 25</th></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Ahri.jpg" alt="" width="28" height="28">Ahri</span></td><td>~1,000 games</td><td>46%</td><td>48%</td><td>46%</td><td>−2.5</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Viktor.jpg" alt="" width="28" height="28">Viktor</span></td><td>~570 games</td><td>55%</td><td>50%</td><td>54%</td><td>+4.2</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="28" height="28">Irelia</span></td><td>~270 games</td><td>61%</td><td>52%</td><td>60%</td><td>+8.1</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Talon.jpg" alt="" width="28" height="28">Talon</span></td><td>~70 games</td><td>33%</td><td>51%</td><td>40%</td><td>−11.2</td></tr>
+  </table></div>
+<p>We multiply δ by 25 to make it readable: near a 50% win rate, 0.04 in logits is roughly one percentage point. All scores below use this unit.</p>
+<p>Talon’s 33%, from only about 70 games, was pulled back to 40%. Irelia’s 61%, from about 270 games, only moved to 60%. So the answer to the question in step 2 is: yes, we can mostly trust it.</p>
+<figure>
+  <div class="figure-title">The fewer the games, the bigger the discount</div>
+  <div class="legend"><span><i class="series-1"></i>Actual win rate</span><span><i class="series-2"></i>Adjusted</span></div>
+  <div class="plot wide"><svg viewBox="0 0 740 378" role="img" aria-label="The fewer the games, the bigger the discount">
+    <line x1="152" x2="152" y1="34" y2="326" class="grid"/>
+    <text x="152" y="346" class="small" text-anchor="middle">−30</text>
+    <line x1="238" x2="238" y1="34" y2="326" class="grid"/>
+    <text x="238" y="346" class="small" text-anchor="middle">−20</text>
+    <line x1="324" x2="324" y1="34" y2="326" class="grid"/>
+    <text x="324" y="346" class="small" text-anchor="middle">−10</text>
+    <line x1="410" x2="410" y1="34" y2="326" class="axis"/>
+    <text x="410" y="346" class="small" text-anchor="middle">0</text>
+    <line x1="496" x2="496" y1="34" y2="326" class="grid"/>
+    <text x="496" y="346" class="small" text-anchor="middle">+10</text>
+    <line x1="582" x2="582" y1="34" y2="326" class="grid"/>
+    <text x="582" y="346" class="small" text-anchor="middle">+20</text>
+    <line x1="668" x2="668" y1="34" y2="326" class="grid"/>
+    <text x="668" y="346" class="small" text-anchor="middle">+30</text>
+    <text x="104" y="22" class="small" text-anchor="end">Games</text>
+    <text x="104" y="66" text-anchor="end">1–9</text>
+    <rect x="132.2" y="44" width="555.6" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="1–9 / Actual win rate: ±32"/>
+    <rect x="370.4" y="62" width="79.1" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="1–9 / Adjusted: ±5"/>
+    <text x="695.8" y="56" class="small">±32</text>
+    <text x="104" y="113" text-anchor="end">10–29</text>
+    <rect x="229.4" y="91" width="361.2" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="10–29 / Actual win rate: ±21"/>
+    <rect x="360.1" y="109" width="99.8" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="10–29 / Adjusted: ±6"/>
+    <text x="598.6" y="103" class="small">±21</text>
+    <text x="104" y="160" text-anchor="end">30–99</text>
+    <rect x="308.5" y="138" width="203.0" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="30–99 / Actual win rate: ±12"/>
+    <rect x="354.1" y="156" width="111.8" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="30–99 / Adjusted: ±6"/>
+    <text x="519.5" y="150" class="small">±12</text>
+    <text x="104" y="207" text-anchor="end">100–299</text>
+    <rect x="351.5" y="185" width="117.0" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="100–299 / Actual win rate: ±7"/>
+    <rect x="363.6" y="203" width="92.9" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="100–299 / Adjusted: ±5"/>
+    <text x="476.5" y="197" class="small">±7</text>
+    <text x="104" y="254" text-anchor="end">300–999</text>
+    <rect x="370.4" y="232" width="79.1" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="300–999 / Actual win rate: ±5"/>
+    <rect x="374.7" y="250" width="70.5" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="300–999 / Adjusted: ±4"/>
+    <text x="457.6" y="244" class="small">±5</text>
+    <text x="104" y="301" text-anchor="end">1,000–</text>
+    <rect x="384.2" y="279" width="51.6" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="1,000– / Actual win rate: ±3"/>
+    <rect x="384.2" y="297" width="51.6" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="1,000– / Adjusted: ±3"/>
+    <text x="443.8" y="291" class="small">±3</text>
+    <text x="410" y="368" class="small" text-anchor="middle">Deviation from the expected win rate e (points)</text>
+  </svg></div>
+  <div class="plot narrow"><svg viewBox="0 0 360 352" role="img" aria-label="The fewer the games, the bigger the discount">
+    <line x1="83" x2="83" y1="34" y2="326" class="grid"/>
+    <text x="83" y="346" class="small" text-anchor="middle">−30</text>
+    <line x1="141.5" x2="141.5" y1="34" y2="326" class="grid"/>
+    <text x="141.5" y="346" class="small" text-anchor="middle">−15</text>
+    <line x1="200" x2="200" y1="34" y2="326" class="axis"/>
+    <text x="200" y="346" class="small" text-anchor="middle">0</text>
+    <line x1="258.5" x2="258.5" y1="34" y2="326" class="grid"/>
+    <text x="258.5" y="346" class="small" text-anchor="middle">+15</text>
+    <line x1="317" x2="317" y1="34" y2="326" class="grid"/>
+    <text x="317" y="346" class="small" text-anchor="middle">+30</text>
+    <text x="0" y="20" class="small">Games</text>
+    <text x="62" y="66" text-anchor="end">1–9</text>
+    <rect x="74.0" y="44" width="251.9" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="1–9 / Actual win rate: ±32"/>
+    <rect x="182.1" y="62" width="35.9" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="1–9 / Adjusted: ±5"/>
+    <text x="331" y="56" class="small">±32</text>
+    <text x="62" y="113" text-anchor="end">10–29</text>
+    <rect x="118.1" y="91" width="163.8" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="10–29 / Actual win rate: ±21"/>
+    <rect x="177.4" y="109" width="45.2" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="10–29 / Adjusted: ±6"/>
+    <text x="286.9" y="103" class="small">±21</text>
+    <text x="62" y="160" text-anchor="end">30–99</text>
+    <rect x="154.0" y="138" width="92.0" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="30–99 / Actual win rate: ±12"/>
+    <rect x="174.7" y="156" width="50.7" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="30–99 / Adjusted: ±6"/>
+    <text x="251" y="150" class="small">±12</text>
+    <text x="62" y="207" text-anchor="end">100–299</text>
+    <rect x="173.5" y="185" width="53.0" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="100–299 / Actual win rate: ±7"/>
+    <rect x="178.9" y="203" width="42.1" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="100–299 / Adjusted: ±5"/>
+    <text x="231.5" y="197" class="small">±7</text>
+    <text x="62" y="254" text-anchor="end">300–999</text>
+    <rect x="182.1" y="232" width="35.9" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="300–999 / Actual win rate: ±5"/>
+    <rect x="184.0" y="250" width="32.0" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="300–999 / Adjusted: ±4"/>
+    <text x="222.9" y="244" class="small">±5</text>
+    <text x="62" y="301" text-anchor="end">1,000–</text>
+    <rect x="188.3" y="279" width="23.4" height="14" rx="4" class="mark series-1" tabindex="0" data-tip="1,000– / Actual win rate: ±3"/>
+    <rect x="188.3" y="297" width="23.4" height="14" rx="4" class="mark series-2" tabindex="0" data-tip="1,000– / Adjusted: ±3"/>
+    <text x="216.7" y="291" class="small">±3</text>
+  </svg><div class="plot-text">Deviation from the expected win rate e (points)</div></div>
+  <figcaption>Not just Zed: the 5th to 95th percentile of the deviation over about 30,000 lane matchups in all roles. Each matchup is counted from both sides, so the ranges are symmetric.</figcaption>
+  <details><summary>Show the numbers as a table</summary><div class="scroll"><table>
+    <tr><th>Games</th><th>Actual win rate</th><th>Adjusted</th></tr>
+    <tr><td>1–9</td><td>±32</td><td>±5</td></tr>
+    <tr><td>10–29</td><td>±21</td><td>±6</td></tr>
+    <tr><td>30–99</td><td>±12</td><td>±6</td></tr>
+    <tr><td>100–299</td><td>±7</td><td>±5</td></tr>
+    <tr><td>300–999</td><td>±5</td><td>±4</td></tr>
+    <tr><td>1,000–</td><td>±3</td><td>±3</td></tr>
+  </table></div></details>
+</figure>
+<p>There is no cutoff such as “ignore anything under 100 games.” With few records, δ simply approaches 0, so “no data” and “an even matchup” blend into each other naturally. In code it is only a few lines.</p>
+<pre><code><i>// One matchup. With no games, actual == expected and this returns 0</i>
+<b>double</b> MatchupError(<b>int</b> wins, <b>int</b> games, <b>double</b> expected)
+{
+    <b>const double</b> PRIOR_GAMES = 40;
+    <b>double</b> actual = (wins + expected * PRIOR_GAMES) / (games + PRIOR_GAMES);
+    <b>return</b> Logit(actual) - Logit(expected);
+}</code></pre>
+<div class="progress">
+  <div class="progress-label">So far<span>Matchup vs. Zed</span></div>
+  <div class="progress-item"><img class="face" src="../images/champions/Ahri.jpg" alt="" width="44" height="44"><div><span>Ahri</span><b>−2.5</b><small></small></div></div>
+  <div class="progress-item"><img class="face" src="../images/champions/Viktor.jpg" alt="" width="44" height="44"><div><span>Viktor</span><b>+4.2</b><small></small></div></div>
+  <div class="progress-item best"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="44" height="44"><div><span>Irelia</span><b>+8.1</b><small></small></div></div>
+</div>
+</section>
+
+<section id="score">
+<h2>Step 4. Add allies and the other enemies</h2>
+<p>We know the matchup with Zed, but the game is not one against one. The effects of the other six champions, such as Caitlyn and Viego, are found the same way as in step 3. For allies, the subtraction in the expected win rate simply becomes an addition.</p>
+<div class="formula"><math display="block"><mi>e</mi><mo>=</mo><mi>σ</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mi>logit</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><msub><mover accent="true"><mpadded height="0.68em"><mi>p</mi></mpadded><mo stretchy="false">ˆ</mo></mover><mrow><mtext>me</mtext></mrow></msub><mo lspace="0" rspace="0">)</mo></mrow><mo>+</mo><mi>logit</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><msub><mover accent="true"><mpadded height="0.68em"><mi>p</mi></mpadded><mo stretchy="false">ˆ</mo></mover><mrow><mtext>ally</mtext></mrow></msub><mo lspace="0" rspace="0">)</mo></mrow><mo lspace="0" rspace="0">)</mo></mrow></math></div>
+<p>Everything is a logit, so we just add it all to the base win rate and convert back at the end.</p>
+<div class="formula"><span class="terms"><math displaystyle="true"><mi>S</mi><mo>=</mo><mi>logit</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mover accent="true"><mpadded height="0.68em"><mi>p</mi></mpadded><mo stretchy="false">ˆ</mo></mover><mo lspace="0" rspace="0">)</mo></mrow></math> <math displaystyle="true"><mo form="infix">+</mo><munder><mo movablelimits="false">∑</mo><mi>i</mi></munder><msub><mi>w</mi><mrow><mi>i</mi></mrow></msub><msub><mi>δ</mi><mrow><mi>i</mi></mrow></msub></math> <math displaystyle="true"><mo form="infix">+</mo><msub><mi mathvariant="normal">Δ</mi><mrow><mtext>composition</mtext></mrow></msub></math> <math displaystyle="true"><mo form="infix">−</mo><mtext>blind pick risk</mtext></math></span><math display="block"><mtext>estimated win rate</mtext><mo>=</mo><mi>σ</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mi>S</mi><mo lspace="0" rspace="0">)</mo></mrow></math></div>
+<p>The weight w reflects how much two champions interact: 1.0 for the lane opponent, 0.8 for a bot lane partner, 0.4 for other allies, and 0.35 for other enemies. Adding all nine δ at 1.0 would count effects that are not independent several times over.</p>
+<figure>
+  <div class="figure-title">How Viktor reaches an estimated 54%</div>
+  <div class="legend"><span><i class="series-1"></i>Raises</span><span><i class="series-2"></i>Lowers</span><span><i class="total"></i>Total</span></div>
+  <div class="plot wide"><svg viewBox="0 0 740 414" role="img" aria-label="How Viktor reaches an estimated 54%">
+    <line x1="190" x2="190" y1="14" y2="362" class="axis"/>
+    <text x="190" y="382" class="small" text-anchor="middle">0</text>
+    <line x1="252" x2="252" y1="14" y2="362" class="grid"/>
+    <text x="252" y="382" class="small" text-anchor="middle">1</text>
+    <line x1="314" x2="314" y1="14" y2="362" class="grid"/>
+    <text x="314" y="382" class="small" text-anchor="middle">2</text>
+    <line x1="376" x2="376" y1="14" y2="362" class="grid"/>
+    <text x="376" y="382" class="small" text-anchor="middle">3</text>
+    <line x1="438" x2="438" y1="14" y2="362" class="grid"/>
+    <text x="438" y="382" class="small" text-anchor="middle">4</text>
+    <line x1="500" x2="500" y1="14" y2="362" class="grid"/>
+    <text x="500" y="382" class="small" text-anchor="middle">5</text>
+    <line x1="562" x2="562" y1="14" y2="362" class="grid"/>
+    <text x="562" y="382" class="small" text-anchor="middle">6</text>
+    <line x1="624" x2="624" y1="14" y2="362" class="grid"/>
+    <text x="624" y="382" class="small" text-anchor="middle">7</text>
+    <image href="../images/champions/Viktor.jpg" x="154" y="18" width="24" height="24"/>
+    <text x="144" y="35" text-anchor="end">Base win rate</text>
+    <path d="M190 20h21.4q4 0 4 4v12q0 4 -4 4h-21.4z" class="mark series-1" tabindex="0" data-tip="Base win rate: +0.4"/>
+    <text x="223.4" y="35">+0.4</text>
+    <line x1="215.4" x2="215.4" y1="40" y2="54" class="axis"/>
+    <image href="../images/champions/Zed.jpg" x="154" y="52" width="24" height="24"/>
+    <text x="144" y="69" text-anchor="end">Enemy team Zed</text>
+    <path d="M215.4 54h257.6q4 0 4 4v12q0 4 -4 4h-257.6z" class="mark series-1" tabindex="0" data-tip="Enemy team Zed: +4.2"/>
+    <text x="485.1" y="69">+4.2</text>
+    <line x1="477.1" x2="477.1" y1="74" y2="88" class="axis"/>
+    <image href="../images/champions/Viego.jpg" x="154" y="86" width="24" height="24"/>
+    <text x="144" y="103" text-anchor="end">Enemy team Viego</text>
+    <path d="M477.1 88h18.3q4 0 4 4v12q0 4 -4 4h-18.3z" class="mark series-1" tabindex="0" data-tip="Enemy team Viego: +0.4"/>
+    <text x="507.4" y="103">+0.4</text>
+    <line x1="499.4" x2="499.4" y1="108" y2="122" class="axis"/>
+    <image href="../images/champions/Jinx.jpg" x="154" y="120" width="24" height="24"/>
+    <text x="144" y="137" text-anchor="end">Enemy team Jinx</text>
+    <path d="M499.4 122h-15.2q-4 0 -4 4v12q0 4 4 4h15.2z" class="mark series-2" tabindex="0" data-tip="Enemy team Jinx: −0.3"/>
+    <text x="507.4" y="137">−0.3</text>
+    <line x1="480.2" x2="480.2" y1="142" y2="156" class="axis"/>
+    <image href="../images/champions/Nautilus.jpg" x="154" y="154" width="24" height="24"/>
+    <text x="144" y="171" text-anchor="end">Enemy team Nautilus</text>
+    <path d="M480.2 156h17.1q4 0 4 4v12q0 4 -4 4h-17.1z" class="mark series-1" tabindex="0" data-tip="Enemy team Nautilus: +0.3"/>
+    <text x="509.2" y="171">+0.3</text>
+    <line x1="501.2" x2="501.2" y1="176" y2="190" class="axis"/>
+    <image href="../images/champions/Caitlyn.jpg" x="154" y="188" width="24" height="24"/>
+    <text x="144" y="205" text-anchor="end">Your team Caitlyn</text>
+    <path d="M501.2 190h15.8q4 0 4 4v12q0 4 -4 4h-15.8z" class="mark series-1" tabindex="0" data-tip="Your team Caitlyn: +0.3"/>
+    <text x="529.1" y="205">+0.3</text>
+    <line x1="521.1" x2="521.1" y1="210" y2="224" class="axis"/>
+    <image href="../images/champions/LeeSin.jpg" x="154" y="222" width="24" height="24"/>
+    <text x="144" y="239" text-anchor="end">Your team Lee Sin</text>
+    <path d="M521.1 224h38.8q4 0 4 4v12q0 4 -4 4h-38.8z" class="mark series-1" tabindex="0" data-tip="Your team Lee Sin: +0.7"/>
+    <text x="571.9" y="239">+0.7</text>
+    <line x1="563.9" x2="563.9" y1="244" y2="258" class="axis"/>
+    <image href="../images/champions/Lulu.jpg" x="154" y="256" width="24" height="24"/>
+    <text x="144" y="273" text-anchor="end">Your team Lulu</text>
+    <path d="M563.9 258h-57.4q-4 0 -4 4v12q0 4 4 4h57.4z" class="mark series-2" tabindex="0" data-tip="Your team Lulu: −1.0"/>
+    <text x="571.9" y="273">−1.0</text>
+    <line x1="502.5" x2="502.5" y1="278" y2="292" class="axis"/>
+    <text x="178" y="307" text-anchor="end">Team composition</text>
+    <path d="M502.5 292h-42.5q-4 0 -4 4v12q0 4 4 4h42.5z" class="mark series-2" tabindex="0" data-tip="Team composition: −0.8"/>
+    <text x="510.5" y="307">−0.8</text>
+    <line x1="456.0" x2="456.0" y1="312" y2="326" class="axis"/>
+    <text x="178" y="341" class="strong" text-anchor="end">Total</text>
+    <path d="M190 326h262.0q4 0 4 4v12q0 4 -4 4h-262.0z" class="mark total" tabindex="0" data-tip="+4.3 → about 54%"/>
+    <text x="464" y="341" class="strong">+4.3 → about 54%</text>
+    <text x="407" y="404" class="small" text-anchor="middle">Logit × 25 (roughly points, near 50%)</text>
+  </svg></div>
+  <div class="plot narrow"><svg viewBox="0 0 360 404" role="img" aria-label="How Viktor reaches an estimated 54%">
+    <line x1="164" x2="164" y1="14" y2="378" class="axis"/>
+    <text x="164" y="398" class="small" text-anchor="middle">0</text>
+    <line x1="189.5" x2="189.5" y1="14" y2="378" class="grid"/>
+    <text x="189.5" y="398" class="small" text-anchor="middle">1</text>
+    <line x1="215" x2="215" y1="14" y2="378" class="grid"/>
+    <text x="215" y="398" class="small" text-anchor="middle">2</text>
+    <line x1="240.5" x2="240.5" y1="14" y2="378" class="grid"/>
+    <text x="240.5" y="398" class="small" text-anchor="middle">3</text>
+    <line x1="266" x2="266" y1="14" y2="378" class="grid"/>
+    <text x="266" y="398" class="small" text-anchor="middle">4</text>
+    <line x1="291.5" x2="291.5" y1="14" y2="378" class="grid"/>
+    <text x="291.5" y="398" class="small" text-anchor="middle">5</text>
+    <line x1="317" x2="317" y1="14" y2="378" class="grid"/>
+    <text x="317" y="398" class="small" text-anchor="middle">6</text>
+    <image href="../images/champions/Viktor.jpg" x="132" y="18" width="24" height="24"/>
+    <text x="126" y="35" class="small label" text-anchor="end">Base win rate</text>
+    <path d="M164 20h6.5q4 0 4 4v12q0 4 -4 4h-6.5z" class="mark series-1" tabindex="0" data-tip="Base win rate: +0.4"/>
+    <text x="180.5" y="35" class="small label">+0.4</text>
+    <line x1="174.5" x2="174.5" y1="40" y2="54" class="axis"/>
+    <image href="../images/champions/Zed.jpg" x="132" y="52" width="24" height="24"/>
+    <text x="126" y="69" class="small label" text-anchor="end">Enemy team Zed</text>
+    <path d="M174.5 54h103.6q4 0 4 4v12q0 4 -4 4h-103.6z" class="mark series-1" tabindex="0" data-tip="Enemy team Zed: +4.2"/>
+    <text x="288.1" y="69" class="small label">+4.2</text>
+    <line x1="282.1" x2="282.1" y1="74" y2="88" class="axis"/>
+    <image href="../images/champions/Viego.jpg" x="132" y="86" width="24" height="24"/>
+    <text x="126" y="103" class="small label" text-anchor="end">Enemy team Viego</text>
+    <path d="M282.1 88h5.2q4 0 4 4v12q0 4 -4 4h-5.2z" class="mark series-1" tabindex="0" data-tip="Enemy team Viego: +0.4"/>
+    <text x="297.2" y="103" class="small label">+0.4</text>
+    <line x1="291.2" x2="291.2" y1="108" y2="122" class="axis"/>
+    <image href="../images/champions/Jinx.jpg" x="132" y="120" width="24" height="24"/>
+    <text x="126" y="137" class="small label" text-anchor="end">Enemy team Jinx</text>
+    <path d="M291.2 122h-4.0q-3.9525 0 -3.9525 3.9525v12.095q0 3.9525 3.9525 3.9525h4.0z" class="mark series-2" tabindex="0" data-tip="Enemy team Jinx: −0.3"/>
+    <text x="297.2" y="137" class="small label">−0.3</text>
+    <line x1="283.3" x2="283.3" y1="142" y2="156" class="axis"/>
+    <image href="../images/champions/Nautilus.jpg" x="132" y="154" width="24" height="24"/>
+    <text x="126" y="171" class="small label" text-anchor="end">Enemy team Nautilus</text>
+    <path d="M283.3 156h4.7q4 0 4 4v12q0 4 -4 4h-4.7z" class="mark series-1" tabindex="0" data-tip="Enemy team Nautilus: +0.3"/>
+    <text x="298" y="171" class="small label">+0.3</text>
+    <line x1="292.0" x2="292.0" y1="176" y2="190" class="axis"/>
+    <image href="../images/champions/Caitlyn.jpg" x="132" y="188" width="24" height="24"/>
+    <text x="126" y="205" class="small label" text-anchor="end">Your team Caitlyn</text>
+    <path d="M292 190h4.2q4 0 4 4v12q0 4 -4 4h-4.2z" class="mark series-1" tabindex="0" data-tip="Your team Caitlyn: +0.3"/>
+    <text x="306.2" y="205" class="small label">+0.3</text>
+    <line x1="300.2" x2="300.2" y1="210" y2="224" class="axis"/>
+    <image href="../images/champions/LeeSin.jpg" x="132" y="222" width="24" height="24"/>
+    <text x="126" y="239" class="small label" text-anchor="end">Your team Lee Sin</text>
+    <path d="M300.2 224h13.6q4 0 4 4v12q0 4 -4 4h-13.6z" class="mark series-1" tabindex="0" data-tip="Your team Lee Sin: +0.7"/>
+    <text x="323.8" y="239" class="small label">+0.7</text>
+    <line x1="317.8" x2="317.8" y1="244" y2="258" class="axis"/>
+    <image href="../images/champions/Lulu.jpg" x="132" y="256" width="24" height="24"/>
+    <text x="126" y="273" class="small label" text-anchor="end">Your team Lulu</text>
+    <path d="M317.8 258h-21.2q-4 0 -4 4v12q0 4 4 4h21.2z" class="mark series-2" tabindex="0" data-tip="Your team Lulu: −1.0"/>
+    <text x="323.8" y="273" class="small label">−1.0</text>
+    <line x1="292.5" x2="292.5" y1="278" y2="292" class="axis"/>
+    <text x="156" y="307" class="small label" text-anchor="end">Team composition</text>
+    <path d="M292.5 292h-15.1q-4 0 -4 4v12q0 4 4 4h15.1z" class="mark series-2" tabindex="0" data-tip="Team composition: −0.8"/>
+    <text x="298.5" y="307" class="small label">−0.8</text>
+    <line x1="273.4" x2="273.4" y1="312" y2="326" class="axis"/>
+    <text x="156" y="341" class="strong" text-anchor="end">Total</text>
+    <path d="M164 326h105.4q4 0 4 4v12q0 4 -4 4h-105.4z" class="mark total" tabindex="0" data-tip="+4.3 → about 54%"/>
+    <text x="168" y="365" class="strong">+4.3 → about 54%</text>
+  </svg><div class="plot-text">Logit × 25 (roughly points, near 50%)</div></div>
+  <figcaption>Calculated from all ranks with Focus set to Win rate. Because of rounding, the items may not add up exactly to the total.</figcaption>
+</figure>
+<p>Put the same sums side by side and you can see where the three candidates differ. The reasons shown in the app are simply the largest entries of this table.</p>
+<div class="scroll"><table class="matrix trio">
+    <tr><th></th><th><span class="who"><img class="face" src="../images/champions/Ahri.jpg" alt="" width="28" height="28">Ahri</span></th><th><span class="who"><img class="face" src="../images/champions/Viktor.jpg" alt="" width="28" height="28">Viktor</span></th><th><span class="who"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="28" height="28">Irelia</span></th></tr>
+    <tr><td>Base win rate</td><td>−1.6</td><td>+0.4</td><td>+2.1</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Zed.jpg" alt="" width="24" height="24">Enemy team Zed</span></td><td>−2.5</td><td>+4.2</td><td><strong>+8.1</strong></td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Viego.jpg" alt="" width="24" height="24">Enemy team Viego</span></td><td>0.0</td><td>+0.4</td><td>−0.3</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Jinx.jpg" alt="" width="24" height="24">Enemy team Jinx</span></td><td>−0.2</td><td>−0.3</td><td>−0.2</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Nautilus.jpg" alt="" width="24" height="24">Enemy team Nautilus</span></td><td>−0.8</td><td>+0.3</td><td>0.0</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Caitlyn.jpg" alt="" width="24" height="24">Your team Caitlyn</span></td><td>−0.1</td><td>+0.3</td><td>+0.7</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/LeeSin.jpg" alt="" width="24" height="24">Your team Lee Sin</span></td><td>+0.3</td><td>+0.7</td><td>+0.2</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Lulu.jpg" alt="" width="24" height="24">Your team Lulu</span></td><td>−0.1</td><td>−1.0</td><td>+1.7</td></tr>
+    <tr><td>Team composition</td><td>−0.8</td><td>−0.8</td><td>−1.8</td></tr>
+    <tr><td><strong>Estimated win rate</strong></td><td><strong>44%</strong></td><td><strong>54%</strong></td><td><strong>60%</strong></td></tr>
+  </table></div>
+<p>Irelia loses points for team composition, but thanks to her large edge over Zed and a good pairing with Lulu she ranks 1st of 45. Viktor comes 6th. Ahri loses points on both her base win rate and the Zed matchup, and ends up 39th.</p>
+<h3>Team composition</h3>
+<p>Problems with your team composition are turned into penalties, and the difference before and after adding the candidate is added to its score. Teammates who have not picked yet count as an average champion in their role.</p>
+<div class="rows"><table>
+    <tr><th>One-sided damage</th><td>How far the AP share falls outside 25–65% × 2.0</td></tr>
+    <tr><th>Not enough CC</th><td>How far the expected number of allies with hard CC falls short of 2.5 × 0.15</td></tr>
+    <tr><th>No frontline</th><td>0.15 × champions picked / 5 (champions Riot tags as Tank count as frontline)</td></tr>
+  </table></div>
+<p>Damage and AP share per champion come from match data and are pulled toward the role average when there are few games (by 10 games). Hard CC means stuns, roots, knock-ups, knockbacks, fears, charms, and so on. Slows and silences do not count.</p>
+<p>In this draft, the allies Caitlyn and Lee Sin deal mostly physical damage. Adding Irelia, who also does, leaves the team short of AP and costs her 1.0. None of the three candidates is a tank, so each also loses 0.8. “Team composition” in the table is the sum of these.</p>
+<h3>What if Zed had not been shown yet?</h3>
+<p>If you had to pick first, there would be no δ against Zed to compute. Instead, a champion loses points for how much its win rate swings from opponent to opponent. The swing is the mean absolute deviation (MAE) of its matchup win rates, weighted by games.</p>
+<div class="formula"><math display="block"><mtext>blind pick risk</mtext><mo>=</mo><mi>w</mi><mo>×</mo><mn>4</mn><mo>×</mo><mi>MAE</mi></math></div>
+<div class="progress">
+  <div class="progress-label">So far<span>Rank, focus on win rate</span></div>
+  <div class="progress-item"><img class="face" src="../images/champions/Ahri.jpg" alt="" width="44" height="44"><div><span>Ahri</span><b>39th</b><small>estimated 44%</small></div></div>
+  <div class="progress-item"><img class="face" src="../images/champions/Viktor.jpg" alt="" width="44" height="44"><div><span>Viktor</span><b>6th</b><small>estimated 54%</small></div></div>
+  <div class="progress-item best"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="44" height="44"><div><span>Irelia</span><b>1st</b><small>estimated 60%</small></div></div>
+</div>
+</section>
+
+<section id="lane">
+<h2>Step 5. Choose again for lane</h2>
+<p>The ranking in step 4 is about winning the game. Is it also right when laning matters most? Let’s compare the Zed matchup on both the game result and the laning phase.</p>
+<figure>
+  <div class="figure-title">Viktor wins the game but loses lane</div>
+  <div class="legend"><span><i class="series-1"></i>Game win rate</span><span><i class="series-2"></i>Laning phase</span></div>
+  <div class="plot wide"><svg viewBox="0 0 740 250" role="img" aria-label="Viktor wins the game but loses lane">
+    <line x1="210" x2="210" y1="8" y2="196" class="grid"/>
+    <text x="210" y="216" class="small" text-anchor="middle">−10</text>
+    <line x1="320" x2="320" y1="8" y2="196" class="grid"/>
+    <text x="320" y="216" class="small" text-anchor="middle">−5</text>
+    <line x1="430" x2="430" y1="8" y2="196" class="axis"/>
+    <text x="430" y="216" class="small" text-anchor="middle">0</text>
+    <line x1="540" x2="540" y1="8" y2="196" class="grid"/>
+    <text x="540" y="216" class="small" text-anchor="middle">+5</text>
+    <line x1="650" x2="650" y1="8" y2="196" class="grid"/>
+    <text x="650" y="216" class="small" text-anchor="middle">+10</text>
+    <image href="../images/champions/Ahri.jpg" x="20" y="20" width="36" height="36"/>
+    <text x="68" y="43" class="strong">Ahri</text>
+    <path d="M430 20h-92.8q-4 0 -4 4v9q0 4 4 4h92.8z" class="mark series-1" tabindex="0" data-tip="Ahri / Game win rate: −4.4"/>
+    <text x="325.2" y="33" class="small" text-anchor="end">−4</text>
+    <path d="M430 39h-178.6q-4 0 -4 4v9q0 4 4 4h178.6z" class="mark series-2" tabindex="0" data-tip="Ahri / Laning phase: −8.3"/>
+    <text x="239.4" y="52" class="small" text-anchor="end">−8</text>
+    <image href="../images/champions/Viktor.jpg" x="20" y="80" width="36" height="36"/>
+    <text x="68" y="103" class="strong">Viktor</text>
+    <path d="M430 80h92.8q4 0 4 4v9q0 4 -4 4h-92.8z" class="mark series-1" tabindex="0" data-tip="Viktor / Game win rate: +4.4"/>
+    <text x="534.8" y="93" class="small">+4</text>
+    <path d="M430 99h-66.4q-4 0 -4 4v9q0 4 4 4h66.4z" class="mark series-2" tabindex="0" data-tip="Viktor / Laning phase: −3.2"/>
+    <text x="351.6" y="112" class="small" text-anchor="end">−3</text>
+    <image href="../images/champions/Irelia.jpg" x="20" y="140" width="36" height="36"/>
+    <text x="68" y="163" class="strong">Irelia</text>
+    <path d="M430 140h213.8q4 0 4 4v9q0 4 -4 4h-213.8z" class="mark series-1" tabindex="0" data-tip="Irelia / Game win rate: +9.9"/>
+    <text x="655.8" y="153" class="small">+10</text>
+    <path d="M430 159h123.6q4 0 4 4v9q0 4 -4 4h-123.6z" class="mark series-2" tabindex="0" data-tip="Irelia / Laning phase: +5.8"/>
+    <text x="565.6" y="172" class="small">+6</text>
+    <text x="430" y="240" class="small" text-anchor="middle">Advantage against Zed (rough points)</text>
+  </svg></div>
+  <div class="plot narrow"><svg viewBox="0 0 360 222" role="img" aria-label="Viktor wins the game but loses lane">
+    <line x1="110" x2="110" y1="8" y2="196" class="grid"/>
+    <text x="110" y="216" class="small" text-anchor="middle">−10</text>
+    <line x1="165" x2="165" y1="8" y2="196" class="grid"/>
+    <text x="165" y="216" class="small" text-anchor="middle">−5</text>
+    <line x1="220" x2="220" y1="8" y2="196" class="axis"/>
+    <text x="220" y="216" class="small" text-anchor="middle">0</text>
+    <line x1="275" x2="275" y1="8" y2="196" class="grid"/>
+    <text x="275" y="216" class="small" text-anchor="middle">+5</text>
+    <line x1="330" x2="330" y1="8" y2="196" class="grid"/>
+    <text x="330" y="216" class="small" text-anchor="middle">+10</text>
+    <image href="../images/champions/Ahri.jpg" x="0" y="22" width="32" height="32"/>
+    <text x="38" y="43" class="strong">Ahri</text>
+    <path d="M220 20h-44.4q-4 0 -4 4v9q0 4 4 4h44.4z" class="mark series-1" tabindex="0" data-tip="Ahri / Game win rate: −4.4"/>
+    <text x="165.6" y="33" class="small" text-anchor="end">−4</text>
+    <path d="M220 39h-87.3q-4 0 -4 4v9q0 4 4 4h87.3z" class="mark series-2" tabindex="0" data-tip="Ahri / Laning phase: −8.3"/>
+    <text x="122.7" y="52" class="small" text-anchor="end">−8</text>
+    <image href="../images/champions/Viktor.jpg" x="0" y="82" width="32" height="32"/>
+    <text x="38" y="103" class="strong">Viktor</text>
+    <path d="M220 80h44.4q4 0 4 4v9q0 4 -4 4h-44.4z" class="mark series-1" tabindex="0" data-tip="Viktor / Game win rate: +4.4"/>
+    <text x="274.4" y="93" class="small">+4</text>
+    <path d="M220 99h-31.2q-4 0 -4 4v9q0 4 4 4h31.2z" class="mark series-2" tabindex="0" data-tip="Viktor / Laning phase: −3.2"/>
+    <text x="178.8" y="112" class="small" text-anchor="end">−3</text>
+    <image href="../images/champions/Irelia.jpg" x="0" y="142" width="32" height="32"/>
+    <text x="38" y="163" class="strong">Irelia</text>
+    <path d="M220 140h104.9q4 0 4 4v9q0 4 -4 4h-104.9z" class="mark series-1" tabindex="0" data-tip="Irelia / Game win rate: +9.9"/>
+    <text x="334.9" y="153" class="small">+10</text>
+    <path d="M220 159h59.8q4 0 4 4v9q0 4 -4 4h-59.8z" class="mark series-2" tabindex="0" data-tip="Irelia / Laning phase: +5.8"/>
+    <text x="289.8" y="172" class="small">+6</text>
+  </svg><div class="plot-text">Advantage against Zed (rough points)</div></div>
+  <figcaption>0 is even for both, and both include base strength. Laning is expressed as how much the lead at 15 minutes moves the win rate.</figcaption>
+</figure>
+<p>Viktor wins more than half his games against Zed, yet is behind in lane. He makes up the loss later in the game. A win rate alone cannot show this, so we build a separate score for the laning phase.</p>
+<h3>Which part of laning leads to a win?</h3>
+<p>From the timeline we take the gold, XP, and CS differences at 10 and 15 minutes, plus the difference in kills on the lane opponent up to 15 minutes. With these as inputs and the match result as the target, we fit a logistic regression for each role. Besides L2 regularization, coefficients may not go below 0, so the model cannot learn spurious effects such as “more CS is bad.”</p>
+<figure>
+  <div class="figure-title">Almost only gold and XP at 15 minutes remain</div>
+  <div class="legend"><span><i class="series-1"></i>1,000 gold ahead</span><span><i class="series-2"></i>1,000 XP ahead</span></div>
+  <div class="plot wide"><svg viewBox="0 0 740 290" role="img" aria-label="Almost only gold and XP at 15 minutes remain">
+    <line x1="120" x2="120" y1="8" y2="238" class="axis"/>
+    <text x="120" y="258" class="small" text-anchor="middle">0</text>
+    <line x1="224" x2="224" y1="8" y2="238" class="grid"/>
+    <text x="224" y="258" class="small" text-anchor="middle">2</text>
+    <line x1="328" x2="328" y1="8" y2="238" class="grid"/>
+    <text x="328" y="258" class="small" text-anchor="middle">4</text>
+    <line x1="432" x2="432" y1="8" y2="238" class="grid"/>
+    <text x="432" y="258" class="small" text-anchor="middle">6</text>
+    <line x1="536" x2="536" y1="8" y2="238" class="grid"/>
+    <text x="536" y="258" class="small" text-anchor="middle">8</text>
+    <line x1="640" x2="640" y1="8" y2="238" class="grid"/>
+    <text x="640" y="258" class="small" text-anchor="middle">10</text>
+    <text x="108" y="37" text-anchor="end">Top</text>
+    <path d="M120 16h287.2q4 0 4 4v6q0 4 -4 4h-287.2z" class="mark series-1" tabindex="0" data-tip="Top / 1,000 gold ahead: +5.6"/>
+    <text x="418.2" y="28" class="small">5.6</text>
+    <path d="M120 32h152.0q4 0 4 4v6q0 4 -4 4h-152.0z" class="mark series-2" tabindex="0" data-tip="Top / 1,000 XP ahead: +3.0"/>
+    <text x="283" y="44" class="small">3.0</text>
+    <text x="108" y="82" text-anchor="end">Jungle</text>
+    <path d="M120 61h287.2q4 0 4 4v6q0 4 -4 4h-287.2z" class="mark series-1" tabindex="0" data-tip="Jungle / 1,000 gold ahead: +5.6"/>
+    <text x="418.2" y="73" class="small">5.6</text>
+    <path d="M120 77h484.8q4 0 4 4v6q0 4 -4 4h-484.8z" class="mark series-2" tabindex="0" data-tip="Jungle / 1,000 XP ahead: +9.4"/>
+    <text x="615.8" y="89" class="small">9.4</text>
+    <text x="108" y="127" text-anchor="end">Mid</text>
+    <path d="M120 106h427.6q4 0 4 4v6q0 4 -4 4h-427.6z" class="mark series-1" tabindex="0" data-tip="Mid / 1,000 gold ahead: +8.3"/>
+    <text x="558.6" y="118" class="small">8.3</text>
+    <path d="M120 122h235.2q4 0 4 4v6q0 4 -4 4h-235.2z" class="mark series-2" tabindex="0" data-tip="Mid / 1,000 XP ahead: +4.6"/>
+    <text x="366.2" y="134" class="small">4.6</text>
+    <text x="108" y="172" text-anchor="end">Bot</text>
+    <path d="M120 151h417.2q4 0 4 4v6q0 4 -4 4h-417.2z" class="mark series-1" tabindex="0" data-tip="Bot / 1,000 gold ahead: +8.1"/>
+    <text x="548.2" y="163" class="small">8.1</text>
+    <path d="M120 167h443.2q4 0 4 4v6q0 4 -4 4h-443.2z" class="mark series-2" tabindex="0" data-tip="Bot / 1,000 XP ahead: +8.6"/>
+    <text x="574.2" y="179" class="small">8.6</text>
+    <text x="108" y="217" text-anchor="end">Support</text>
+    <path d="M120 196h334.0q4 0 4 4v6q0 4 -4 4h-334.0z" class="mark series-1" tabindex="0" data-tip="Support / 1,000 gold ahead: +6.5"/>
+    <text x="465" y="208" class="small">6.5</text>
+    <path d="M120 212h245.6q4 0 4 4v6q0 4 -4 4h-245.6z" class="mark series-2" tabindex="0" data-tip="Support / 1,000 XP ahead: +4.8"/>
+    <text x="376.6" y="224" class="small">4.8</text>
+    <text x="380" y="280" class="small" text-anchor="middle">Effect on win rate per 1,000 ahead at 15 minutes (rough points)</text>
+  </svg></div>
+  <div class="plot narrow"><svg viewBox="0 0 360 264" role="img" aria-label="Almost only gold and XP at 15 minutes remain">
+    <line x1="82" x2="82" y1="8" y2="238" class="axis"/>
+    <text x="82" y="258" class="small" text-anchor="middle">0</text>
+    <line x1="130" x2="130" y1="8" y2="238" class="grid"/>
+    <text x="130" y="258" class="small" text-anchor="middle">2</text>
+    <line x1="178" x2="178" y1="8" y2="238" class="grid"/>
+    <text x="178" y="258" class="small" text-anchor="middle">4</text>
+    <line x1="226" x2="226" y1="8" y2="238" class="grid"/>
+    <text x="226" y="258" class="small" text-anchor="middle">6</text>
+    <line x1="274" x2="274" y1="8" y2="238" class="grid"/>
+    <text x="274" y="258" class="small" text-anchor="middle">8</text>
+    <line x1="322" x2="322" y1="8" y2="238" class="grid"/>
+    <text x="322" y="258" class="small" text-anchor="middle">10</text>
+    <text x="72" y="37" text-anchor="end">Top</text>
+    <path d="M82 16h130.4q4 0 4 4v6q0 4 -4 4h-130.4z" class="mark series-1" tabindex="0" data-tip="Top / 1,000 gold ahead: +5.6"/>
+    <text x="222.4" y="28" class="small">5.6</text>
+    <path d="M82 32h68.0q4 0 4 4v6q0 4 -4 4h-68.0z" class="mark series-2" tabindex="0" data-tip="Top / 1,000 XP ahead: +3.0"/>
+    <text x="160" y="44" class="small">3.0</text>
+    <text x="72" y="82" text-anchor="end">Jungle</text>
+    <path d="M82 61h130.4q4 0 4 4v6q0 4 -4 4h-130.4z" class="mark series-1" tabindex="0" data-tip="Jungle / 1,000 gold ahead: +5.6"/>
+    <text x="222.4" y="73" class="small">5.6</text>
+    <path d="M82 77h221.6q4 0 4 4v6q0 4 -4 4h-221.6z" class="mark series-2" tabindex="0" data-tip="Jungle / 1,000 XP ahead: +9.4"/>
+    <text x="313.6" y="89" class="small">9.4</text>
+    <text x="72" y="127" text-anchor="end">Mid</text>
+    <path d="M82 106h195.2q4 0 4 4v6q0 4 -4 4h-195.2z" class="mark series-1" tabindex="0" data-tip="Mid / 1,000 gold ahead: +8.3"/>
+    <text x="287.2" y="118" class="small">8.3</text>
+    <path d="M82 122h106.4q4 0 4 4v6q0 4 -4 4h-106.4z" class="mark series-2" tabindex="0" data-tip="Mid / 1,000 XP ahead: +4.6"/>
+    <text x="198.4" y="134" class="small">4.6</text>
+    <text x="72" y="172" text-anchor="end">Bot</text>
+    <path d="M82 151h190.4q4 0 4 4v6q0 4 -4 4h-190.4z" class="mark series-1" tabindex="0" data-tip="Bot / 1,000 gold ahead: +8.1"/>
+    <text x="282.4" y="163" class="small">8.1</text>
+    <path d="M82 167h202.4q4 0 4 4v6q0 4 -4 4h-202.4z" class="mark series-2" tabindex="0" data-tip="Bot / 1,000 XP ahead: +8.6"/>
+    <text x="294.4" y="179" class="small">8.6</text>
+    <text x="72" y="217" text-anchor="end">Support</text>
+    <path d="M82 196h152.0q4 0 4 4v6q0 4 -4 4h-152.0z" class="mark series-1" tabindex="0" data-tip="Support / 1,000 gold ahead: +6.5"/>
+    <text x="244" y="208" class="small">6.5</text>
+    <path d="M82 212h111.2q4 0 4 4v6q0 4 -4 4h-111.2z" class="mark series-2" tabindex="0" data-tip="Support / 1,000 XP ahead: +4.8"/>
+    <text x="203.2" y="224" class="small">4.8</text>
+  </svg><div class="plot-text">Effect on win rate per 1,000 ahead at 15 minutes (rough points)</div></div>
+  <figcaption>Support uses the combined difference of both bot lane players. The 10-minute values and CS got a coefficient of 0 in every role. Kills kept a value only in the jungle, at about 2 points each.</figcaption>
+  <details><summary>Show the numbers as a table</summary><div class="scroll"><table>
+    <tr><th>Role</th><th>1,000 gold ahead</th><th>1,000 XP ahead</th></tr>
+    <tr><td>Top</td><td>+5.6</td><td>+3.0</td></tr>
+    <tr><td>Jungle</td><td>+5.6</td><td>+9.4</td></tr>
+    <tr><td>Mid</td><td>+8.3</td><td>+4.6</td></tr>
+    <tr><td>Bot</td><td>+8.1</td><td>+8.6</td></tr>
+    <tr><td>Support</td><td>+6.5</td><td>+4.8</td></tr>
+  </table></div></details>
+</figure>
+<p>The value of CS is already in the gold and XP, and the 10-minute lead is absorbed by the 15-minute one. It seems obvious afterwards, but with hand-picked weights we would surely have given CS some points too.</p>
+<h3>Correct for the strength of opponents</h3>
+<p>The resulting score is split into own strength − opponent’s strength + a term specific to the pair. A plain average would punish champions that mostly face strong opponents. Terms with few records are pulled toward 0, the same idea as in step 3.</p>
+<p>When you set Focus to Lane, this score replaces the δ against Zed. The percentage shown is the learned value as is; only the ranking counts it with double weight. The ranking now looks like this.</p>
+<div class="progress">
+  <div class="progress-label">So far<span>Rank, focus on lane</span></div>
+  <div class="progress-item"><img class="face" src="../images/champions/Ahri.jpg" alt="" width="44" height="44"><div><span>Ahri</span><b>43rd</b><small>−8.3 vs. Zed</small></div></div>
+  <div class="progress-item"><img class="face" src="../images/champions/Viktor.jpg" alt="" width="44" height="44"><div><span>Viktor</span><b>9th</b><small>−3.2 vs. Zed</small></div></div>
+  <div class="progress-item best"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="44" height="44"><div><span>Irelia</span><b>1st</b><small>+5.8 vs. Zed</small></div></div>
+</div>
+<p>Irelia stays 1st with the focus on lane. So far, she looks like the strongest choice.</p>
+</section>
+
+<section id="teamfight">
+<h2>Step 6. Choose again for teamfights</h2>
+<p>Finally, consider a focus on teamfights. The API has no “teamfight” event, only a list of kills with times and coordinates. So first we rebuild fights by linking kills that are close together.</p>
+<figure>
+  <div class="figure-title">Turning eight kills into two teamfights</div>
+  <div class="plot wide"><svg viewBox="0 0 740 346" role="img" aria-label="Turning eight kills into two teamfights">
+    <text x="20" y="24" class="strong">API log: when and where</text>
+    <text x="460" y="24" class="strong">On the map</text>
+    <circle cx="32" cy="54" r="10" class="series-1"/>
+    <text x="32" y="58.5" class="number" text-anchor="middle">1</text>
+    <text x="54" y="59">21:04</text>
+    <text x="108" y="59">River</text>
+    <circle cx="32" cy="85" r="10" class="series-1"/>
+    <text x="32" y="89.5" class="number" text-anchor="middle">2</text>
+    <text x="54" y="90">21:09</text>
+    <text x="108" y="90">River</text>
+    <circle cx="32" cy="116" r="10" class="total"/>
+    <text x="32" y="120.5" class="number" text-anchor="middle">3</text>
+    <text x="54" y="121">21:12</text>
+    <text x="108" y="121">Bot</text>
+    <circle cx="32" cy="147" r="10" class="series-1"/>
+    <text x="32" y="151.5" class="number" text-anchor="middle">4</text>
+    <text x="54" y="152">21:15</text>
+    <text x="108" y="152">River</text>
+    <circle cx="32" cy="178" r="10" class="series-1"/>
+    <text x="32" y="182.5" class="number" text-anchor="middle">5</text>
+    <text x="54" y="183">21:22</text>
+    <text x="108" y="183">River</text>
+    <circle cx="32" cy="209" r="10" class="series-2"/>
+    <text x="32" y="213.5" class="number" text-anchor="middle">6</text>
+    <text x="54" y="214">22:10</text>
+    <text x="108" y="214">Mid</text>
+    <circle cx="32" cy="240" r="10" class="series-2"/>
+    <text x="32" y="244.5" class="number" text-anchor="middle">7</text>
+    <text x="54" y="245">22:16</text>
+    <text x="108" y="245">Mid</text>
+    <circle cx="32" cy="271" r="10" class="series-2"/>
+    <text x="32" y="275.5" class="number" text-anchor="middle">8</text>
+    <text x="54" y="276">22:21</text>
+    <text x="108" y="276">Mid</text>
+    <path d="M228 45h8V187h-8" class="bracket series-1"/>
+    <path d="M228 200h8V280h-8" class="bracket series-2"/>
+    <text x="248" y="111" class="strong">Teamfight A (1, 2, 4, 5)</text>
+    <text x="248" y="130" class="small">Close by, within 15 s</text>
+    <text x="248" y="235" class="strong">Teamfight B (6, 7, 8)</text>
+    <text x="248" y="254" class="small">Separate: 48 s after A</text>
+    <rect x="460" y="38" width="250" height="250" rx="6" class="map"/>
+    <path d="M484 264V62H686M484 264H686V62M484 264L686 62" class="map-lane"/>
+    <path d="M484 62L686 264" class="map-river"/>
+    <ellipse cx="570" cy="117" rx="44" ry="42" class="fight-area series-1"/>
+    <ellipse cx="609" cy="189" rx="36" ry="33" class="fight-area series-2"/>
+    <circle cx="676" cy="262" r="19" class="fight-area total"/>
+    <circle cx="548" cy="112" r="10" class="series-1"/>
+    <text x="548" y="116.5" class="number" text-anchor="middle">1</text>
+    <circle cx="572" cy="92" r="10" class="series-1"/>
+    <text x="572" y="96.5" class="number" text-anchor="middle">2</text>
+    <circle cx="676" cy="262" r="10" class="total"/>
+    <text x="676" y="266.5" class="number" text-anchor="middle">3</text>
+    <circle cx="592" cy="124" r="10" class="series-1"/>
+    <text x="592" y="128.5" class="number" text-anchor="middle">4</text>
+    <circle cx="566" cy="142" r="10" class="series-1"/>
+    <text x="566" y="146.5" class="number" text-anchor="middle">5</text>
+    <circle cx="598" cy="172" r="10" class="series-2"/>
+    <text x="598" y="176.5" class="number" text-anchor="middle">6</text>
+    <circle cx="624" cy="188" r="10" class="series-2"/>
+    <text x="624" y="192.5" class="number" text-anchor="middle">7</text>
+    <circle cx="604" cy="204" r="10" class="series-2"/>
+    <text x="604" y="208.5" class="number" text-anchor="middle">8</text>
+    <text x="520" y="74" class="strong" text-anchor="middle">A</text>
+    <text x="655" y="194" class="strong" text-anchor="middle">B</text>
+    <circle cx="32" cy="324" r="10" class="total"/>
+    <text x="32" y="328.5" class="number" text-anchor="middle">3</text>
+    <text x="54" y="329" class="small">happened during A but far away, so it is a different fight. A single kill is not a teamfight.</text>
+  </svg></div>
+  <div class="plot narrow"><svg viewBox="0 0 360 574" role="img" aria-label="Turning eight kills into two teamfights">
+    <text x="0" y="20" class="strong">API log: when and where</text>
+    <circle cx="12" cy="50" r="10" class="series-1"/>
+    <text x="12" y="54.5" class="number" text-anchor="middle">1</text>
+    <text x="30" y="55">21:04</text>
+    <text x="78" y="55">River</text>
+    <circle cx="12" cy="81" r="10" class="series-1"/>
+    <text x="12" y="85.5" class="number" text-anchor="middle">2</text>
+    <text x="30" y="86">21:09</text>
+    <text x="78" y="86">River</text>
+    <circle cx="12" cy="112" r="10" class="total"/>
+    <text x="12" y="116.5" class="number" text-anchor="middle">3</text>
+    <text x="30" y="117">21:12</text>
+    <text x="78" y="117">Bot</text>
+    <circle cx="12" cy="143" r="10" class="series-1"/>
+    <text x="12" y="147.5" class="number" text-anchor="middle">4</text>
+    <text x="30" y="148">21:15</text>
+    <text x="78" y="148">River</text>
+    <circle cx="12" cy="174" r="10" class="series-1"/>
+    <text x="12" y="178.5" class="number" text-anchor="middle">5</text>
+    <text x="30" y="179">21:22</text>
+    <text x="78" y="179">River</text>
+    <circle cx="12" cy="205" r="10" class="series-2"/>
+    <text x="12" y="209.5" class="number" text-anchor="middle">6</text>
+    <text x="30" y="210">22:10</text>
+    <text x="78" y="210">Mid</text>
+    <circle cx="12" cy="236" r="10" class="series-2"/>
+    <text x="12" y="240.5" class="number" text-anchor="middle">7</text>
+    <text x="30" y="241">22:16</text>
+    <text x="78" y="241">Mid</text>
+    <circle cx="12" cy="267" r="10" class="series-2"/>
+    <text x="12" y="271.5" class="number" text-anchor="middle">8</text>
+    <text x="30" y="272">22:21</text>
+    <text x="78" y="272">Mid</text>
+    <path d="M132 41h8V183h-8" class="bracket series-1"/>
+    <text x="150" y="107" class="strong">Teamfight A (1, 2, 4, 5)</text>
+    <text x="150" y="126" class="small">Close by, within 15 s</text>
+    <path d="M132 196h8V276h-8" class="bracket series-2"/>
+    <text x="150" y="231" class="strong">Teamfight B (6, 7, 8)</text>
+    <text x="150" y="250" class="small">Separate: 48 s after A</text>
+    <text x="0" y="308" class="strong">On the map</text>
+    <g transform="translate(-405 278)">
+    <rect x="460" y="42" width="250" height="250" rx="6" class="map"/>
+    <path d="M484 268V66H686M484 268H686V66M484 268L686 66" class="map-lane"/>
+    <path d="M484 66L686 268" class="map-river"/>
+    <ellipse cx="570" cy="117" rx="44" ry="42" class="fight-area series-1"/>
+    <ellipse cx="609" cy="189" rx="36" ry="33" class="fight-area series-2"/>
+    <circle cx="676" cy="262" r="19" class="fight-area total"/>
+    <circle cx="548" cy="112" r="10" class="series-1"/>
+    <text x="548" y="116.5" class="number" text-anchor="middle">1</text>
+    <circle cx="572" cy="92" r="10" class="series-1"/>
+    <text x="572" y="96.5" class="number" text-anchor="middle">2</text>
+    <circle cx="676" cy="262" r="10" class="total"/>
+    <text x="676" y="266.5" class="number" text-anchor="middle">3</text>
+    <circle cx="592" cy="124" r="10" class="series-1"/>
+    <text x="592" y="128.5" class="number" text-anchor="middle">4</text>
+    <circle cx="566" cy="142" r="10" class="series-1"/>
+    <text x="566" y="146.5" class="number" text-anchor="middle">5</text>
+    <circle cx="598" cy="172" r="10" class="series-2"/>
+    <text x="598" y="176.5" class="number" text-anchor="middle">6</text>
+    <circle cx="624" cy="188" r="10" class="series-2"/>
+    <text x="624" y="192.5" class="number" text-anchor="middle">7</text>
+    <circle cx="604" cy="204" r="10" class="series-2"/>
+    <text x="604" y="208.5" class="number" text-anchor="middle">8</text>
+    <text x="520" y="74" class="strong" text-anchor="middle">A</text>
+    <text x="655" y="194" class="strong" text-anchor="middle">B</text>
+    </g>
+  </svg><div class="plot-text"><span class="kill-number">3</span>happened during A but far away, so it is a different fight. A single kill is not a teamfight.</div></div>
+  <figcaption>Made-up example. Each circle is one kill, and the same number on both sides is the same kill. A kill within 15 seconds and 4,000 units of the previous one belongs to the same fight (the map is about 15,000 units across).</figcaption>
+</figure>
+<pre><code><i>// Look from the newest fight for one this kill continues</i>
+<b>for</b> i := len(fights) - 1; i &gt;= 0; i-- {
+    last := fights[i].lastKill
+    <b>if</b> distance(kill, last) &lt;= 4000 &amp;&amp; kill.Time-last.Time &lt;= 15*time.Second {
+        <b>return</b> fights[i]
+    }
+}
+<b>return</b> nil <i>// A new fight starts</i></code></pre>
+<p>Of these, a fight counts as a teamfight if it starts at 14 minutes or later and at least 3 players on each team are involved through a kill, an assist, or a death. From these records we ask two questions: does the champion show up, and is it strong when it does?</p>
+<h3>Does the champion show up?</h3>
+<p>Simply taking the share of teamfights a player was in makes every champion come out high: the player helps meet the “3 or more” condition, so fights they joined are more likely to be recorded.</p>
+<p>So the denominator only includes fights with at least 2 allies and 3 enemies <strong>not counting the player</strong>. These are the fights that are in the sample whether the player shows up or not.</p>
+<figure>
+  <div class="figure-title">Irelia joins the fewest teamfights of any mid laner</div>
+  <div class="plot wide"><svg viewBox="0 0 740 482" role="img" aria-label="Irelia joins the fewest teamfights of any mid laner">
+    <line x1="210" x2="210" y1="26" y2="452" class="axis"/>
+    <text x="210" y="472" class="small" text-anchor="middle">0%</text>
+    <line x1="330" x2="330" y1="26" y2="452" class="grid"/>
+    <text x="330" y="472" class="small" text-anchor="middle">20%</text>
+    <line x1="450" x2="450" y1="26" y2="452" class="grid"/>
+    <text x="450" y="472" class="small" text-anchor="middle">40%</text>
+    <line x1="570" x2="570" y1="26" y2="452" class="grid"/>
+    <text x="570" y="472" class="small" text-anchor="middle">60%</text>
+    <line x1="690" x2="690" y1="26" y2="452" class="grid"/>
+    <text x="690" y="472" class="small" text-anchor="middle">80%</text>
+    <image href="../images/champions/Galio.jpg" x="172" y="30" width="24" height="24"/>
+    <text x="162" y="47" text-anchor="end">Galio</text>
+    <path d="M210 32h432.2q4 0 4 4v12q0 4 -4 4h-432.2z" class="mark total" tabindex="0" data-tip="Galio: 73%"/>
+    <text x="654.2" y="47">73%</text>
+    <image href="../images/champions/Aurora.jpg" x="172" y="60" width="24" height="24"/>
+    <text x="162" y="77" text-anchor="end">Aurora</text>
+    <path d="M210 62h407.0q4 0 4 4v12q0 4 -4 4h-407.0z" class="mark total" tabindex="0" data-tip="Aurora: 68%"/>
+    <text x="629" y="77">68%</text>
+    <image href="../images/champions/Xerath.jpg" x="172" y="90" width="24" height="24"/>
+    <text x="162" y="107" text-anchor="end">Xerath</text>
+    <path d="M210 92h404.0q4 0 4 4v12q0 4 -4 4h-404.0z" class="mark total" tabindex="0" data-tip="Xerath: 68%"/>
+    <text x="626" y="107">68%</text>
+    <image href="../images/champions/Lissandra.jpg" x="172" y="120" width="24" height="24"/>
+    <text x="162" y="137" text-anchor="end">Lissandra</text>
+    <path d="M210 122h404.0q4 0 4 4v12q0 4 -4 4h-404.0z" class="mark total" tabindex="0" data-tip="Lissandra: 68%"/>
+    <text x="626" y="137">68%</text>
+    <image href="../images/champions/TwistedFate.jpg" x="172" y="150" width="24" height="24"/>
+    <text x="162" y="167" text-anchor="end">Twisted Fate</text>
+    <path d="M210 152h400.4q4 0 4 4v12q0 4 -4 4h-400.4z" class="mark total" tabindex="0" data-tip="Twisted Fate: 67%"/>
+    <text x="622.4" y="167">67%</text>
+    <image href="../images/champions/Viktor.jpg" x="172" y="180" width="24" height="24"/>
+    <text x="162" y="197" class="strong" text-anchor="end">Viktor</text>
+    <path d="M210 182h397.4q4 0 4 4v12q0 4 -4 4h-397.4z" class="mark series-1" tabindex="0" data-tip="Viktor: 67%"/>
+    <text x="619.4" y="197" class="strong">67%</text>
+    <text x="184" y="226" class="small" text-anchor="middle">⋮</text>
+    <image href="../images/champions/Ahri.jpg" x="172" y="240" width="24" height="24"/>
+    <text x="162" y="257" class="strong" text-anchor="end">Ahri</text>
+    <path d="M210 242h384.2q4 0 4 4v12q0 4 -4 4h-384.2z" class="mark series-1" tabindex="0" data-tip="Ahri: 65%"/>
+    <text x="606.2" y="257" class="strong">65%</text>
+    <text x="184" y="286" class="small" text-anchor="middle">⋮</text>
+    <image href="../images/champions/Vladimir.jpg" x="172" y="300" width="24" height="24"/>
+    <text x="162" y="317" text-anchor="end">Vladimir</text>
+    <path d="M210 302h363.2q4 0 4 4v12q0 4 -4 4h-363.2z" class="mark total" tabindex="0" data-tip="Vladimir: 61%"/>
+    <text x="603.2" y="317">61%</text>
+    <image href="../images/champions/Sion.jpg" x="172" y="330" width="24" height="24"/>
+    <text x="162" y="347" text-anchor="end">Sion</text>
+    <path d="M210 332h359.0q4 0 4 4v12q0 4 -4 4h-359.0z" class="mark total" tabindex="0" data-tip="Sion: 60%"/>
+    <text x="603.2" y="347">60%</text>
+    <image href="../images/champions/Yone.jpg" x="172" y="360" width="24" height="24"/>
+    <text x="162" y="377" text-anchor="end">Yone</text>
+    <path d="M210 362h353.0q4 0 4 4v12q0 4 -4 4h-353.0z" class="mark total" tabindex="0" data-tip="Yone: 60%"/>
+    <text x="603.2" y="377">60%</text>
+    <image href="../images/champions/Yasuo.jpg" x="172" y="390" width="24" height="24"/>
+    <text x="162" y="407" text-anchor="end">Yasuo</text>
+    <path d="M210 392h351.8q4 0 4 4v12q0 4 -4 4h-351.8z" class="mark total" tabindex="0" data-tip="Yasuo: 59%"/>
+    <text x="603.2" y="407">59%</text>
+    <image href="../images/champions/Irelia.jpg" x="172" y="420" width="24" height="24"/>
+    <text x="162" y="437" class="strong" text-anchor="end">Irelia</text>
+    <path d="M210 422h348.2q4 0 4 4v12q0 4 -4 4h-348.2z" class="mark series-1" tabindex="0" data-tip="Irelia: 59%"/>
+    <text x="603.2" y="437" class="strong">59%</text>
+    <line x1="595.2" x2="595.2" y1="22" y2="452" class="reference"/>
+    <text x="595.2" y="15" class="small" text-anchor="middle">Mid average 64%</text>
+  </svg></div>
+  <div class="plot narrow"><svg viewBox="0 0 360 478" role="img" aria-label="Irelia joins the fewest teamfights of any mid laner">
+    <line x1="180" x2="180" y1="26" y2="452" class="axis"/>
+    <text x="180" y="472" class="small" text-anchor="middle">0%</text>
+    <line x1="252" x2="252" y1="26" y2="452" class="grid"/>
+    <text x="252" y="472" class="small" text-anchor="middle">40%</text>
+    <line x1="324" x2="324" y1="26" y2="452" class="grid"/>
+    <text x="324" y="472" class="small" text-anchor="middle">80%</text>
+    <image href="../images/champions/Galio.jpg" x="148" y="30" width="24" height="24"/>
+    <text x="142" y="47" class="label" text-anchor="end">Galio</text>
+    <path d="M180 32h126.9q4 0 4 4v12q0 4 -4 4h-126.9z" class="mark total" tabindex="0" data-tip="Galio: 73%"/>
+    <text x="316.9" y="47">73%</text>
+    <image href="../images/champions/Aurora.jpg" x="148" y="60" width="24" height="24"/>
+    <text x="142" y="77" class="label" text-anchor="end">Aurora</text>
+    <path d="M180 62h119.3q4 0 4 4v12q0 4 -4 4h-119.3z" class="mark total" tabindex="0" data-tip="Aurora: 68%"/>
+    <text x="309.3" y="77">68%</text>
+    <image href="../images/champions/Xerath.jpg" x="148" y="90" width="24" height="24"/>
+    <text x="142" y="107" class="label" text-anchor="end">Xerath</text>
+    <path d="M180 92h118.4q4 0 4 4v12q0 4 -4 4h-118.4z" class="mark total" tabindex="0" data-tip="Xerath: 68%"/>
+    <text x="308.4" y="107">68%</text>
+    <image href="../images/champions/Lissandra.jpg" x="148" y="120" width="24" height="24"/>
+    <text x="142" y="137" class="label" text-anchor="end">Lissandra</text>
+    <path d="M180 122h118.4q4 0 4 4v12q0 4 -4 4h-118.4z" class="mark total" tabindex="0" data-tip="Lissandra: 68%"/>
+    <text x="308.4" y="137">68%</text>
+    <image href="../images/champions/TwistedFate.jpg" x="148" y="150" width="24" height="24"/>
+    <text x="142" y="167" class="label" text-anchor="end">Twisted Fate</text>
+    <path d="M180 152h117.3q4 0 4 4v12q0 4 -4 4h-117.3z" class="mark total" tabindex="0" data-tip="Twisted Fate: 67%"/>
+    <text x="307.3" y="167">67%</text>
+    <image href="../images/champions/Viktor.jpg" x="148" y="180" width="24" height="24"/>
+    <text x="142" y="197" class="strong label" text-anchor="end">Viktor</text>
+    <path d="M180 182h116.4q4 0 4 4v12q0 4 -4 4h-116.4z" class="mark series-1" tabindex="0" data-tip="Viktor: 67%"/>
+    <text x="306.4" y="197" class="strong">67%</text>
+    <text x="160" y="226" class="small" text-anchor="middle">⋮</text>
+    <image href="../images/champions/Ahri.jpg" x="148" y="240" width="24" height="24"/>
+    <text x="142" y="257" class="strong label" text-anchor="end">Ahri</text>
+    <path d="M180 242h112.5q4 0 4 4v12q0 4 -4 4h-112.5z" class="mark series-1" tabindex="0" data-tip="Ahri: 65%"/>
+    <text x="302.5" y="257" class="strong">65%</text>
+    <text x="160" y="286" class="small" text-anchor="middle">⋮</text>
+    <image href="../images/champions/Vladimir.jpg" x="148" y="300" width="24" height="24"/>
+    <text x="142" y="317" class="label" text-anchor="end">Vladimir</text>
+    <path d="M180 302h106.2q4 0 4 4v12q0 4 -4 4h-106.2z" class="mark total" tabindex="0" data-tip="Vladimir: 61%"/>
+    <text x="301.6" y="317">61%</text>
+    <image href="../images/champions/Sion.jpg" x="148" y="330" width="24" height="24"/>
+    <text x="142" y="347" class="label" text-anchor="end">Sion</text>
+    <path d="M180 332h104.9q4 0 4 4v12q0 4 -4 4h-104.9z" class="mark total" tabindex="0" data-tip="Sion: 60%"/>
+    <text x="301.6" y="347">60%</text>
+    <image href="../images/champions/Yone.jpg" x="148" y="360" width="24" height="24"/>
+    <text x="142" y="377" class="label" text-anchor="end">Yone</text>
+    <path d="M180 362h103.1q4 0 4 4v12q0 4 -4 4h-103.1z" class="mark total" tabindex="0" data-tip="Yone: 60%"/>
+    <text x="301.6" y="377">60%</text>
+    <image href="../images/champions/Yasuo.jpg" x="148" y="390" width="24" height="24"/>
+    <text x="142" y="407" class="label" text-anchor="end">Yasuo</text>
+    <path d="M180 392h102.7q4 0 4 4v12q0 4 -4 4h-102.7z" class="mark total" tabindex="0" data-tip="Yasuo: 59%"/>
+    <text x="301.6" y="407">59%</text>
+    <image href="../images/champions/Irelia.jpg" x="148" y="420" width="24" height="24"/>
+    <text x="142" y="437" class="strong label" text-anchor="end">Irelia</text>
+    <path d="M180 422h101.7q4 0 4 4v12q0 4 -4 4h-101.7z" class="mark series-1" tabindex="0" data-tip="Irelia: 59%"/>
+    <text x="301.6" y="437" class="strong">59%</text>
+    <line x1="295.6" x2="295.6" y1="22" y2="452" class="reference"/>
+    <text x="295.6" y="15" class="small" text-anchor="middle">Mid average 64%</text>
+  </svg></div>
+  <figcaption>Out of 40 mid laners with enough records: the top 5, the bottom 5, and our three candidates (blue).</figcaption>
+</figure>
+<p>Irelia, 1st until now, has the lowest value of the 40. The same count for top lane puts Shen, who can join from far away, at the top, and the split pusher Yorick at the bottom. We gave the calculation no knowledge of the game, so this participation rate looks trustworthy.</p>
+<h3>Is it strong when it does?</h3>
+<p>The kill difference in a teamfight depends heavily on the gold difference before it starts. A team that was already ahead is expected to win, so we use a regression to subtract the kill difference the gold predicts. What remains is split into champion strength and synergy between champion types at the same time. Estimated separately, a type with many strong champions would look as if it also had good synergy.</p>
+<div class="formula"><span class="terms"><math displaystyle="true"><mtext>remainder</mtext><mo>≈</mo><mo>∑</mo><mtext>blue strength</mtext></math> <math displaystyle="true"><mo form="infix">−</mo><mo>∑</mo><mtext>red strength</mtext></math> <math displaystyle="true"><mo form="infix">+</mo><mtext>blue synergy</mtext></math> <math displaystyle="true"><mo form="infix">−</mo><mtext>red synergy</mtext></math></span><div class="note-inline">ridge regression</div></div>
+<p>Here are the results for our three candidates.</p>
+<div class="scroll"><table class="matrix">
+    <tr><th></th><th>Teamfight strength</th><th>Participation</th><th>Matchup vs. Nautilus</th></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Ahri.jpg" alt="" width="28" height="28">Ahri</span></td><td>+5.2</td><td>65%</td><td>0</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Viktor.jpg" alt="" width="28" height="28">Viktor</span></td><td>+3.2</td><td>67%</td><td>−0.3</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="28" height="28">Irelia</span></td><td>−6.9</td><td>59%</td><td>0</td></tr>
+  </table></div>
+<p>Viktor is above average in both strength and participation. He has no escape, so he loses a little for being easy for Nautilus to engage on. Irelia is low in both, and her edge over Zed cannot make up for it. Ahri has the highest strength of the three, but strength counts only modestly in the ranking, for the reason explained next.</p>
+<h3>Does it hold up in other matches?</h3>
+<p>A plausible value from a single count may still be luck. So we split the matches in half, counted each half separately, and checked whether the values agreed (at about 9,000 matches). The better they agreed, the more weight they get in the ranking.</p>
+<div class="scroll"><table>
+    <tr><th>Metric</th><th>Correlation between halves, etc.</th><th>Decision</th></tr>
+    <tr><td>Participation</td><td>0.5 (jungle) to 0.8 (top)</td><td>Kept, with the largest weight in the ranking</td></tr>
+    <tr><td>Teamfight strength</td><td>0.5 (0.3 with about 4,000 matches)</td><td>Kept, with a small weight</td></tr>
+    <tr><td>Type synergy</td><td>4 pairs point the same way in older and newer matches</td><td>Only those 4 kept; the effect is small</td></tr>
+    <tr><td>Amount of CC, having a frontline</td><td>No visible relation to teamfight results</td><td>Not used when Focus is Teamfight</td></tr>
+  </table></div>
+<p>The 4 pairs are protector + sustained damage, engage + area damage, protector vs. diver, and engage vs. champions with no escape. Testing every possible pair would turn up more that look good by chance, and those would fail on other matches.</p>
+<p>When you set Focus to Teamfights, these scores replace the matchups with everyone except Zed. The ranking changes a lot.</p>
+<div class="progress">
+  <div class="progress-label">So far<span>Rank, focus on teamfights</span></div>
+  <div class="progress-item"><img class="face" src="../images/champions/Ahri.jpg" alt="" width="44" height="44"><div><span>Ahri</span><b>24th</b><small>65% participation</small></div></div>
+  <div class="progress-item best"><img class="face" src="../images/champions/Viktor.jpg" alt="" width="44" height="44"><div><span>Viktor</span><b>4th</b><small>67% participation</small></div></div>
+  <div class="progress-item"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="44" height="44"><div><span>Irelia</span><b>32nd</b><small>59% participation</small></div></div>
+</div>
+</section>
+
+<section id="result">
+<h2>Result. The answer depends on your focus</h2>
+<p>After six steps, here is how our three candidates rank.</p>
+<div class="scroll"><table class="matrix">
+    <tr><th></th><th>Win rate</th><th>Lane</th><th>Teamfights</th></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Ahri.jpg" alt="" width="28" height="28">Ahri</span></td><td>39th</td><td>43rd</td><td>24th</td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Viktor.jpg" alt="" width="28" height="28">Viktor</span></td><td>6th</td><td>9th</td><td><strong>4th</strong></td></tr>
+    <tr><td><span class="who"><img class="face" src="../images/champions/Irelia.jpg" alt="" width="28" height="28">Irelia</span></td><td><strong>1st</strong></td><td><strong>1st</strong></td><td>32nd</td></tr>
+  </table></div>
+<p>If laning matters most, Irelia, who is strong into Zed, is the best choice. If teamfights matter most, Viktor suits this draft best of the three. Ahri is a popular champion, but in this draft she does not rank high by any measure. Data alone cannot decide what matters most, so the app lets you switch the focus.</p>
+<figure class="screen">
+  <div class="screen-crop"><img src="../images/en/champion.png" alt="Pick suggestions"></div>
+  <figcaption>The actual screen, from a different draft. The “vs” and “with” numbers under each candidate are the items added in step 4.</figcaption>
+</figure>
+</section>
+
+<section id="build">
+<h2>After the pick: runes and summoner spells</h2>
+<p>From combinations with a pick rate of at least 10% on that champion and role, up to three are shown in order of win rate, pulled toward 50% (by 30 games). The pick rate limit keeps rare setups with lucky win rates off the top. When a keystone has at least 15 games against your opponent, the one that wins most is also shown, and it is given priority when Focus is set to Lane.</p>
+</section>
+
+<section id="ban">
+<h2>Before the pick: bans, with the same idea</h2>
+<p>Going back in time a little, the same parts also work for bans. Banning even a strong champion does little if you would not have faced it in lane. So we estimate the expected value: how much would this ban raise your win rate?</p>
+<div class="formula"><span class="terms"><math displaystyle="true"><mtext>gain</mtext><mo>=</mo><mi>P</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mtext>faced in lane</mtext><mo lspace="0" rspace="0">)</mo></mrow></math> <math displaystyle="true"><mo form="infix">×</mo><mo form="prefix" stretchy="false">(</mo><mtext>strength</mtext></math> <math displaystyle="true"><mo form="infix">−</mo><mtext>pool matchup</mtext></math> <math displaystyle="true"><mo form="infix">−</mo><mtext>own record gap</mtext><mo form="postfix" stretchy="false">)</mo></math></span></div>
+<p>P needs care. A champion that is often banned is available in fewer matches, so its pick rate looks low. Used as is, that gives the backwards conclusion “everyone bans it, so there is no need to ban it.” We convert it to the pick rate it would have if it were not banned.</p>
+<div class="formula"><math display="block"><mi>P</mi><mo>=</mo><mfrac><mrow><mtext>pick rate</mtext></mrow><mrow><mn>1</mn><mo>−</mo><mi>min</mi><mo>&#x2061;</mo><mrow><mo lspace="0" rspace="0">(</mo><mtext>ban rate</mtext><mo>,</mo><mn>0.9</mn><mo lspace="0" rspace="0">)</mo></mrow></mrow></mfrac></math></div>
+<p>Your own record is also pulled toward the statistical expectation, by 20 games, so that one painful loss does not use up your ban.</p>
+</section>
+
+<section id="aggregation">
+<h2>Behind the scenes: aggregating on a small machine</h2>
+<p>The numbers that step 2 said were “prepared in advance” come from a Raspberry Pi 3 that runs around the clock. It has little memory, so the design puts low usage ahead of speed.</p>
+<ul>
+  <li><strong>Call the API at a steady pace.</strong> The limit is 100 calls per 2 minutes. Instead of a burst followed by a wait, it calls every 1.25 seconds and stays just under the limit. When the API is busy or a connection fails, it waits and tries again.</li>
+  <li><strong>Store in append-only files.</strong> Each match is added as one line of JSON. If a write is cut off, the broken line is simply skipped when reading.</li>
+  <li><strong>Never hold everything in memory.</strong> For laning, the first pass over the files learns the weights, and the second scores each match.</li>
+  <li><strong>Run each step as its own process.</strong> When a step ends, all of its memory goes back to the OS.</li>
+  <li><strong>Do not hand out raw data.</strong> The app only gets aggregated numbers, with no player information.</li>
+</ul>
+<p>The result for all ranks, from 300,000 matches, comes to just under 10 MB. The app reads it again only when the data is updated and otherwise works in memory. In the logs of the development PC, each pick suggestion took under 20 milliseconds once the data was loaded.</p>
+</section>
+
+<section id="limits">
+<h2>Known limits</h2>
+<ul>
+  <li><strong>The estimated win rate is not calibrated.</strong> The weights were chosen from experience, and we have not checked that Viktor’s “54%” really wins 54% of the time. It is a score for ranking.</li>
+  <li><strong>Pairings outside the lane rarely reproduce.</strong> Apart from the bot lane duo, differences between champion pairs mostly disappeared in other matches. With Focus set to Win rate they are still used, at a lower weight.</li>
+  <li><strong>An additive model cannot express combinations of three or more.</strong> A composition of Yasuo with several knock-up champions only counts as a sum of pairs.</li>
+  <li><strong>This is observational data, so who plays a champion matters.</strong> A champion picked only by dedicated players shows a higher win rate than a first-timer would get.</li>
+  <li><strong>Being at a teamfight is only visible through kills.</strong> A player who only applied pressure is not counted as taking part.</li>
+</ul>
+</section>
+
+<section id="pc">
+<h2>What it does on your PC</h2>
+<div class="rows"><table>
+    <tr><th>What it reads</th><td>Only information the LoL client makes available on the same PC, such as champion select, champion mastery, your solo queue rank, and match history. It does not read the game screen or memory.</td></tr>
+    <tr><th>What it changes</th><td>Only what you ask for with a button. Select selects a champion, and Apply sets runes or summoner spells. The app never locks in or confirms a ban.</td></tr>
+    <tr><th>What it sends</th><td>Only when you submit feedback: your message, plus the log and screenshot if you choose to attach them, are sent to the developer. All other traffic is downloading suggestion data and game images, and checking for and downloading new versions.</td></tr>
+    <tr><th>Where it stores files</th><td>Settings, downloaded data, and your match record are in <code>%LocalAppData%\LoLDraftAssistance</code>, and logs are in <code>%AppData%\LoLDraftAssistance</code>. The installer puts the app itself in <code>%LocalAppData%\Programs\LoLDraftAssistance</code>.</td></tr>
+    <tr><th>When offline</th><td>It uses the data from the last download. Only the first start needs a connection.</td></tr>
+  </table></div>
+</section>
+</article>
+</div>
 
 <footer>
   <div class="wrap">
